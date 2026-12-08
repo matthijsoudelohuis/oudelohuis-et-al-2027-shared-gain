@@ -23,27 +23,33 @@ from sharedgain.paths import pipeline_dir
 
 figdir = pipeline_dir('01a_example_traces_poprate','out')
 
-#%% Load an example session: 
-session_list        = np.array(['LPE12223_2024_06_10']) #GR
-sessions,nSessions   = filter_sessions(protocols = 'GR',only_session_id=session_list)
+#%% Load a dataset:
+dataset_name = 'dataset_A_1_exampleses'
 
-#%%  Load data properly:        
-calciumversion = 'deconv'
-# calciumversion = 'dF'
-for ises in range(nSessions):
-    # sessions[ises].load_respmat(load_behaviordata=True, load_calciumdata=True,load_videodata=True,
-                                # calciumversion=calciumversion,keepraw=False)
-    sessions[ises].load_tensor(load_calciumdata=True,calciumversion=calciumversion,keepraw=True)
+data = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),dataset_name + '.npz'),allow_pickle=True)
+sessions = data['sessions']
 
-t_axis = sessions[0].t_axis
+# #%% Load an example session: 
+# session_list        = np.array(['LPE12223_2024_06_10']) #GR
+# sessions,nSessions   = filter_sessions(protocols = 'GR',only_session_id=session_list)
 
-#%% compute tuning metrics:
-idx_resp                = (t_axis>=0.5) & (t_axis<=1.5)
-sessions[0].respmat     = np.nanmean(sessions[0].tensor[:,:,idx_resp],axis=2)
-sessions                = compute_tuning_wrapper(sessions)
+# #%%  Load data properly:        
+# calciumversion = 'deconv'
+# # calciumversion = 'dF'
+# for ises in range(nSessions):
+#     # sessions[ises].load_respmat(load_behaviordata=True, load_calciumdata=True,load_videodata=True,
+#                                 # calciumversion=calciumversion,keepraw=False)
+#     sessions[ises].load_tensor(load_calciumdata=True,calciumversion=calciumversion,keepraw=True)
+
+# t_axis = sessions[0].t_axis
+
+# #%% compute tuning metrics:
+# idx_resp                = (t_axis>=0.5) & (t_axis<=1.5)
+# sessions[0].respmat     = np.nanmean(sessions[0].tensor[:,:,idx_resp],axis=2)
+# sessions                = compute_tuning_wrapper(sessions)
 
 #%% Add how neurons are coupled to the population rate: 
-sessions = compute_pop_coupling(sessions)
+# sessions = compute_pop_coupling(sessions)
 
 #%% Concatenate celldata across sessions:
 celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)

@@ -23,6 +23,9 @@ def get_data_folder():
     elif user == 'ULTINTELLIGENCE':
         DATA_FOLDER = 'C:\\Users\\asimo\\Documents\\BCCN\\Lab Rotations\\Petreanu Lab\\molanalysis\\data'
 
+    elif user == 'HERSENINSTITUUT':
+        DATA_FOLDER = 'D:/Procdata'
+
     return DATA_FOLDER
 
 

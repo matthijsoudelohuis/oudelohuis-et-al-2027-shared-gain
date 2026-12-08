@@ -64,9 +64,6 @@ savefilename = os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset
 np.savez(savefilename + '.npz',sessions=sessions,allow_pickle=True)
 
 
-
-
-
 #%% Dataset B (Primate V1, V2 recordings, Zandvakilii, Kohn et al.)
 
 ######     #    #######    #     #####  ####### #######    ######
