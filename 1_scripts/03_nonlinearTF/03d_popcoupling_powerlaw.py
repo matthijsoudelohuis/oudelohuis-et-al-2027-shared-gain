@@ -23,11 +23,11 @@ session_list            = np.array([['LPE10919_2023_11_06']])
 session_list        = np.array([['LPE12223_2024_06_10']])
 # session_list        = np.array([['LPE11086_2024_01_05']])
 
-sessions,nSessions      = filter_sessions(protocols = ['GR'],only_session_id=session_list)
+sessions,nSessions      = filter_sessions(protocols = ['GR'],only_session_id=session_list,filter_noiselevel=True)
 sessiondata             = pd.concat([ses.sessiondata for ses in sessions]).reset_index(drop=True)
 
 #%% Load all GR sessions: 
-sessions,nSessions   = filter_sessions(protocols = 'GR')
+sessions,nSessions   = filter_sessions(protocols = 'GR',filter_noiselevel=True)
 
 #%% Remove sessions with too much drift in them:
 sessiondata         = pd.concat([ses.sessiondata for ses in sessions]).reset_index(drop=True)
@@ -158,9 +158,8 @@ fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(nPopCouplingBins*7.6*cm,7.6*
 
 for iPopCouplingBin in range(nPopCouplingBins):
     ax = axes[iPopCouplingBin]
-    idx_N =    np.all((
+    idx_N =    np.all((np.ones(len(sessions[ises].celldata),dtype=bool),
                             # sessions[ises].celldata['gOSI']>0.4,
-                            sessions[ises].celldata['noise_level']<20,
                             # sessions[ises].celldata['roi_name']=='V1'
                             # sessions[ises].celldata['roi_name']=='PM'
                             ),axis=0)
@@ -238,7 +237,6 @@ for iPopCouplingBin in range(nPopCouplingBins):
         ax = axes[iPopCouplingBin,igOSIbin]
         idx_N =    np.all((
                                 # sessions[ises].celldata['gOSI']>0.4,
-                                sessions[ises].celldata['noise_level']<20,
                                 # sessions[ises].celldata['roi_name']=='V1',
                                 sessions[ises].celldata['roi_name']=='PM',
                                 sessions[ises].celldata['gOSI']>binedges_gOSI[igOSIbin],

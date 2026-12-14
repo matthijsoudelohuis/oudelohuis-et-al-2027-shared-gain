@@ -50,9 +50,9 @@ session_list        = np.array([['LPE11086_2023_12_16']])
 session_list        = np.array([['LPE13959_2025_02_24']])
 
 #%% Load sessions lazy: 
-sessions,nSessions   = filter_sessions(protocols = ['IM'],only_session_id=session_list)
-sessions,nSessions   = filter_sessions(protocols = ['IM'],min_lab_cells_V1=50,min_lab_cells_PM=50)
-sessions,nSessions   = filter_sessions(protocols = ['IM'],min_cells=1)
+sessions,nSessions   = filter_sessions(protocols = ['IM'],only_session_id=session_list,filter_noiselevel=True)
+sessions,nSessions   = filter_sessions(protocols = ['IM'],min_lab_cells_V1=50,min_lab_cells_PM=50,filter_noiselevel=True)
+sessions,nSessions   = filter_sessions(protocols = ['IM'],min_cells=1,filter_noiselevel=True)
 
 #%%   Load proper data and compute average trial responses:                      
 for ises in range(nSessions):    # iterate over sessions
@@ -229,13 +229,13 @@ for datatype in ['sig_corr','resid_corr','resp_corr']:
                                         sessions[sesidx].celldata['tuning_SNR']>min_tuning_SNR,
                                         sessions[sesidx].celldata['rel_half']>min_relhalf,
                                         sessions[sesidx].celldata['RF_R2']>min_RF_R2,
-                                        sessions[sesidx].celldata['noise_level']<100),axis=0))[0]
+                                        ),axis=0))[0]
 
             idx_Y = np.where(np.all((sessions[sesidx].celldata['arealabel']==al_target,
                                         sessions[sesidx].celldata['tuning_SNR']>min_tuning_SNR,
                                         sessions[sesidx].celldata['rel_half']>min_relhalf,
                                         sessions[sesidx].celldata['RF_R2']>min_RF_R2,
-                                        sessions[sesidx].celldata['noise_level']<100),axis=0))[0]
+                                        ),axis=0))[0]
             
             xdata = sessions[sesidx].RF_corrmat[np.ix_(idx_X,idx_Y)].flatten()
             # xdata = sessions[sesidx].sig_corr[np.ix_(idx_X,idx_Y)].flatten()
@@ -333,13 +333,13 @@ for ial,alpair in enumerate(arealabelpairs):
                             sessions[sesidx].celldata['tuning_SNR']>min_tuning_SNR,
                             sessions[sesidx].celldata['rel_half']>min_relhalf,
                             sessions[sesidx].celldata['RF_R2']>min_RF_R2,
-                            sessions[sesidx].celldata['noise_level']<100),axis=0)
+                            ),axis=0)
 
     idx_Y = np.all((sessions[sesidx].celldata['arealabel']==al_target,
                                 sessions[sesidx].celldata['tuning_SNR']>min_tuning_SNR,
                                 sessions[sesidx].celldata['rel_half']>min_relhalf,
                                 sessions[sesidx].celldata['RF_R2']>min_RF_R2,
-                                sessions[sesidx].celldata['noise_level']<100),axis=0)
+                                ),axis=0)
     
     xdata = delta_rf[np.ix_(idx_X,idx_Y)].flatten()
     # xdata = sessions[sesidx].RF_corrmat[np.ix_(idx_X,idx_Y)].flatten()
@@ -481,13 +481,13 @@ for ises, ses in enumerate(sessions):
                                     sessions[ises].celldata['tuning_SNR']>min_tuning_SNR,
                                     sessions[ises].celldata['rel_half']>min_relhalf,
                                     sessions[ises].celldata['RF_R2']>min_RF_R2,
-                                    sessions[ises].celldata['noise_level']<20),axis=0))[0]
+                                    ),axis=0))[0]
 
         idx_Y = np.where(np.all((sessions[ises].celldata['arealabel']==al_target,
                                     sessions[ises].celldata['tuning_SNR']>min_tuning_SNR,
                                     sessions[ises].celldata['rel_half']>min_relhalf,
                                     sessions[ises].celldata['RF_R2']>min_RF_R2,
-                                    sessions[ises].celldata['noise_level']<20),axis=0))[0]
+                                    ),axis=0))[0]
         
         if len(idx_X) <= 5 or len(idx_Y) <= 5:
             # slopes[ises,idt,ial] = np.nan
@@ -926,7 +926,7 @@ session_list        = np.array([['LPE13959_2025_02_24']])
 session_list        = np.array([['LPE10885_2023_10_20']])
 
 #%% Load sessions lazy: 
-sessions,nSessions   = filter_sessions(protocols = ['IM'],only_session_id=session_list)
+sessions,nSessions   = filter_sessions(protocols = ['IM'],only_session_id=session_list,filter_noiselevel=True)
 # sessions,nSessions   = filter_sessions(protocols = ['IM'],min_cells=1)
 
 #%%   Load proper data and compute average trial responses:                      
@@ -1183,7 +1183,6 @@ lam                 = 0.1
 ncouplingbins       = 5
 ReconR2             = np.empty((nSessions,5600))
 ReconR2_popcoupling = np.empty((nSessions,5600,ncouplingbins))
-maxnoiselevel       = 20
 
 for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting linear RF for each session'):
     binedges_popcoupling    = np.percentile(ses.celldata['pop_coupling'],np.linspace(0,100,ncouplingbins+1))
@@ -1372,7 +1371,6 @@ idx = np.where(np.all((
 
 #%% 
 ncouplingbins       = 5
-maxnoiselevel       = 20
 
 exampleID           = 1
 
@@ -1419,7 +1417,6 @@ for icp in range(ncouplingbins):
     idx_N = np.all((
                     ses.celldata['pop_coupling'] >= binedges_popcoupling[icp],
                     ses.celldata['pop_coupling'] <= binedges_popcoupling[icp+1],
-                    ses.celldata['noise_level'] < maxnoiselevel,
                     ses.celldata['roi_name'] == 'V1'
                     ), axis=0)
 

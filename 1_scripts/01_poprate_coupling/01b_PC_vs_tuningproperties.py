@@ -427,7 +427,7 @@ r2_thr      = 0.3
 fig,axes = plt.subplots(1,4,figsize=(30.5*cm,7.6*cm))
 
 ax = axes[0]
-idx_N_low = np.all((celldata['noise_level']<20,
+idx_N_low = np.all((
                     # celldata['roi_name']=='V1',
                     celldata['pop_coupling']<np.percentile(celldata['pop_coupling'],100-percthr),
                     # celldata['tuning_var']>0.1,
@@ -442,7 +442,7 @@ ax.set_ylabel('High Population Activity')
 ax.set_title('PO change (low coupling)')
 
 ax = axes[1]
-idx_N_high = np.all((celldata['noise_level']<20,
+idx_N_high = np.all((
                     # celldata['roi_name']=='V1',
                     # celldata['tuning_var']>0.1,
                     celldata['VM_r2_high']>r2_thr,
@@ -473,7 +473,7 @@ r_values = np.empty((nSessions,))
 p_values = np.empty((nSessions,))
 for ises in range(nSessions):
 
-    idx_N = np.all((sessions[ises].celldata['noise_level']<20,
+    idx_N = np.all((
                         sessions[ises].celldata['roi_name']=='V1',
                         # sessions[ises].celldata['R2_fit']>0.5,
                         # sessions[ises].celldata['gOSI']>0.5,
@@ -501,7 +501,7 @@ n_neg = np.sum((p_values<0.05) & (r_values<0))
 n_pos = np.sum((p_values<0.05) & (r_values>0))
 print('%d/%d sessions negative corr, %d/%d sessions positive corr' % (n_neg,nSessions,n_pos,nSessions))
 
-idx_N = np.all((celldata['noise_level']<20,
+idx_N = np.all((
                         celldata['roi_name']=='V1',
                         # celldata['tuning_var']>0.1,
                         # celldata['R2_fit']>0.5,
@@ -526,12 +526,12 @@ sns.despine(fig=fig,trim=True,top=True,right=True,offset=3)
 my_savefig(fig,figdir,'PO_change_poprate_vs_popcoupling_%dGRsessions' % (nSessions))
 
 #%%
-idx_N_low = np.all((celldata['noise_level']<20,
+idx_N_low = np.all((
                     celldata['roi_name']=='V1',
                     celldata['pop_coupling']<np.percentile(celldata['pop_coupling'],100-percthr),
                     ((celldata['VM_r2_low'] + celldata['VM_r2_high'])/2)>r2_thr,
                     ),axis=0)
-idx_N_high = np.all((celldata['noise_level']<20,
+idx_N_high = np.all((
                     celldata['roi_name']=='V1',
                     ((celldata['VM_r2_low'] + celldata['VM_r2_high'])/2)>r2_thr,
                     celldata['pop_coupling']>np.percentile(celldata['pop_coupling'],percthr)
@@ -1046,7 +1046,7 @@ celldata = pd.concat([sessions[ises].celldata for ises in range(nSessions)]).res
 #%%
 fig,ax = plt.subplots(1,1,figsize=(11.4*cm,10.2*cm))
 
-idx_N = np.all((celldata['noise_level']<20,
+idx_N = np.all((np.ones(len(celldata),dtype=bool),
                 # celldata['gOSI']>0.3,
                 # celldata['OSI']>0.5,
                 # celldata['tuning_var']>0.05,

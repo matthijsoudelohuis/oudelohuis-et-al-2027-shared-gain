@@ -18,7 +18,7 @@ from sharedgain.paths import pipeline_dir
 figdir = pipeline_dir('01e_depr_popcoupling_drift','out')
 
 #%% #############################################################################
-sessions,nSessions   = filter_sessions(protocols = ['GR'])
+sessions,nSessions   = filter_sessions(protocols = ['GR'],filter_noiselevel=True)
 
 sessiondata = pd.concat([ses.sessiondata for ses in sessions]).reset_index(drop=True)
 
@@ -27,7 +27,7 @@ sessiondata = pd.concat([ses.sessiondata for ses in sessions]).reset_index(drop=
 session_list        = np.array([['LPE11086_2024_01_05']])
 session_list        = np.array([['LPE12223_2024_06_10']])
 
-sessions,nSessions   = filter_sessions(protocols = ['GR'],only_session_id=session_list)
+sessions,nSessions   = filter_sessions(protocols = ['GR'],only_session_id=session_list,filter_noiselevel=True)
 sessiondata = pd.concat([ses.sessiondata for ses in sessions]).reset_index(drop=True)
 
 #%%  Load data properly:                      
@@ -151,7 +151,7 @@ histres = 5
 fig,axes = plt.subplots(1,4,figsize=(30.5*cm,7.6*cm))
 
 ax = axes[0]
-idx_N_low = np.all((celldata['noise_level']<20,
+idx_N_low = np.all((
                     # celldata['roi_name']=='V1',
                     celldata['pop_coupling']<np.percentile(celldata['pop_coupling'],100-percthr),
                     celldata['tuning_var']>0.1,
@@ -166,7 +166,7 @@ ax.set_ylabel('End')
 ax.set_title('PO drift (low coupling)')
 
 ax = axes[1]
-idx_N_high = np.all((celldata['noise_level']<20,
+idx_N_high = np.all((
                     # celldata['roi_name']=='V1',
                     celldata['tuning_var']>0.1,
                     # celldata['R2_fit']>0.5,
@@ -197,7 +197,7 @@ r_values = np.empty((nSessions,))
 p_values = np.empty((nSessions,))
 for ises in range(nSessions):
 
-    idx_N = np.all((sessions[ises].celldata['noise_level']<20,
+    idx_N = np.all((
                         sessions[ises].celldata['roi_name']=='V1',
                         # sessions[ises].celldata['R2_fit']>0.5,
                         # sessions[ises].celldata['gOSI']>0.5,
@@ -222,7 +222,7 @@ for ises in range(nSessions):
 ax.text(0.6,0.7,'r=%1.2f, std=%1.2f' % (np.nanmean(r_values),np.nanstd(r_values)),transform=plt.gca().transAxes)
 print('%d/%d sessions significant' % (np.sum(p_values<0.05),nSessions))
 
-idx_N = np.all((celldata['noise_level']<20,
+idx_N = np.all((
                         celldata['roi_name']=='V1',
                         celldata['tuning_var']>0.1,
                         # celldata['R2_fit']>0.5,
@@ -258,7 +258,7 @@ r_values = np.empty((nSessions,))
 p_values = np.empty((nSessions,))
 for ises in range(nSessions):
 
-    idx_N = np.all((sessions[ises].celldata['noise_level']<20,
+    idx_N = np.all((
                         sessions[ises].celldata['roi_name']=='V1',
                         # sessions[ises].celldata['R2_fit']>0.5,
                         # sessions[ises].celldata['gOSI']>0.5,
@@ -282,7 +282,7 @@ for ises in range(nSessions):
 ax.text(0.4,0.1,'Mean: r=%1.2f, std=%1.2f' % (np.nanmean(r_values),np.nanstd(r_values)),transform=plt.gca().transAxes)
 print('%d/%d sessions significant' % (np.sum(p_values<0.05),nSessions))
 
-idx_N = np.all((celldata['noise_level']<20,
+idx_N = np.all((
                         celldata['roi_name']=='V1',
                         celldata['tuning_var']>0.1,
                         # celldata['R2_fit']>0.5,

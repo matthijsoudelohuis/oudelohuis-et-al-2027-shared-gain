@@ -159,7 +159,7 @@ for ialp,alp in enumerate(arealabelpairs):
         idx_N = np.all((celldata['arealabel'].isin(alp),
                         # celldata['OSI']>0.5,
                         # celldata['aff_r2_grsplit']>0.2,
-                        celldata['noise_level']<20),axis=0)
+                        ),axis=0)
         sns.histplot(data=celldata[idx_N],x='aff_%s_grsplit' % mod,element="step",common_norm=False,ax=ax,fill=False,
                     bins=bins,stat="probability",hue='arealabel',hue_order=alp,palette=get_clr_area_labeled(alp),cumulative=True)
 
@@ -212,7 +212,7 @@ my_savefig(fig,figdir,'AffineModel_VarCorrs_GR_%d' % nSessions)
 #%%
 idx_N = np.all((
                 celldata['aff_r2_grsplit']>0.1,
-                celldata['noise_level']<20),axis=0)
+                ),axis=0)
 
 # sns.scatterplot(data=celldata[idx_N],x='OSI',y='aff_alpha_grsplit')
 sns.scatterplot(data=celldata[idx_N],x='OSI',y='aff_beta_grsplit')
@@ -226,7 +226,6 @@ area = 'V1'
 # area = 'PM'
 idx_N = np.all((
                 celldata['aff_r2_grsplit']>0,
-                celldata['noise_level']<20,
                 celldata['roi_name'].isin([area]),
                 ),axis=0)
 

@@ -183,7 +183,6 @@ for ises in range(nSessions):
 #%% --- Plot 1: MAI vs r̄_pref, colored by best-fitting TF ---
 
 quality_mask = np.all((
-    celldata['noise_level'] < 20,
     celldata['gOSI']        > 0.3,
     np.isfinite(MAI),
     np.isfinite(r_pref),

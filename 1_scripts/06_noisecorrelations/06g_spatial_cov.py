@@ -48,11 +48,11 @@ session_list        = np.array([['LPE09665_2023_03_21'], #GR
                                 ['LPE11086_2023_12_15'], #GR
                                 ['LPE10919_2023_11_06']]) #GR
 
-sessions,nSessions   = filter_sessions(protocols = ['GR','GN'],only_session_id=session_list)
+sessions,nSessions   = filter_sessions(protocols = ['GR','GN'],only_session_id=session_list,filter_noiselevel=True)
 # sessions,nSessions   = load_sessions(protocol = 'SP',session_list=session_list)
 
 #%% Load all sessions from certain protocols: 
-sessions,nSessions   = filter_sessions(protocols = ['GR','GN'],filter_areas=['V1','PM'],session_rf=True)  
+sessions,nSessions   = filter_sessions(protocols = ['GR','GN'],filter_areas=['V1','PM'],session_rf=True,filter_noiselevel=True)  
 
 #%% Remove sessions with too much drift in them:
 sessiondata         = pd.concat([ses.sessiondata for ses in sessions]).reset_index(drop=True)
@@ -178,7 +178,7 @@ projpairs           = ['unl-unl', 'unl-lab', 'lab-lab']
 [bincenters_2d,bin_2d,bin_2d_count,bin_dist,bin_dist_count,binsdRF,bin_angle_cent,bin_angle_cent_count,bin_angle_surr,bin_angle_surr_count,bincenters_angle] = \
     bin_corr_deltaxy(sessions,areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
                  corr_type='noise_cov',
-                 noise_thr=20,onlysameplane=False,binresolution=20,
+                 onlysameplane=False,binresolution=20,
                  normalize=False,filtersign=None,corr_thr=0.05,shufflefield=None)
 
 fig = plot_bin_corr_distance_projs(binsdRF,bin_dist,areapairs,layerpairs,projpairs)
@@ -254,41 +254,40 @@ shufflefield        = None
 bin_angle_cent_mean_ses,bin_angle_cent_count_ses,bin_angle_surr_mean_ses,
 bin_angle_surr_count_ses,binsangle] = bin_corr_deltarf_ses(sessions,rf_type=rf_type,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
-                        method='mean',filtersign=None,corr_type=corr_type,noise_thr=100,
+                        method='mean',filtersign=None,corr_type=corr_type,
                         binresolution=binresolution,normalize=normalize,absolute=absolute,
                         shufflefield=shufflefield,r2_thr=0.1)
 
 # [_,bin_2d_posf_ses,_,bin_dist_posf_ses,_,_,
 #  bin_angle_cent_posf_ses,_,bin_angle_surr_posf_ses,_,_] = bin_corr_deltarf_ses(sessions,
 #                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,rf_type=rf_type,
-#                         method='frac',filtersign='pos',corr_type=corr_type,noise_thr=20,corr_thr=corr_thr,
+#                         method='frac',filtersign='pos',corr_type=corr_type,corr_thr=corr_thr,
 #                         binresolution=binresolution)
 
 # [_,bin_2d_negf_ses,_,bin_dist_negf_ses,_,_,bin_angle_cent_negf_ses,_,bin_angle_surr_negf_ses,_,_] = bin_corr_deltarf_ses(sessions,
 #                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,rf_type=rf_type,
-#                         method='frac',filtersign='neg',corr_type=corr_type,noise_thr=20,corr_thr=corr_thr,
+#                         method='frac',filtersign='neg',corr_type=corr_type,corr_thr=corr_thr,
 #                         binresolution=binresolution)
 
 # [bins2d,bin_2d_mean,bin_2d_count,bin_dist_mean,bin_dist_count,binsdRF,
 # bin_angle_cent_mean,bin_angle_cent_count,bin_angle_surr_mean,
 # bin_angle_surr_count,binsangle] = bin_corr_deltarf(sessions,rf_type=rf_type,
 #                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
-#                         method='mean',filtersign=None,corr_type=corr_type,noise_thr=20,normalize=False)
+#                         method='mean',filtersign=None,corr_type=corr_type,normalize=False)
 
 # [_,bin_2d_posf,_,bin_dist_posf,_,_,bin_angle_cent_posf,_,bin_angle_surr_posf,_,_] = bin_corr_deltarf(sessions,
 #                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,rf_type=rf_type,method='frac',
-#                         filtersign='pos',corr_type=corr_type,noise_thr=20,corr_thr=corr_thr)
+#                         filtersign='pos',corr_type=corr_type,corr_thr=corr_thr)
 
 # [_,bin_2d_negf,_,bin_dist_negf,_,_,bin_angle_cent_negf,_,bin_angle_surr_negf,_,_] = bin_corr_deltarf(sessions,
 #                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,rf_type=rf_type,method='frac',
-#                         filtersign='neg',corr_type=corr_type,noise_thr=20,corr_thr=corr_thr)
+#                         filtersign='neg',corr_type=corr_type,corr_thr=corr_thr)
 
 #%% 
 rf_type = 'F'
 nrfcellsPM = np.empty((len(sessions),1))
 for ises,ses in enumerate(sessions):
     nrfcellsPM = np.sum(np.all((ses.celldata['rf_r2_' + rf_type]>0.2,
-                        ses.celldata['noise_level']<20,
                         ses.celldata['roi_name'] == 'PM'),axis=0))
     print('%s: %d' % (ses.session_id,nrfcellsPM))
     
@@ -408,7 +407,7 @@ shufflefield        = None
 bin_angle_cent_mean_ses,bin_angle_cent_count_ses,bin_angle_surr_mean_ses,
 bin_angle_surr_count_ses,binsangle] = bin_corr_deltarf_ses(sessions,rf_type=rf_type,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
-                        method='mean',filtersign=None,corr_type=corr_type,noise_thr=100,
+                        method='mean',filtersign=None,corr_type=corr_type,
                         binresolution=binresolution,normalize=normalize,absolute=absolute,
                         shufflefield=shufflefield,r2_thr=0.1)
 
@@ -445,7 +444,7 @@ n_components        = 20
 bins_RF,spatial_cov_rf,bins_XYZ,spatial_cov_xyz = regress_cov_dim(sessions,areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
                     # corr_type='noise_cov',rf_type='F',
                     corr_type='noise_corr',rf_type='F',minpairs=1000,
-                    r2_thr=0.1,noise_thr=100,n_components=n_components)
+                    r2_thr=0.1,n_components=n_components)
 
 #%% 
 nareapairs = len(areapairs)
@@ -615,7 +614,7 @@ n_components        = 20
 bins_RF,spatial_cov_rf,bins_XYZ,spatial_cov_xyz = regress_cov_dim(sessions,areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
                     corr_type='noise_cov',rf_type='F',minpairs=50,
                     # corr_type='noise_corr',rf_type='F',min_pairs=50,
-                    r2_thr=0.1,noise_thr=100,n_components=n_components)
+                    r2_thr=0.1,n_components=n_components)
 
 #%% 
 ilp = 0
@@ -695,7 +694,7 @@ my_savefig(fig,figdir,'CrossArea_Spatial_Cov_XYZ_%dsessions_projpairs' % (nSessi
 #%% Load all sessions from certain protocols: 
 # sessions,nSessions   = filter_sessions(protocols = ['SP','GR','IM','GN','RF'],filter_areas=['V1','PM']) 
 # sessions,nSessions   = filter_sessions(protocols = ['GR','GN'],filter_areas=['V1','PM']) 
-sessions,nSessions   = filter_sessions(protocols = ['SP'],filter_areas=['V1','PM'],session_rf=True)  
+sessions,nSessions   = filter_sessions(protocols = ['SP'],filter_areas=['V1','PM'],session_rf=True,filter_noiselevel=True)  
 
 #%%  Load data properly:                      
 for ises in range(nSessions):
@@ -763,7 +762,7 @@ shufflefield        = None
 bin_angle_cent_mean_ses,bin_angle_cent_count_ses,bin_angle_surr_mean_ses,
 bin_angle_surr_count_ses,binsangle] = bin_corr_deltarf_ses(sessions,rf_type=rf_type,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
-                        method='mean',filtersign=None,corr_type=corr_type,noise_thr=100,
+                        method='mean',filtersign=None,corr_type=corr_type,
                         binresolution=binresolution,normalize=normalize,absolute=absolute,
                         shufflefield=shufflefield,r2_thr=0.1)
 
@@ -797,7 +796,7 @@ shufflefield        = None
 bin_angle_cent_mean_ses,bin_angle_cent_count_ses,bin_angle_surr_mean_ses,
 bin_angle_surr_count_ses,binsangle] = bin_corr_deltarf_ses(sessions,rf_type=rf_type,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
-                        method='mean',filtersign=None,corr_type=corr_type,noise_thr=100,
+                        method='mean',filtersign=None,corr_type=corr_type,
                         binresolution=binresolution,normalize=normalize,absolute=absolute,
                         shufflefield=shufflefield,r2_thr=0.1)
 
@@ -927,7 +926,7 @@ shufflefield        = None
 bin_angle_cent_mean_ses,bin_angle_cent_count_ses,bin_angle_surr_mean_ses,
 bin_angle_surr_count_ses,binsangle] = bin_corr_deltarf_ses(sessions,rf_type=rf_type,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
-                        method='mean',filtersign=None,corr_type=corr_type,noise_thr=100,
+                        method='mean',filtersign=None,corr_type=corr_type,
                         binresolution=binresolution,normalize=normalize,absolute=absolute,
                         shufflefield=shufflefield,r2_thr=0.1)
 
@@ -937,7 +936,7 @@ corr_type           = 'noise_cov_noB'
 bin_angle_cent_mean_ses,bin_angle_cent_count_ses,bin_angle_surr_mean_ses,
 bin_angle_surr_count_ses,binsangle] = bin_corr_deltarf_ses(sessions,rf_type=rf_type,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
-                        method='mean',filtersign=None,corr_type=corr_type,noise_thr=100,
+                        method='mean',filtersign=None,corr_type=corr_type,
                         binresolution=binresolution,normalize=normalize,absolute=absolute,
                         shufflefield=shufflefield,r2_thr=0.1)
 

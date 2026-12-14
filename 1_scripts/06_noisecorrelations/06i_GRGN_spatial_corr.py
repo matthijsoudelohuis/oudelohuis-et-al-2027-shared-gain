@@ -31,12 +31,12 @@ session_list        = np.array([['LPE10919','2023_11_06']])
 session_list        = np.array([['LPE09665','2023_03_21'], #GR
                                 ['LPE10919','2023_11_06']]) #GR
 
-sessions,nSessions   = filter_sessions(protocol = 'GR',session_list=session_list)
+sessions,nSessions   = filter_sessions(protocol = 'GR',session_list=session_list,filter_noiselevel=True)
 # sessions,nSessions   = load_sessions(protocol = 'SP',session_list=session_list)
 
 #%% Load all sessions from certain protocols: 
 # sessions,nSessions   = filter_sessions(protocols = ['SP','GR','IM','GN','RF'],filter_areas=['V1','PM']) 
-sessions,nSessions   = filter_sessions(protocols = ['GR','GN'],filter_areas=['V1','PM'],session_rf=True)  
+sessions,nSessions   = filter_sessions(protocols = ['GR','GN'],filter_areas=['V1','PM'],session_rf=True,filter_noiselevel=True)  
 # sessions,nSessions   = filter_sessions(protocols = ['RF'],filter_areas=['V1','PM'],session_rf=True)  
 
 #%% Remove sessions with too much drift in them:
@@ -197,15 +197,15 @@ corr_thr            = 0.025 #thr in percentile of total corr for significant pos
 bin_angle_cent_mean,bin_angle_cent_count,bin_angle_surr_mean,
 bin_angle_surr_count,binsangle] = bin_corr_deltaxy(sessions,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
-                        method='mean',filtersign=None,corr_type=corr_type,binresolution=5,noise_thr=100)
+                        method='mean',filtersign=None,corr_type=corr_type,binresolution=5)
 
 [_,bin_2d_posf,_,bin_dist_posf,_,_,bin_angle_cent_posf,_,bin_angle_surr_posf,_,_] = bin_corr_deltaxy(sessions,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
-                        method='frac',filtersign='pos',corr_type=corr_type,binresolution=5,noise_thr=100,corr_thr=corr_thr)
+                        method='frac',filtersign='pos',corr_type=corr_type,binresolution=5,corr_thr=corr_thr)
 
 [_,bin_2d_negf,_,bin_dist_negf,_,_,bin_angle_cent_negf,_,bin_angle_surr_negf,_,_] = bin_corr_deltaxy(sessions,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
-                        method='frac',filtersign='neg',corr_type=corr_type,binresolution=5,noise_thr=100,corr_thr=corr_thr)
+                        method='frac',filtersign='neg',corr_type=corr_type,binresolution=5,corr_thr=corr_thr)
 
 fig = plot_mean_frac_corr_areas(bins2d,bin_2d_count,bin_2d_mean,bin_2d_posf,bin_2d_negf,
                         binsdRF,bin_dist_count,bin_dist_mean,bin_dist_posf,bin_dist_negf,areapairs,layerpairs,projpairs)
@@ -254,7 +254,7 @@ binresolution = 10
 
 [bin_dist_mean_ses,bin_dist_count_ses,binsdRF] = bin_corr_deltarf_ses_vkeep(sessions,rf_type=rf_type,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
-                        method='mean',filtersign=None,corr_type=corr_type,noise_thr=20,
+                        method='mean',filtersign=None,corr_type=corr_type,
                         binresolution=binresolution,normalize=False)
 
 binres              = 0.005
@@ -301,34 +301,34 @@ binresolution       = 10
 bin_angle_cent_mean_ses,bin_angle_cent_count_ses,bin_angle_surr_mean_ses,
 bin_angle_surr_count_ses,binsangle] = bin_corr_deltarf_ses(sessions,rf_type=rf_type,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
-                        method='mean',filtersign=None,corr_type=corr_type,noise_thr=100,
+                        method='mean',filtersign=None,corr_type=corr_type,
                         r2_thr=0.1,
                         binresolution=binresolution,normalize=False)
 
 [_,bin_2d_posf_ses,_,bin_dist_posf_ses,_,_,
  bin_angle_cent_posf_ses,_,bin_angle_surr_posf_ses,_,_] = bin_corr_deltarf_ses(sessions,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,rf_type=rf_type,
-                        method='frac',filtersign='pos',corr_type=corr_type,noise_thr=20,corr_thr=corr_thr,
+                        method='frac',filtersign='pos',corr_type=corr_type,corr_thr=corr_thr,
                         binresolution=binresolution)
 
 [_,bin_2d_negf_ses,_,bin_dist_negf_ses,_,_,bin_angle_cent_negf_ses,_,bin_angle_surr_negf_ses,_,_] = bin_corr_deltarf_ses(sessions,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,rf_type=rf_type,
-                        method='frac',filtersign='neg',corr_type=corr_type,noise_thr=20,corr_thr=corr_thr,
+                        method='frac',filtersign='neg',corr_type=corr_type,corr_thr=corr_thr,
                         binresolution=binresolution)
 
 # [bins2d,bin_2d_mean,bin_2d_count,bin_dist_mean,bin_dist_count,binsdRF,
 # bin_angle_cent_mean,bin_angle_cent_count,bin_angle_surr_mean,
 # bin_angle_surr_count,binsangle] = bin_corr_deltarf(sessions,rf_type=rf_type,
 #                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
-#                         method='mean',filtersign=None,corr_type=corr_type,noise_thr=20,normalize=False)
+#                         method='mean',filtersign=None,corr_type=corr_type,normalize=False)
 
 # [_,bin_2d_posf,_,bin_dist_posf,_,_,bin_angle_cent_posf,_,bin_angle_surr_posf,_,_] = bin_corr_deltarf(sessions,
 #                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,rf_type=rf_type,method='frac',
-#                         filtersign='pos',corr_type=corr_type,noise_thr=20,corr_thr=corr_thr)
+#                         filtersign='pos',corr_type=corr_type,corr_thr=corr_thr)
 
 # [_,bin_2d_negf,_,bin_dist_negf,_,_,bin_angle_cent_negf,_,bin_angle_surr_negf,_,_] = bin_corr_deltarf(sessions,
 #                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,rf_type=rf_type,method='frac',
-#                         filtersign='neg',corr_type=corr_type,noise_thr=20,corr_thr=corr_thr)
+#                         filtersign='neg',corr_type=corr_type,corr_thr=corr_thr)
 
 #%% 
 plt.hist(bin_2d_count_ses.flatten(),bins=np.arange(0,1e5,10000))
@@ -404,35 +404,35 @@ shufflefield      = 'RF'
 # bin_angle_cent_mean,bin_angle_cent_count,bin_angle_surr_mean,
 # bin_angle_surr_count,binsangle] = bin_corr_deltarf(sessions,rf_type=rf_type,
 #                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
-#                         method='mean',filtersign=None,corr_type=corr_type,noise_thr=20,
+#                         method='mean',filtersign=None,corr_type=corr_type,
 #                         binresolution=7.5,normalize=False)
 
 # [_,bin_2d_posf,_,bin_dist_posf,_,_,bin_angle_cent_posf,_,bin_angle_surr_posf,_,_] = bin_corr_deltarf(sessions,
 #                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,rf_type=rf_type,
-#                         method='frac',filtersign='pos',corr_type=corr_type,noise_thr=20,corr_thr=corr_thr,
+#                         method='frac',filtersign='pos',corr_type=corr_type,corr_thr=corr_thr,
 #                         binresolution=7.5)
 
 # [_,bin_2d_negf,_,bin_dist_negf,_,_,bin_angle_cent_negf,_,bin_angle_surr_negf,_,_] = bin_corr_deltarf(sessions,
 #                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,rf_type=rf_type,
-#                         method='frac',filtersign='neg',corr_type=corr_type,noise_thr=20,corr_thr=corr_thr,
+#                         method='frac',filtersign='neg',corr_type=corr_type,corr_thr=corr_thr,
 #                         binresolution=7.5)
 
 [bins2d,bin_2d_mean_ses,bin_2d_count_ses,bin_dist_mean_ses,bin_dist_count_ses,binsdRF,
 bin_angle_cent_mean_ses,bin_angle_cent_count_ses,bin_angle_surr_mean_ses,
 bin_angle_surr_count_ses,binsangle] = bin_corr_deltarf_ses(sessions,rf_type=rf_type,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
-                        method='mean',filtersign=None,corr_type=corr_type,noise_thr=20,
+                        method='mean',filtersign=None,corr_type=corr_type,
                         binresolution=binresolution,normalize=False,shufflefield=shufflefield)
 
 # [_,bin_2d_posf_ses,_,bin_dist_posf_ses,_,_,
 #  bin_angle_cent_posf_ses,_,bin_angle_surr_posf_ses,_,_] = bin_corr_deltarf_ses(sessions,
 #                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,rf_type=rf_type,
-#                         method='frac',filtersign='pos',corr_type=corr_type,noise_thr=20,corr_thr=corr_thr,
+#                         method='frac',filtersign='pos',corr_type=corr_type,corr_thr=corr_thr,
 #                         binresolution=binresolution,shufflefield=shufflefield)
 
 # [_,bin_2d_negf_ses,_,bin_dist_negf_ses,_,_,bin_angle_cent_negf_ses,_,bin_angle_surr_negf_ses,_,_] = bin_corr_deltarf_ses(sessions,
 #                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,rf_type=rf_type,
-#                         method='frac',filtersign='neg',corr_type=corr_type,noise_thr=20,corr_thr=corr_thr,
+#                         method='frac',filtersign='neg',corr_type=corr_type,corr_thr=corr_thr,
 #                         binresolution=binresolution,shufflefield=shufflefield)
 
 # bin_2d_mean = nanweightedaverage(bin_2d_mean_ses,weights=bin_2d_count_ses,axis=0)
@@ -502,15 +502,15 @@ corr_type           = 'noise_corr'
 bin_angle_cent_mean,bin_angle_cent_count,bin_angle_surr_mean,
 bin_angle_surr_count,binsangle] = bin_corr_deltarf(sessions,rf_type=rf_type,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,method='mean',
-                        filtersign=None,corr_type=corr_type,noise_thr=20)
+                        filtersign=None,corr_type=corr_type)
 
 [_,bin_2d_posf,_,bin_dist_posf,_,_,bin_angle_cent_posf,_,bin_angle_surr_posf,_,_] = bin_corr_deltarf(sessions,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,rf_type=rf_type,method='frac',
-                        filtersign='pos',corr_type=corr_type,noise_thr=20,corr_thr=corr_thr)
+                        filtersign='pos',corr_type=corr_type,corr_thr=corr_thr)
 
 [_,bin_2d_negf,_,bin_dist_negf,_,_,bin_angle_cent_negf,_,bin_angle_surr_negf,_,_] = bin_corr_deltarf(sessions,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,rf_type=rf_type,method='frac',
-                        filtersign='neg',corr_type=corr_type,noise_thr=20,corr_thr=corr_thr)
+                        filtersign='neg',corr_type=corr_type,corr_thr=corr_thr)
 
 fig = plot_mean_corr_layers(binsdRF,bin_dist_count,bin_dist_mean,areapairs,layerpairs,projpairs)
 fig.savefig(os.path.join(figdir,'deltaRF','Corr_deltaRF_V1PM_%s_%s_layers_GRGN' % (rf_type,corr_type) + '.png'), format = 'png')
@@ -607,11 +607,11 @@ for prot in [['GN','GR']]:
 
     # [bincounts,bincenters_rf,bincenters_corr] = bin_2d_rangecorr_deltarf(sessions_subset,areapairs=areapairs,layerpairs=['L2/3-L2/3'],projpairs=projpairs,
     #                             corr_type=corr_type,binres_rf=binres_rf,binres_corr=binres_corr,rf_type=rf_type,
-    #                             r2_thr=0.2,filternear=filternear,noise_thr=20)
+    #                             r2_thr=0.2,filternear=filternear)
 
     [bincounts,bincenters_rf,bincenters_corr] = bin_2d_rangecorr_deltarf(sessions_subset,
                     areapairs=areapairs,layerpairs=' ',projpairs=projpairs,corr_type=corr_type,
-                    binres_rf=binres_rf,binres_corr=binres_corr,rf_type=rf_type,r2_thr=0.2,filternear=filternear,noise_thr=20)
+                    binres_rf=binres_rf,binres_corr=binres_corr,rf_type=rf_type,r2_thr=0.2,filternear=filternear)
     
     # filestring = '%s_%s_%s_PCA1_proj' % (corr_type,rf_type,prot[0]+prot[1])
     filestring = '%s_%s_%s_proj' % (corr_type,rf_type,calciumversion)
@@ -652,7 +652,7 @@ filestring = '%s_%s_%s_proj' % (corr_type,rf_type,calciumversion)
 for prot in [['GN','GR']]:
     filestring          = '%s_%s_%s_proj' % (corr_type,rf_type,calciumversion)
     [bincounts,binpos,binneg,bincenters_rf] = bin_1d_fraccorr_deltarf(sessions,areapairs=areapairs,layerpairs=' ',projpairs=projpairs,corr_type=corr_type,binres_rf=binres_rf,rf_type=rf_type,
-                                r2_thr = 0.2,filternear=filternear,noise_thr=20,corr_thr=0.025)
+                                r2_thr = 0.2,filternear=filternear,corr_thr=0.025)
 
     fig = plot_1D_fraccorr(bincounts,binpos,binneg,bincenters_rf,areapairs=areapairs,layerpairs=' ',
                            projpairs=projpairs,mincounts=100)
@@ -679,7 +679,7 @@ for prot in [['GN','GR']]:
 
     [bincounts,bincenters_rf,bincenters_corr] = bin_2d_rangecorr_deltarf(sessions_subset,areapairs=areapairs,layerpairs=' ',projpairs=projpairs,
                                 corr_type=corr_type,binres_rf=binres_rf,binres_corr=binres_corr,rf_type=rf_type,
-                                r2_thr=0.2,filternear=filternear,noise_thr=20)
+                                r2_thr=0.2,filternear=filternear)
     
     # [binmean,bincounts,bincenters] = bin_2d_corr_deltarf(sessions_subset,areapairs=areapairs,layerpairs=' ',projpairs=projpairs,
     #                             corr_type=corr_type,binresolution=binres,rf_type=rf_type,normalize=False,

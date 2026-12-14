@@ -17,7 +17,6 @@ params = dict(
                 calciumversion  = 'deconv', #deconv or dF
                 t_pre           = -1,         #pre s
                 t_post          = 2,        #post s
-                maxnoiselevel   = 20, #maximum noise level to include cell
                 )
 
 #%% Load parameters and settings:
@@ -32,7 +31,7 @@ datetime_str = datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
 savefilename = os.path.join(resultdir,'NonLin_Fit_%s_%s' % (version,datetime_str))
 
 #%% 
-sessions,nSessions  = filter_sessions(protocols = ['GR'],only_session_id=session_list)
+sessions,nSessions  = filter_sessions(protocols = ['GR'],only_session_id=session_list,filter_noiselevel=True)
 sessiondata         = pd.concat([ses.sessiondata for ses in sessions]).reset_index(drop=True)
 report_sessions(sessions)
 

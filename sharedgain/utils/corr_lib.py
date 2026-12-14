@@ -260,7 +260,7 @@ def compute_signal_noise_correlation(sessions,uppertriangular=True,filter_statio
 #     # ###  #####     #        #####  ####### #     # #     # 
 
 def hist_corr_areas_labeling(sessions,corr_type='trace_corr',filternear=True,minNcells=10, 
-                        areapairs=' ',layerpairs=' ',projpairs=' ',noise_thr=100,valuematching=None,
+                        areapairs=' ',layerpairs=' ',projpairs=' ',valuematching=None,
                         zscore=False,binres=0.01):
     # areas               = ['V1','PM']
     # redcells            = [0,1]
@@ -334,8 +334,6 @@ def hist_corr_areas_labeling(sessions,corr_type='trace_corr',filternear=True,min
             for iap,areapair in enumerate(areapairs):
                 for ilp,layerpair in enumerate(layerpairs):
                     for ipp,projpair in enumerate(projpairs):
-                        signalfilter    = np.meshgrid(sessions[ises].celldata['noise_level']<noise_thr,sessions[ises].celldata['noise_level']<noise_thr)
-                        signalfilter    = np.logical_and(signalfilter[0],signalfilter[1])
 
                         areafilter      = filter_2d_areapair(sessions[ises],areapair)
 
@@ -347,7 +345,7 @@ def hist_corr_areas_labeling(sessions,corr_type='trace_corr',filternear=True,min
 
                         proxfilter      = ~(sessions[ises].distmat_xy<10)
 
-                        cellfilter      = np.all((signalfilter,areafilter,layerfilter,matchfilter,
+                        cellfilter      = np.all((areafilter,layerfilter,matchfilter,
                                                 projfilter,proxfilter,nanfilter,nearfilter,rffilter),axis=0)
 
                         if np.sum(np.any(cellfilter,axis=0))>minNcells and np.sum(np.any(cellfilter,axis=1))>minNcells:
@@ -445,8 +443,6 @@ def mean_corr_areas_labeling(sessions,corr_type='trace_corr',absolute=False,
                                 idx_source = np.logical_and(idx_source,sessions[ises].celldata['redcell']==xRed)
                                 idx_target = np.logical_and(idx_target,sessions[ises].celldata['redcell']==yRed)
 
-                                idx_source = np.logical_and(idx_source,sessions[ises].celldata['noise_level']<20)
-                                idx_target = np.logical_and(idx_target,sessions[ises].celldata['noise_level']<20)
 
                                 # if 'rf_p_F' in sessions[ises].celldata:
                                 #     idx_source = np.logical_and(idx_source,sessions[ises].celldata['rf_p_F']<0.001)
@@ -497,7 +493,7 @@ def mean_corr_areas_labeling(sessions,corr_type='trace_corr',absolute=False,
 ######  ### #     #    #     # ####### #     # #     #    #####  #     #    #    
 
 def bin_corr_deltaxy(sessions,method='mean',areapairs=' ',layerpairs=' ',projpairs=' ',corr_type='noise_corr',rf_type='F',
-                    rotate_prefori=False,deltaori=None,noise_thr=100,onlysameplane=False,
+                    rotate_prefori=False,deltaori=None,onlysameplane=False,
                     binresolution=5,tuned_thr=0,absolute=False,normalize=False,dsi_thr=0,
                     filtersign=None,corr_thr=0.05,shufflefield=None):
     """
@@ -610,14 +606,12 @@ def bin_corr_deltaxy(sessions,method='mean',areapairs=' ',layerpairs=' ',projpai
             for iap,areapair in enumerate(areapairs):
                 for ilp,layerpair in enumerate(layerpairs):
                     for ipp,projpair in enumerate(projpairs):
-                        signalfilter    = np.meshgrid(celldata['noise_level']<noise_thr,celldata['noise_level']<noise_thr)
-                        signalfilter    = np.logical_and(signalfilter[0],signalfilter[1])
 
                         if tuned_thr:
                             tuningfilter    = np.meshgrid(celldata['tuning_var']>tuned_thr,celldata['tuning_var']>tuned_thr)
                             tuningfilter    = np.logical_and(tuningfilter[0],tuningfilter[1])
                         else: 
-                            tuningfilter    = np.ones(np.shape(signalfilter))
+                            tuningfilter    = np.ones((len(celldata),len(celldata)))
 
                         areafilter      = filter_2d_areapair(sessions[ises],areapair)
 
@@ -638,10 +632,10 @@ def bin_corr_deltaxy(sessions,method='mean',areapairs=' ',layerpairs=' ',projpai
                             deltaorifilter = np.all((delta_pref >= deltaori[0], #find all entries with delta_pref between deltaori[0] and deltaori[1]
                                                     delta_pref <= deltaori[1]),axis=0)
                         else:
-                            deltaorifilter = np.ones(np.shape(signalfilter)).astype(bool)
+                            deltaorifilter = np.ones((len(celldata),len(celldata))).astype(bool)
 
                         #Combine all filters into a single filter:
-                        cellfilter      = np.all((signalfilter,tuningfilter,areafilter,corrsignfilter,
+                        cellfilter      = np.all((tuningfilter,areafilter,corrsignfilter,
                                             layerfilter,projfilter,nanfilter,deltaorifilter),axis=0)
 
                         if np.any(cellfilter):
@@ -807,7 +801,7 @@ def plot_bin_corr_distance_projs(binsdRF,bin_dist,areapairs,layerpairs,projpairs
 
 
 def bin_corr_deltarf_ses(sessions,method='mean',areapairs=' ',layerpairs=' ',projpairs=' ',corr_type='noise_corr',rf_type='Fsmooth',
-                    r2_thr=0.2,noise_thr=100,filternear=False,binresolution=5,binlim=75,tuned_thr=0,absolute=False,
+                    r2_thr=0.2,filternear=False,binresolution=5,binlim=75,tuned_thr=0,absolute=False,
                     normalize=False,dsi_thr=0,min_dist=15,filtersign=None,corr_thr=0.05,
                     rotate_prefori=False,deltaori=None,centerori=None,surroundori=None,shufflefield=None):
     """
@@ -977,8 +971,6 @@ def bin_corr_deltarf_ses(sessions,method='mean',areapairs=' ',layerpairs=' ',pro
                 rffilter        = np.meshgrid(celldata['rf_r2_' + rf_type]> r2_thr,celldata['rf_r2_'  + rf_type] > r2_thr)
                 rffilter        = np.logical_and(rffilter[0],rffilter[1])
                 
-                signalfilter    = np.meshgrid(celldata['noise_level']<noise_thr,celldata['noise_level']<noise_thr)
-                signalfilter    = np.logical_and(signalfilter[0],signalfilter[1])
 
                 if tuned_thr:
                     if tuned_thr<1:
@@ -1036,7 +1028,7 @@ def bin_corr_deltarf_ses(sessions,method='mean',areapairs=' ',layerpairs=' ',pro
 
                             projfilter      = filter_2d_projpair(sessions[ises],projpair)
                             #Combine all filters into a single filter:
-                            cellfilter      = np.all((rffilter,signalfilter,tuningfilter,areafilter,nearfilter,corrsignfilter,
+                            cellfilter      = np.all((rffilter,tuningfilter,areafilter,nearfilter,corrsignfilter,
                                                 layerfilter,projfilter,proxfilter,nanfilter,
                                                 deltaorifilter,dsi_filter,centerorifilter,surroundorifilter),axis=0)
                             minNcells = 10
@@ -1109,7 +1101,7 @@ def bin_corr_deltarf_ses(sessions,method='mean',areapairs=' ',layerpairs=' ',pro
 
 
 def bin_corr_deltarf_ses_vkeep(sessions,method='mean',areapairs=' ',layerpairs=' ',projpairs=' ',corr_type='noise_corr',rf_type='Fsmooth',
-                    r2_thr=0.2,noise_thr=100,filternear=False,binresolution=5,tuned_thr=0,absolute=False,
+                    r2_thr=0.2,filternear=False,binresolution=5,tuned_thr=0,absolute=False,
                     normalize=False,dsi_thr=0,min_dist=15,filtersign=None,corr_thr=0.05,
                     rotate_prefori=False,deltaori=None,centerori=None,surroundori=None,shufflefield=None):
     """
@@ -1213,8 +1205,6 @@ def bin_corr_deltarf_ses_vkeep(sessions,method='mean',areapairs=' ',layerpairs='
                 rffilter        = np.meshgrid(celldata['rf_r2_' + rf_type]> r2_thr,celldata['rf_r2_'  + rf_type] > r2_thr)
                 rffilter        = np.logical_and(rffilter[0],rffilter[1])
                 
-                signalfilter    = np.meshgrid(celldata['noise_level']<noise_thr,celldata['noise_level']<noise_thr)
-                signalfilter    = np.logical_and(signalfilter[0],signalfilter[1])
 
                 if tuned_thr:
                     tuningfilter    = np.meshgrid(celldata['tuning_var']>tuned_thr,celldata['tuning_var']>tuned_thr)
@@ -1269,7 +1259,7 @@ def bin_corr_deltarf_ses_vkeep(sessions,method='mean',areapairs=' ',layerpairs='
                             projfilter      = filter_2d_projpair(sessions[ises],projpair)
 
                             #Combine all filters into a single filter:
-                            cellfilter      = np.all((rffilter,signalfilter,tuningfilter,areafilter,nearfilter,
+                            cellfilter      = np.all((rffilter,tuningfilter,areafilter,nearfilter,
                                                 layerfilter,projfilter,proxfilter,nanfilter,
                                                 deltaorifilter,dsi_filter,centerorifilter,surroundorifilter),axis=0)
 

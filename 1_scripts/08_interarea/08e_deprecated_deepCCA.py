@@ -24,7 +24,7 @@ figdir = pipeline_dir('08e_deprecated_deepCCA','out')
 #%% Load an example session: 
 session_list        = np.array(['LPE12223_2024_06_10']) #GR
 
-sessions,nSessions   = filter_sessions(protocols = 'GR',only_session_id=session_list)
+sessions,nSessions   = filter_sessions(protocols = 'GR',only_session_id=session_list,filter_noiselevel=True)
 
 #%% Load all GR sessions: 
 # sessions,nSessions   = filter_sessions(protocols = 'GR')
@@ -186,7 +186,6 @@ print(kmcca.canon_corrs(kmcca_scores))
 #%% 
 n_components        = 20
 nsampleneurons      = 250
-maxnoiselevel       = 20
 
 areas               = np.array(['V1', 'PM'])
 # weights_CCA         = np.full((len(areas),nsampleneurons,n_components,nSessions,nStim,nmodelfits),np.nan)
@@ -198,10 +197,8 @@ do_cv_cca           = False
 ses                 = sessions[0]
 
 idx_areax           = np.where(np.all((ses.celldata['roi_name']==areas[0],
-                ses.celldata['noise_level']<maxnoiselevel,	
                 ),axis=0))[0]
 idx_areay           = np.where(np.all((ses.celldata['roi_name']==areas[1],
-            ses.celldata['noise_level']<maxnoiselevel,	
             ),axis=0))[0]
 
 idx_areax_sub       = np.random.choice(idx_areax,np.min((np.sum(idx_areax),nsampleneurons)),replace=False)
@@ -247,7 +244,6 @@ n_components        = 20
 nStim               = 16
 nmodelfits          = 5
 nsampleneurons      = 50
-maxnoiselevel       = 20
 
 areas               = np.array(['V1', 'PM'])
 weights_CCA         = np.full((len(areas),nsampleneurons,n_components,nSessions,nStim,nmodelfits),np.nan)
@@ -261,10 +257,8 @@ model_CCA           = CCA(n_components=n_components,scale = False, max_iter = 10
 for ises,ses in enumerate(sessions):    # iterate over sessions
     
     idx_areax           = np.where(np.all((ses.celldata['roi_name']==areas[0],
-                                    ses.celldata['noise_level']<maxnoiselevel,	
                                     ),axis=0))[0]
     idx_areay           = np.where(np.all((ses.celldata['roi_name']==areas[1],
-                                ses.celldata['noise_level']<maxnoiselevel,	
                                 ),axis=0))[0]
     
     if len(idx_areax)>nsampleneurons and len(idx_areay)>nsampleneurons:
@@ -310,7 +304,6 @@ nStim               = 16
 nmodelfits          = 5
 nsampleneurons      = 50
 # nsampleneurons      = 100
-maxnoiselevel       = 20
 nbins_popcoupling   = 5
 couplinglabels      = ['0-20%','20-40%','40-60%','60-80%','80-100%']
 # couplinglabels      = ['Soloists','Choristers']
@@ -326,11 +319,11 @@ for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting CCA model
         idx_areax           = np.where(np.all((ses.celldata['roi_name']==areas[0],
                                         ses.celldata['pop_coupling']>binedges_popcoupling[ibin],
                                         ses.celldata['pop_coupling']<binedges_popcoupling[ibin+1],
-                                        ses.celldata['noise_level']<maxnoiselevel),axis=0))[0]
+                                        ),axis=0))[0]
         idx_areay           = np.where(np.all((ses.celldata['roi_name']==areas[1],
                                         ses.celldata['pop_coupling']>binedges_popcoupling[ibin],
                                         ses.celldata['pop_coupling']<binedges_popcoupling[ibin+1],
-                                        ses.celldata['noise_level']<maxnoiselevel),axis=0))[0]
+                                        ),axis=0))[0]
             
         if len(idx_areax)>nsampleneurons and len(idx_areay)>nsampleneurons:
             # for istim,stim in tqdm(enumerate(np.unique(ses.trialdata['stimCond'])),total=nStim,desc='Fitting CCA model'):    # iterate over sessions

@@ -37,7 +37,13 @@ figdir = pipeline_dir('09a_CCA_interspecies','out')
 #######  #####  #     # ######     ######  #     #    #    #     # 
 
 
+#%% Load an example session: 
+data = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_B_1_exampleses' + '.npz'),allow_pickle=True)
+sessions = data['sessions']
 
+#%% Load an example session: 
+data = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_B_2_all' + '.npz'),allow_pickle=True)
+sessions = data['sessions']
 
 
 #%% 

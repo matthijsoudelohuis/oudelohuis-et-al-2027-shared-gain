@@ -33,11 +33,11 @@ session_list        = np.array([['LPE13959_2025_02_24',
                                  'LPE11086_2023_12_16']])
 
 #%% Load sessions lazy: 
-sessions,nSessions   = filter_sessions(protocols = ['IM'],only_session_id=session_list)
+sessions,nSessions   = filter_sessions(protocols = ['IM'],only_session_id=session_list,filter_noiselevel=True)
 # sessions,nSessions   = filter_sessions(protocols = ['IM'],min_lab_cells_V1=50,min_lab_cells_PM=50)
 # sessions,nSessions   = filter_sessions(protocols = ['IM'],min_cells=2000)
-sessions,nSessions   = filter_sessions(protocols = ['IM'],im_ses_with_repeats=True)
-sessions,nSessions   = filter_sessions(protocols = ['IM'])
+sessions,nSessions   = filter_sessions(protocols = ['IM'],im_ses_with_repeats=True,filter_noiselevel=True)
+sessions,nSessions   = filter_sessions(protocols = ['IM'],filter_noiselevel=True)
 
 #%% Load proper data and compute average trial responses:                      
 for ises in range(nSessions):    # iterate over sessions
@@ -226,7 +226,7 @@ celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 bins = np.linspace(0,4,50)
 fig,axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
 ax = axes[0]
-idx_N = np.all((celldata['noise_level']<20,
+idx_N = np.all((
                     # celldata['roi_name']=='V1',
                     # celldata['tuning_SNR']>0.2,
                     celldata['aff_r2_imreps']>0.2,
@@ -253,7 +253,7 @@ my_savefig(fig,figdir,'IM_affine_imreps_naturalimages_%d_sessions' % (nSessions)
 
 
 #%% 
-idx_N = np.all((celldata['noise_level']<20,
+idx_N = np.all((np.ones(len(celldata),dtype=bool),
                     ),axis=0)
 fig,axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 ax = axes
@@ -266,7 +266,7 @@ my_savefig(fig,figdir,'IM_popcoupling_hist_%d_sessions' % (nSessions))
 
 
 #%% 
-idx_N = np.all((celldata['noise_level']<20,
+idx_N = np.all((
                     # celldata['roi_name']=='V1',
                     celldata['aff_r2_imreps']>0.5,
                     ),axis=0)
@@ -442,7 +442,7 @@ r2_thr = 0.3
 bins = np.linspace(0,4,50)
 fig,axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
 ax = axes[0]
-idx_N = np.all((celldata['noise_level']<20,
+idx_N = np.all((
                     # celldata['roi_name']=='V1',
                     # celldata['tuning_SNR']>0.2,
                     celldata['aff_r2_rfsplit']>r2_thr,
@@ -470,7 +470,7 @@ my_savefig(fig,figdir,'IM_affine_imsplit_naturalimages_%d_sessions' % (nSessions
 #%%
 r2_thr = 0
 fig,axes = plt.subplots(1,3,figsize=(22.9*cm,7.6*cm))
-idx_N = np.all((celldata['noise_level']<20,
+idx_N = np.all((
                     celldata['roi_name']=='V1',
                     celldata['aff_r2_rfsplit']>r2_thr,
                     celldata['aff_r2_rffull']>r2_thr,
@@ -504,7 +504,7 @@ r2_thr = 0.2
 bins = np.linspace(0,4,50)
 fig,axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
 ax = axes[0]
-idx_N = np.all((celldata['noise_level']<20,
+idx_N = np.all((
                     # celldata['roi_name']=='V1',
                     # celldata['tuning_SNR']>0.2,
                     celldata['aff_r2_rffull']>r2_thr,

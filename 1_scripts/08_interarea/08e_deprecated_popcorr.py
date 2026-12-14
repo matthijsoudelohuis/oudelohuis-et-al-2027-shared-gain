@@ -40,7 +40,7 @@ protocols           = ['GR','GN']
 protocols           = ['IM']
 
 sessions,nSessions   = filter_sessions(protocols = protocols,min_lab_cells_V1=20,min_lab_cells_PM=20,
-                                       load_calciumdata=True,calciumversion='deconv')
+                                       load_calciumdata=True,calciumversion='deconv',filter_noiselevel=True)
 
 #%% Interpolate timestamps such that activity was pseudosimultaneous:
 nplanes = 8
@@ -227,7 +227,7 @@ for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Compute crosscorr
         for iall,arealayerlabel in enumerate(arealayerlabels):
             # idx_N               = np.where(sessions[ises].celldata['arealayerlabel']==arealayerlabel)[0]
             idx_N               = np.where(np.all((sessions[ises].celldata['arealayerlabel']==arealayerlabel,
-                                                    sessions[ises].celldata['noise_level']<20),axis=0))[0]
+                                                    ),axis=0))[0]
             if len(idx_N)<minNneurons:
                 continue
             idx_N_sub           = np.random.choice(idx_N,sampleNneurons,replace=True)

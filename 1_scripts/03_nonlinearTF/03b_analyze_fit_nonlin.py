@@ -43,7 +43,7 @@ clrs_nl  = sns.color_palette('tab10', nNL)
 celldata = pd.concat([ses.celldata for ses in sessions])
 bw_adjust = 0.25
 fig, axes = plt.subplots(1, 2, figsize=(30.5*cm,10.2*cm))
-idx_N = np.all((celldata['noise_level']<20,
+idx_N = np.all((
                 celldata['roi_name']=='V1',
                 # celldata['session_id'].isin([sessions[11].session_id]),
                 # celldata['gOSI']>0.5,
@@ -79,7 +79,7 @@ plt.tight_layout()
 
 #%% Scatter: pop_coupling vs fitted gamma across models
 # from sharedgain.utils.corr_lib import filter_sharednan
-idx_N = np.all((celldata['noise_level']<20,
+idx_N = np.all((np.ones(len(celldata),dtype=bool),
                 # celldata['gOSI']>0.5,
                 # celldata['pop_coupling']>np.percentile(celldata['pop_coupling'],50),
                 ),axis=0)

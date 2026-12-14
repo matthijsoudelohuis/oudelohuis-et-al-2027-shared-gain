@@ -27,14 +27,14 @@ session_list        = np.array([['LPE12223','2024_06_10']])
 
 # load sessions lazy: 
 # sessions,nSessions   = load_sessions(protocol = 'GR',session_list=session_list,filter_areas=['V1','PM'])
-sessions,nSessions   = filter_sessions(protocols = 'GR',only_session_id=session_list,filter_areas=['V1'])
+sessions,nSessions   = filter_sessions(protocols = 'GR',only_session_id=session_list,filter_areas=['V1'],filter_noiselevel=True)
 
 #   Load proper data and compute average trial responses:                      
 sessions[0].load_respmat(load_behaviordata=True, load_calciumdata=True,load_videodata=True,
                                 calciumversion='deconv',keepraw=True)
 
 #%% 
-sessions,nSessions   = filter_sessions(protocols = 'GR',filter_areas=['V1','PM'])
+sessions,nSessions   = filter_sessions(protocols = 'GR',filter_areas=['V1','PM'],filter_noiselevel=True)
 
 #%% Remove sessions with too much drift in them:
 sessiondata         = pd.concat([ses.sessiondata for ses in sessions]).reset_index(drop=True)
@@ -97,7 +97,6 @@ for ises,ses in tqdm(enumerate(sessions),desc='Decoding stimulus ori across sess
     for ivarbin in range(nVarBins):
         idx_N     = np.where(np.all((
                             ses.celldata['roi_name']=='V1',
-                            ses.celldata['noise_level']<20,
                             ses.celldata[cellvar]>varquantiles[ivarbin],
                             ses.celldata[cellvar]<=varquantiles[ivarbin+1]),axis=0))[0]
 

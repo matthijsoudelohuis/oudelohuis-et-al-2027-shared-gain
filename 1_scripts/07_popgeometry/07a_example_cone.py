@@ -298,7 +298,6 @@ for iPopCouplingBin in range(nPopCouplingBins):
     ax = fig.add_subplot(1, nPopCouplingBins, iPopCouplingBin+1, projection='3d')
     idx_N = np.all((
                         ses.celldata['roi_name']=='V1',
-                        ses.celldata['noise_level']<20,
                         sessions[ises].celldata['pop_coupling']>binedges_pop_coupling[iPopCouplingBin],
                         sessions[ises].celldata['pop_coupling']<=binedges_pop_coupling[iPopCouplingBin+1]),axis=0)
     
@@ -338,11 +337,9 @@ idx_N = np.zeros((N,3)).astype(bool)
 perc = 33
 tuned_thr = 0.0
 OSI_thr = np.percentile(sessions[ises].celldata['gOSI'],50)
-maxnoiselevel = 100
 idx_N[:,0] = np.all((
                         # sessions[ises].celldata['roi_name']=='V1',
                         sessions[ises].celldata['pop_coupling']<np.percentile(sessions[ises].celldata['pop_coupling'],perc),
-                        sessions[ises].celldata['noise_level']<maxnoiselevel,
                         sessions[ises].celldata['tuning_var']>tuned_thr,
                         sessions[ises].celldata['gOSI']>OSI_thr,
                         # sessions[ises].celldata['Affine_Mult']<np.percentile(sessions[ises].celldata['Affine_Mult'],perc),
@@ -350,7 +347,6 @@ idx_N[:,0] = np.all((
                         ),axis=0)
 idx_N[:,1] = np.all((
                         # sessions[ises].celldata['roi_name']=='V1',
-                        sessions[ises].celldata['noise_level']<maxnoiselevel,
                         sessions[ises].celldata['pop_coupling']>np.percentile(sessions[ises].celldata['pop_coupling'],100-perc),
                         sessions[ises].celldata['tuning_var']>tuned_thr,
                         sessions[ises].celldata['gOSI']>OSI_thr,
@@ -359,7 +355,6 @@ idx_N[:,1] = np.all((
                         ),axis=0)
 idx_N[:,2] = np.all((
                         # sessions[ises].celldata['roi_name']=='V1',
-                        sessions[ises].celldata['noise_level']<maxnoiselevel,
                         sessions[ises].celldata['pop_coupling']>np.percentile(sessions[ises].celldata['pop_coupling'],100-perc),
                         sessions[ises].celldata['tuning_var']>tuned_thr,
                         sessions[ises].celldata['gOSI']>OSI_thr,
@@ -413,7 +408,6 @@ nPopRateVarianceBins    = 2
 
 idx_N   = np.all((
                     ses.celldata['roi_name']=='V1',
-                    ses.celldata['noise_level']<20,
                     # ses.celldata['tuning_var']>0.05,
                     ses.celldata['gOSI']>0.3,
                     ),axis=0)
@@ -493,7 +487,6 @@ for ibin in range(nBins):
     ax = fig.add_subplot(1, nBins, ibin+1, projection='3d')
     idx_N = np.all((
                         ses.celldata['roi_name']=='V1',
-                        ses.celldata['noise_level']<20,
                         sessions[ises].celldata[tunefield]>binedges[ibin],
                         sessions[ises].celldata[tunefield]<=binedges[ibin+1]),axis=0)
     
@@ -533,7 +526,6 @@ fig = plt.figure(figsize=(7.6*cm,7.6*cm))
 ax = fig.add_subplot(1, 1, 1, projection='3d')
 idx_N   = np.all((
                     ses.celldata['roi_name']=='V1',
-                    ses.celldata['noise_level']<20,
                     # ses.celldata['tuning_var']>0.02,
                     # sessions[ises].celldata['pop_coupling']>binedges_pop_coupling[iPopCouplingBin]
                     ),axis=0)
