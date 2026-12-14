@@ -1,3 +1,7 @@
+"""
+Deprecated. Checks whether population coupling and tuning (von Mises fits) are stable
+or drift over the course of a grating session.
+"""
 
 #%% Import libs:
 import os

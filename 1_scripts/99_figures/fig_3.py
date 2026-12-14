@@ -1,23 +1,6 @@
-# -*- coding: utf-8 -*-
 """
-Figure 3 -- Heterogeneous gain modulation explains tuning-dependent noise correlations
-
-With the mechanistic model established, the first population-level consequence follows.
-
-Planned panels
---------------
-a. Noise correlations are tuning-dependent
-b. Framework predicts: NC(i,j,k) proportional to gamma_i * gamma_j * f'(u_i(k)) * f'(u_j(k))
-c. Noise correlations should be stimulus dependent and not averaged across neurons
-d. Prediction validated: product of population coupling and TF-slope product explains per-stimulus noise correlations
-e. Nonlinear TF outperforms linear model; explains hockey-stick relationship between signal and noise correlations
-f. Cross-session demonstration: shared gain alone -- without direct connectivity -- generates tuning-dependent noise correlations
-g. Like-to-like tuning-dependent correlations locally during spontaneous activity (shared gain does not explain all tuning-dependent correlations)
-
-This script only builds the print-ready figure canvas and panel scaffold (see
-figures/fig_utils.py and CLAUDE.md, "Publication figure pipeline"). No analysis or plotting
-of real results happens here -- panel content should be filled in from the corresponding
-run_xxx / ana_xxx outputs once those analyses are ready.
+Publication Figure 3 (scaffold): heterogeneous gain modulation explains tuning-dependent noise
+correlations. Panel plan in analysis_plan.md.
 """
 
 import os

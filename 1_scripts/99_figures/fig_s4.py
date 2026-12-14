@@ -1,22 +1,5 @@
-# -*- coding: utf-8 -*-
 """
-Supplementary Figure S4 -- supports Figure 4 (Nonlinear population gain modulation produces a characteristic cone geometry of the sensory manifold, whose properties are directly predicted by the gain framework)
-
-The paper outline lists two supplementary blocks for Figure 4; they are combined here into one Supplementary Figure S4.
-
-Planned panels
---------------
-a. Cone geometry is independent of locomotion; population rate is the key variable
-b. Three conditions for cone geometry: stimulus-tuned neurons + population coupling + population rate fluctuations (each ablation shown)
-c. PCA variance decomposition of nonlinear-TF population activity
-d. Cone geometry across animals and sessions
-e. Cross-session alignment: sorting by stimulus + population rate aligns single-trial representations across animals
-f. MultiView CCA procedure
-
-This script only builds the print-ready figure canvas and panel scaffold (see
-figures/fig_utils.py and CLAUDE.md, "Publication figure pipeline"). No analysis or plotting
-of real results happens here -- panel content should be filled in from the corresponding
-run_xxx / ana_xxx outputs once those analyses are ready.
+Supplementary Figure S4 (scaffold), supports Figure 4. Panel plan in analysis_plan.md.
 """
 
 import os

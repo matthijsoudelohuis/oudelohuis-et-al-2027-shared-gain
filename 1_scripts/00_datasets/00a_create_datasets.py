@@ -1,8 +1,8 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes noise correlations in a multi-area calcium imaging
-dataset with labeled projection neurons. The visual stimuli are oriented gratings.
-Matthijs Oude Lohuis, 2023, Champalimaud Center
+Builds the cross-dataset .npz files that later scripts load from 2_pipeline/00a_create_datasets/store:
+A (mouse V1/HVA grating sessions), B (primate V1-V2, Kohn lab), C (natural images),
+D (primate V1 gratings, Smith & Kohn pvc-11) and E (Allen Visual Coding Neuropixels).
+Neurons are filtered on noise level here, once, at dataset creation.
 """
 
 #%% ###################################################

@@ -1,3 +1,8 @@
+"""
+Panels for a grant figure: population coupling across areas, modulation of tuned
+responses for differently coupled neurons, and orientation decoding as a function of
+population rate for different populations.
+"""
 
 #%% Import libs:
 import os

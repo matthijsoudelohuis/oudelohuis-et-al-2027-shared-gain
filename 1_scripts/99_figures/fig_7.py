@@ -1,21 +1,6 @@
-# -*- coding: utf-8 -*-
 """
-Figure 7 -- Heterogeneous gain modulation shapes sensory coding
-
-With the mechanistic and geometric picture complete, turn to functional consequences.
-
-Planned panels
---------------
-a. Decoding orientation improves with population rate, selectively for chorister ensembles
-b. Beyond neurons that are multiplicatively modulated: Fisher information framework -- delta I_F predicted from TF slope, tuning curve derivative, and coupling
-c. Information gain is maximal for neurons on the steep part of the TF; saturation reduces gain at preferred stimulus
-d. Negatively coupled neurons are pushed below threshold: predicted information loss, tested empirically
-e. Cross-gain decoding: feature encoding is gain-invariant (train low, test high)
-
-This script only builds the print-ready figure canvas and panel scaffold (see
-figures/fig_utils.py and CLAUDE.md, "Publication figure pipeline"). No analysis or plotting
-of real results happens here -- panel content should be filled in from the corresponding
-run_xxx / ana_xxx outputs once those analyses are ready.
+Publication Figure 7 (scaffold): functional consequences of population gain for coding
+(Fisher information, decoding). Panel plan in analysis_plan.md.
 """
 
 import os

@@ -1,3 +1,9 @@
+"""
+Relates population coupling to tuning properties (OSI, tuning fits) and quantifies how
+tuning curves change between low and high population rate. Fits an affine model per neuron and
+shows example unmodulated, multiplicatively and additively modulated neurons, and the
+orientation dependence of the modulation across sessions.
+"""
 
 #%% Import libs:
 import os

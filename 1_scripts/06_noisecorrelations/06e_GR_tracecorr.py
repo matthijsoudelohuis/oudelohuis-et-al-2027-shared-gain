@@ -1,8 +1,6 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes noise correlations in a multi-area calcium imaging
-dataset with labeled projection neurons. The visual stimuli are oriented gratings.
-Matthijs Oude Lohuis, 2023, Champalimaud Center
+Correlations of the full activity traces (not trial responses) in grating sessions, and
+how a neuron's average correlation relates to cell properties and anatomical distance.
 """
 
 #%% ###################################################

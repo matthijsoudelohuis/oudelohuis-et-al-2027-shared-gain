@@ -1,3 +1,8 @@
+"""
+Orientation decoding as a function of population rate, for all neurons and for neurons
+with different population coupling, together with the relation between baseline activity and
+response, and the Fano factor over time.
+"""
 
 #%% Import libs:
 import os

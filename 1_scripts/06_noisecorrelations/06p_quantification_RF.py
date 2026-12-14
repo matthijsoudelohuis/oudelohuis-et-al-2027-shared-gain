@@ -1,6 +1,7 @@
 """
-This script analyzes receptive field position across V1 and PM in 2P Mesoscope recordings
-Matthijs Oude Lohuis, 2023, Champalimaud Center
+Quantifies receptive fields across V1 and PM: fraction of neurons with a receptive field,
+retinotopic maps, the distribution of receptive-field distances between areas and by labeling,
+and receptive-field size estimates.
 """
 
 #%% ###################################################

@@ -1,17 +1,5 @@
-# -*- coding: utf-8 -*-
 """
-Supplementary Figure S1 -- supports Figure 1 (Heterogeneous additive and multiplicative modulation exists across neurons; prior affine framework cannot explain it)
-
-Planned panels
---------------
-a. Example neurons
-b. Radius dependence (local vs. global)
-c. Comparison of behavioral proxies
-
-This script only builds the print-ready figure canvas and panel scaffold (see
-figures/fig_utils.py and CLAUDE.md, "Publication figure pipeline"). No analysis or plotting
-of real results happens here -- panel content should be filled in from the corresponding
-run_xxx / ana_xxx outputs once those analyses are ready.
+Supplementary Figure S1 (scaffold), supports Figure 1. Panel plan in analysis_plan.md.
 """
 
 import os

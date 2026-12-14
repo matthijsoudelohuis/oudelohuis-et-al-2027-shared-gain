@@ -1,16 +1,5 @@
-# -*- coding: utf-8 -*-
 """
-Supplementary Figure S3 -- supports Figure 3 (Heterogeneous gain modulation explains tuning-dependent noise correlations)
-
-Planned panels
---------------
-a. Tuning-dependent noise correlations for example neurons and example model situations
-b. Stimulus-dependence of noise correlations, comparison of linear vs. nonlinear TF predictions
-
-This script only builds the print-ready figure canvas and panel scaffold (see
-figures/fig_utils.py and CLAUDE.md, "Publication figure pipeline"). No analysis or plotting
-of real results happens here -- panel content should be filled in from the corresponding
-run_xxx / ana_xxx outputs once those analyses are ready.
+Supplementary Figure S3 (scaffold), supports Figure 3. Panel plan in analysis_plan.md.
 """
 
 import os

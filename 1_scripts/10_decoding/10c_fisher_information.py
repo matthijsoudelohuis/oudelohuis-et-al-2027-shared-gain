@@ -1,3 +1,9 @@
+"""
+Fisher information under nonlinear transfer functions: identifies the best-fitting transfer
+function per neuron, computes the modulation asymmetry index (MAI) and the model-predicted change
+in Fisher information across orientations, across all sessions.
+"""
+
 #%% 
 import os
 import pandas as pd

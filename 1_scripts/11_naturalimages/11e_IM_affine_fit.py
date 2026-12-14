@@ -1,8 +1,7 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes neural and behavioral data in a multi-area calcium imaging
-dataset with labeled projection neurons. The visual stimuli are natural images.
-Matthijs Oude Lohuis, 2023-2025, Champalimaud Center
+Affine (multiplicative/additive) modulation by the population rate of natural-image responses:
+example neurons, the distribution of multiplicative and additive gain across sessions, and
+comparison with RF-based models.
 """
 
 #%% 

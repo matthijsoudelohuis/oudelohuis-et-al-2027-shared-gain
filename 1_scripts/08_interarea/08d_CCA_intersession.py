@@ -1,8 +1,7 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes noise correlations in a multi-area calcium imaging
-dataset with labeled projection neurons. The visual stimuli are oriented gratings.
-Matthijs Oude Lohuis, 2023, Champalimaud Center
+CCA between sessions (different animals, no simultaneous recording), with trials paired
+by stimulus and/or population rate, to show how much shared structure trial sorting alone
+produces.
 """
 
 #%% ###################################################

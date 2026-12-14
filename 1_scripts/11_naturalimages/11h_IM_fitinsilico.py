@@ -1,12 +1,9 @@
-# %% # Imports
-# -*- coding: utf-8 -*-
 """
-This script analyzes neural and behavioral data in a multi-area calcium imaging
-dataset with labeled projection neurons. The visual stimuli are natural images.
-Matthijs Oude Lohuis, 2023, Champalimaud Center
+Natural-image session exploration for in-silico model fitting: example traces and stimuli,
+and PCA of the dominant variability.
 """
 
-# Import general libs
+# %% # Imports
 from sklearn.preprocessing import normalize
 import os
 import numpy as np

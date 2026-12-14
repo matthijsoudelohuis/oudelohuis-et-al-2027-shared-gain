@@ -1,8 +1,7 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes responses to visual gratings in a multi-area calcium imaging
-dataset with labeled projection neurons. The visual stimuli are oriented gratings.
-Matthijs Oude Lohuis, 2023, Champalimaud Center
+Population rate and population coupling in grating sessions: activity-triggered
+population rate (stPR) per neuron, an example excerpt of slow population rate fluctuations,
+the distribution of the population rate, and the distribution of population coupling per session.
 """
 
 #%% ###################################################

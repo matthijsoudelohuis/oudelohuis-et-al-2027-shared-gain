@@ -1,3 +1,9 @@
+"""
+Analyzes multiplicative and affine latent-variable model fits (Xia et al. framework,
+sharedgain.fct_stat): consistency of parameter estimates across folds, and correlation of the
+multiplicative and additive loadings with population coupling.
+"""
+
 #%% 
 import os
 import seaborn as sns

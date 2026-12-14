@@ -1,3 +1,9 @@
+"""
+Model simulations: how different transfer-function nonlinearities (ReLU, softplus,
+sigmoid, power law, exponential, ...) turn an additive population-rate input into apparent
+gain changes, compared for weakly and strongly population-coupled model neurons.
+"""
+
 #%% 
 import os
 import seaborn as sns

@@ -1,20 +1,6 @@
-# -*- coding: utf-8 -*-
 """
-Figure 4 -- Nonlinear population gain modulation produces a characteristic cone geometry of the sensory manifold, whose properties are directly predicted by the gain framework
-
-Moving from pairwise to full population geometry -- a natural escalation of the story.
-
-Planned panels
---------------
-a. Cone geometry in V1: stimulus manifold is radially scaled by population rate
-b. Multiplicative modulation responsible for cone-like shape, additive for activity perpendicular to stimulus manifold. Neither explains the actual shape.
-c. Actual shape is more like a bullet. Cut one section, show nonlinear projection. Exponential fit better than linear.
-d. Warped cone arises from nonlinear TF (nonlinear deformation at high gain)
-
-This script only builds the print-ready figure canvas and panel scaffold (see
-figures/fig_utils.py and CLAUDE.md, "Publication figure pipeline"). No analysis or plotting
-of real results happens here -- panel content should be filled in from the corresponding
-run_xxx / ana_xxx outputs once those analyses are ready.
+Publication Figure 4 (scaffold): nonlinear population gain modulation produces a cone geometry
+of the sensory manifold. Panel plan in analysis_plan.md.
 """
 
 import os

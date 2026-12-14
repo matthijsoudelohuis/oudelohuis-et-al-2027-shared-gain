@@ -1,3 +1,9 @@
+"""
+Long-running fit of nonlinear transfer-function models to every neuron in all grating
+sessions: r = f(stimulus drive + beta * population rate + bias) for a set of nonlinearities.
+Saves the fitted parameters and goodness of fit to 2_pipeline/03a_run_fit_nonlin/store.
+"""
+
 #%% 
 import os
 import pandas as pd

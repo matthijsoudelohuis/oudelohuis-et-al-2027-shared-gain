@@ -1,23 +1,6 @@
-# -*- coding: utf-8 -*-
 """
-Figure 5 -- Interarea shared variability is dominated by population rate and mediated by choristers
-
-Main claim: what has been interpreted as interarea communication reflects predominantly shared population rate fluctuations, carried disproportionately by population-coupled neurons.
-
-Planned panels
---------------
-a. Population rate is correlated across different brain areas
-b. The interarea correlation structure is predicted by the product of population coupling and TF slopes across areas -- the same framework that predicts within-area noise correlations extends to cross-area
-c. Cone geometry is replicated across simultaneously recorded areas V1, PM and AL -- shared gain produces shared geometry
-d. First CCA dimension between simultaneously recorded V1 and PM reflects population rate / behavioral state, not stimulus-specific communication
-e. Choristers mediate interarea shared variance not merely because they are coupled locally, but because their supralinear operating regime amplifies shared fluctuations disproportionately -- CCA between chorister subpopulations outperforms soloist subpopulations
-f. Local population coupling predicts cross-area population coupling -- a neuron that is a chorister locally tends to be coupled to distant areas as well
-g. Feedforward vs. feedback neurons differ in gain modulation -- a specific prediction about the directionality of gain-modulated signals
-
-This script only builds the print-ready figure canvas and panel scaffold (see
-figures/fig_utils.py and CLAUDE.md, "Publication figure pipeline"). No analysis or plotting
-of real results happens here -- panel content should be filled in from the corresponding
-run_xxx / ana_xxx outputs once those analyses are ready.
+Publication Figure 5 (scaffold): interarea shared variability is dominated by population rate
+and carried by population-coupled neurons. Panel plan in analysis_plan.md.
 """
 
 import os

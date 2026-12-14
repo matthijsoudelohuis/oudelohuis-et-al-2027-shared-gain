@@ -1,15 +1,5 @@
-# -*- coding: utf-8 -*-
 """
-Supplementary Figure S5 -- supports Figure 5 (Interarea shared variability is dominated by population rate and mediated by choristers)
-
-Planned panels
---------------
-a. During spontaneous data, aligned RFs across areas are more correlated in a like-to-like manner
-
-This script only builds the print-ready figure canvas and panel scaffold (see
-figures/fig_utils.py and CLAUDE.md, "Publication figure pipeline"). No analysis or plotting
-of real results happens here -- panel content should be filled in from the corresponding
-run_xxx / ana_xxx outputs once those analyses are ready.
+Supplementary Figure S5 (scaffold), supports Figure 5. Panel plan in analysis_plan.md.
 """
 
 import os

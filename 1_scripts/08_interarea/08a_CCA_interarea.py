@@ -1,8 +1,7 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes noise correlations in a multi-area calcium imaging
-dataset with labeled projection neurons. The visual stimuli are oriented gratings.
-Matthijs Oude Lohuis, 2023, Champalimaud Center
+Shared variability between areas in an example session: population rate per area, 3D PCA
+per area, CCA between V1 and PM (all trials and within one orientation), and multiset CCA of
+V1, PM and AL shown with the gain axis pointing upward.
 """
 
 #%% ###################################################

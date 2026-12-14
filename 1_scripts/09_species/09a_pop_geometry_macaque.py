@@ -1,8 +1,6 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes noise correlations in a multi-area calcium imaging
-dataset with labeled projection neurons. The visual stimuli are oriented gratings.
-Matthijs Oude Lohuis, 2023, Champalimaud Center
+Population geometry in primate V1 (dataset B): 3D PCA of single-trial responses, and
+linear vs exponential fits of the gain axis vs orientation axis projection.
 """
 
 #%% ###################################################

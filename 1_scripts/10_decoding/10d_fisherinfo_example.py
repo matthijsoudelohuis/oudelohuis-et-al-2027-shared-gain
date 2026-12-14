@@ -1,3 +1,8 @@
+"""
+Example-session version of 10c: best-fitting transfer function per neuron, modulation
+asymmetry index, and the predicted change in Fisher information across orientations.
+"""
+
 #%% 
 import os
 import pandas as pd

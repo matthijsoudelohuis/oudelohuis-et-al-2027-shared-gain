@@ -1,3 +1,7 @@
+"""
+Overdispersion (Fano factor) of grating responses and its relation to population coupling,
+in real data and in synthetic data generated with an affine (multiplicative/additive) model.
+"""
 
 #%% Import libs:
 import os

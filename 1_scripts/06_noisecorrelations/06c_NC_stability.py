@@ -1,3 +1,8 @@
+"""
+Stability of signal and noise correlations: split-half heatmaps of signal correlations,
+noise correlations per session, and the differences between correlation types.
+"""
+
 #%% ###################################################
 import os
 from sharedgain.utils.plot_lib import cm #figure sizes in cm

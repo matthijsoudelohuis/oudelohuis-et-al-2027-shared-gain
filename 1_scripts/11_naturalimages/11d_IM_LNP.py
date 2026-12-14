@@ -1,8 +1,7 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes neural and behavioral data in a multi-area calcium imaging
-dataset with labeled projection neurons. The visual stimuli are natural images.
-Matthijs Oude Lohuis, 2023-2025, Champalimaud Center
+Linear-nonlinear-Poisson (LNP) models of natural-image responses: ridge-regression RFs,
+nonlinearity fits, example neurons, predicted vs observed response distributions and RF
+explained variance.
 """
 
 #%% 

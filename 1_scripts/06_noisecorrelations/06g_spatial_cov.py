@@ -1,8 +1,7 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes correlations in a multi-area calcium imaging
-dataset with labeled projection neurons. 
-Matthijs Oude Lohuis, 2022-2026, Champalimaud Center, Lisbon
+Spatial structure of pairwise covariance: signal and noise correlations as a function of
+anatomical distance and receptive-field distance, per area pair and layer, and regression of
+pairwise metrics onto dimensions of the covariance matrix.
 """
 
 #%% ###################################################

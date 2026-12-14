@@ -1,3 +1,8 @@
+"""
+Tests whether the cone is curved: projects trials onto the gain and orientation axes and
+compares linear vs exponential fits across sessions, and for weakly vs strongly
+population-coupled neurons.
+"""
 
 #%% Import libs:
 import os

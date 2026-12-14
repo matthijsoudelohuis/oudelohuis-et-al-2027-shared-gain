@@ -1,20 +1,7 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes noise correlations in a multi-area calcium imaging
-dataset with labeled projection neurons. The visual stimuli are oriented gratings.
-Matthijs Oude Lohuis, 2023, Champalimaud Center
-
-From Humphries (2023) ArXiv:
-# When we eliminate (many) higher dimensions as noise, we inevitably run the risk
-# of removing elements of neural activity that could be crucial for understanding 
-# the coding or computation of the neural population. For example, population
-# activity projected into a low dimensional space is unlikely to contain a meaningful 
-# contribution from any “soloist” neurons [Okun et al. 2015] as by definition their activity
-# is independent from the majority. Recent modelling work [Sweeney & Clopath 2020] suggests 
-# that in visual cortex such soloist neurons are those with the least variable stimulus
-# responses, and thus by eliminating them dimension reduction would potentially eliminate 
-# the most consistent response to a given stimulus.
-
+Do population-coupled neurons (choristers) carry the shared variability? Relates PCA and
+CCA weights to population coupling, and compares cross-validated CCA test correlations between
+areas for subsampled neurons in different population-coupling bins.
 """
 
 #%% ###################################################

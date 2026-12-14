@@ -1,8 +1,7 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes correlations in a multi-area calcium imaging
-dataset with labeled projection neurons. 
-Matthijs Oude Lohuis, 2023, Champalimaud Center
+Compares gain modulation by locomotion with modulation by the population rate:
+population rate in still vs running trials, and grating tuning curves of tuned neurons for
+still vs running and for low vs high population rate (still trials only).
 """
 
 #%% ###################################################

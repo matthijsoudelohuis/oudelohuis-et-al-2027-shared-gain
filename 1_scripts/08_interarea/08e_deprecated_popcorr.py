@@ -1,7 +1,6 @@
-# -*- coding: utf-8 -*-
 """
-@author: joana
-@author: Matthijs Oude Lohuis, 2023, Champalimaud Research
+Deprecated. Average population rates of different area/layer populations and their
+temporal cross-correlations, including an asymmetry score of the cross-correlation.
 """
 
 #%%

@@ -1,3 +1,8 @@
+"""
+Tests whether population coupling measured in spontaneous activity (SP) predicts the
+gain modulation of grating responses (GR), and how many neurons are needed to estimate the
+population rate reliably.
+"""
 
 #%% Import libs:
 import os

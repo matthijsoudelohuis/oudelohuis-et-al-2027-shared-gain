@@ -1,24 +1,7 @@
-# -*- coding: utf-8 -*-
 """
-Figure 1 -- Population rate fluctuations, population coupling, and gain by locomotion vs population rate
-
-Panels (assembled from existing panel PDFs in 2_pipeline/<script>/out, placed at native print size)
------------------------------------------------------------------------------------------------
-a. Population rate excerpt (30 s, smoothed over one trial period)        01a_stPR_popcoupling
-b. Population rate histogram                                             01a_stPR_popcoupling
-c. Population coupling histogram, one line per session (dataset A3)     01a_stPR_popcoupling
-d. Population rate in still vs running trials                            01c_locomotion_gain
-e. Tuning curves still vs running                                        01c_locomotion_gain
-f. Tuning curves low vs high population rate, still trials only          01c_locomotion_gain
-
-To update a panel: re-run the numbered script that makes it, then re-run this script.
-
-Earlier plan for Figure 1 (kept for reference)
-----------------------------------------------
-a. Population rate outperforms locomotion and other behavioral variables in explaining trial-to-trial affine modulation
-b. Affine model decomposition: multiplicative (alpha) and additive (beta) components are negatively correlated across neurons
-c. Neurons heterogeneously coupled to population rate: soloists vs. choristers
-d. Population coupling during spontaneous activity predicts gain during stimulus presentation -> coupling is a stable neuronal property
+Publication Figure 1: population rate fluctuations, population coupling, and gain by locomotion
+vs population rate. Composes the panel PDFs made by 01a_stPR_popcoupling (a-c) and
+01c_locomotion_gain (d-f) at native print size; to update a panel, re-run that script, then this one.
 """
 
 #%%

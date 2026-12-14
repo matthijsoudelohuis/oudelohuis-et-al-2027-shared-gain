@@ -1,3 +1,9 @@
+"""
+Fits the nonlinear transfer-function models (stimulus drive + scaled population rate
+through a nonlinearity) to example neurons of one grating session and shows diagnostic plots
+of the fits and the nonlinearities at initialization.
+"""
+
 #%% 
 import os
 import pandas as pd

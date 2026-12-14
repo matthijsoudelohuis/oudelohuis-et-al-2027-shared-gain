@@ -1,3 +1,8 @@
+"""
+Explores alternative multiplicative/additive gain fitting approaches: the method of
+Stringer et al., alternating least squares, and the approach of Montijn & Heimel (2024).
+"""
+
 #%% 
 import os
 import numpy as np

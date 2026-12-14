@@ -1,3 +1,8 @@
+"""
+Population geometry of an example grating session: 3D PCA of single-trial V1 responses,
+showing the cone formed by population rate fluctuations around the orientation ring, colored by
+orientation and by population rate.
+"""
 
 #%% Import libs:
 import os

@@ -1,18 +1,5 @@
-# -*- coding: utf-8 -*-
 """
-Supplementary Figure S2 -- supports Figure 2 (Nonlinear transfer functions link additive population input to heterogeneous output modulation)
-
-Planned panels
---------------
-a. Preferred orientation is left intact
-b. TF fitting procedure
-c. Model comparison
-d. Relationship of TF exponent to OSI, baseline firing rate, depth
-
-This script only builds the print-ready figure canvas and panel scaffold (see
-figures/fig_utils.py and CLAUDE.md, "Publication figure pipeline"). No analysis or plotting
-of real results happens here -- panel content should be filled in from the corresponding
-run_xxx / ana_xxx outputs once those analyses are ready.
+Supplementary Figure S2 (scaffold), supports Figure 2. Panel plan in analysis_plan.md.
 """
 
 import os

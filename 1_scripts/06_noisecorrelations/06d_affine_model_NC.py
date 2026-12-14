@@ -1,3 +1,10 @@
+"""
+Noise correlations and PCA under affine models: compares synthetic geometries and real
+data after removing the mean tuned response or the population-rate gain model, and quantifies
+how much of the variance in pairwise noise correlations the gain model explains. Also relates
+the population rate to video motion energy, running speed and pupil size.
+"""
+
 #%% 
 import os
 import pandas as pd

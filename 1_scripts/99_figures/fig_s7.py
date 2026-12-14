@@ -1,16 +1,5 @@
-# -*- coding: utf-8 -*-
 """
-Supplementary Figure S7 -- supports Figure 7 (Heterogeneous gain modulation shapes sensory coding)
-
-Planned panels
---------------
-a. Cross-gain decoding
-b. Fisher information derivation
-
-This script only builds the print-ready figure canvas and panel scaffold (see
-figures/fig_utils.py and CLAUDE.md, "Publication figure pipeline"). No analysis or plotting
-of real results happens here -- panel content should be filled in from the corresponding
-run_xxx / ana_xxx outputs once those analyses are ready.
+Supplementary Figure S7 (scaffold), supports Figure 7. Panel plan in analysis_plan.md.
 """
 
 import os

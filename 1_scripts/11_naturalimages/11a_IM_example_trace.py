@@ -1,8 +1,6 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes neural and behavioral data in a multi-area calcium imaging
-dataset with labeled projection neurons. The visual stimuli are natural images.
-Matthijs Oude Lohuis, 2023, Champalimaud Center
+Natural-image sessions: example activity traces and response-triggered stimulus frames
+for V1 and PM neurons, and a control figure of signal correlations.
 """
 
 #%% 

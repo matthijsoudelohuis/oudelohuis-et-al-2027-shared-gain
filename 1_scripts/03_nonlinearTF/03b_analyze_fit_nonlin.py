@@ -1,3 +1,9 @@
+"""
+Analyzes the nonlinear transfer-function fits from 03a: R2 distributions per model,
+linear vs best model comparison, and the relation between population coupling and the fitted
+population-rate scaling.
+"""
+
 #%% Imports
 import os
 import pandas as pd

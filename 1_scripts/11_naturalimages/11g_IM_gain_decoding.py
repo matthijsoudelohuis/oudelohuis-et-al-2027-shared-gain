@@ -1,8 +1,6 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes neural and behavioral data in a multi-area calcium imaging
-dataset with labeled projection neurons. The visual stimuli are natural images.
-Matthijs Oude Lohuis, 2023-2025, Champalimaud Center
+Natural-image decoding (kNN) as a function of population activity, with a repeated-measures
+ANOVA, and the relation to population coupling.
 """
 
 #%% 

@@ -1,8 +1,6 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes neural and behavioral data in a multi-area calcium imaging
-dataset with labeled projection neurons. The visual stimuli are natural images.
-Matthijs Oude Lohuis, 2023, Champalimaud Center
+Compares receptive-field positions estimated from sparse-noise mapping (RF protocol) with
+those estimated from natural-image responses, and plots retinotopy within V1 and PM.
 """
 
 #%% Imports

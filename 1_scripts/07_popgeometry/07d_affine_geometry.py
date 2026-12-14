@@ -1,3 +1,8 @@
+"""
+Population geometry (3D PCA) of synthetic grating data generated with affine models
+(multiplicative and/or additive modulation).
+"""
+
 #%% 
 import os
 import numpy as np

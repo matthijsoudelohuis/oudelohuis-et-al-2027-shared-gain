@@ -1,8 +1,6 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes correlations in a multi-area calcium imaging
-dataset with labeled projection neurons. 
-Matthijs Oude Lohuis, 2023, Champalimaud Center
+Noise correlations as a function of pairwise anatomical distance before and after
+subtracting the population-rate gain model.
 """
 
 #%% ###################################################

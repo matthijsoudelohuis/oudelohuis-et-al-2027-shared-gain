@@ -1,3 +1,7 @@
+"""
+Orientation decoding as a function of population rate for labeled and unlabeled
+populations and for differently coupled neurons.
+"""
 
 #%% Import libs:
 import os

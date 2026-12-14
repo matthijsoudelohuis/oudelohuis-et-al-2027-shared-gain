@@ -1,3 +1,9 @@
+"""
+Fits affine models (multiplicative and/or additive modulation by the population rate)
+to single neurons in grating sessions, compares model versions by cross-validated R2, and shows
+the distributions of the fitted coefficients per area.
+"""
+
 #%% 
 import os
 import pandas as pd

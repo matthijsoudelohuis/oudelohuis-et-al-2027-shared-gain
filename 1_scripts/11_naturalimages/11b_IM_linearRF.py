@@ -1,8 +1,7 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes neural and behavioral data in a multi-area calcium imaging
-dataset with labeled projection neurons. The visual stimuli are natural images.
-Matthijs Oude Lohuis, 2023-2025, Champalimaud Center
+Linear receptive fields from natural-image responses via reduced-rank / ridge regression:
+2D Gaussian fits, explained variance, example neurons, similarity of RFs vs similarity of
+responses, and optimization of lambda, rank and folds.
 """
 
 #%% 

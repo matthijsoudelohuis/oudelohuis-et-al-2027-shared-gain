@@ -1,3 +1,8 @@
+"""
+What is needed for the cone geometry: PCA for differently coupled neurons, for neurons
+with multiplicative vs additive modulation, for trials with little or much variance, and for
+trials without locomotion.
+"""
 
 #%% Import libs:
 import os

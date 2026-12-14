@@ -1,8 +1,7 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes noise correlations in a multi-area calcium imaging
-dataset with labeled projection neurons. The visual stimuli are oriented gratings.
-Matthijs Oude Lohuis, 2023, Champalimaud Center
+CCA between mouse V1 and monkey V1 example sessions, with trials paired across species by
+orientation and population rate. Shows the 3D CCA projections with the gain axis pointing upward
+and the cross-validated canonical correlation for components 1-20.
 """
 
 #%% ###################################################

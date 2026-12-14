@@ -1,15 +1,6 @@
-
-# -*- coding: utf-8 -*-
 """
-This script analyzes correlations in a multi-area calcium imaging
-dataset with labeled projection neurons. 
-Matthijs Oude Lohuis, 2023, Champalimaud Center
-"""
-# -*- coding: utf-8 -*-
-"""
-This script analyzes correlations in a multi-area calcium imaging
-dataset with labeled projection neurons. 
-Matthijs Oude Lohuis, 2022-2026, Champalimaud Center, Lisbon
+Control analyses for possible confounds in GR/GN correlations: trial-to-trial variance,
+calcium trace skewness, and differences between labeled and unlabeled neurons.
 """
 
 #%% ###################################################

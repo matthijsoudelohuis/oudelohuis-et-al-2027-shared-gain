@@ -1,8 +1,7 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes correlations in a multi-area calcium imaging
-dataset with labeled projection neurons. 
-Matthijs Oude Lohuis, 2022-2026, Champalimaud Center, Lisbon
+Pairwise correlations in GR and GN sessions as a function of anatomical distance and of
+receptive-field distance (delta RF), per area pair and layer, including 2D histograms of the
+correlation distribution per delta-RF bin.
 """
 
 #%% ###################################################

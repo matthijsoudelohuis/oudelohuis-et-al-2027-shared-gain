@@ -1,18 +1,5 @@
-# -*- coding: utf-8 -*-
 """
-Supplementary Figure S8 -- supports Figure 8 (Principles generalize to naturalistic visual processing)
-
-Planned panels
---------------
-a. LNP + population coupling model for natural images
-b. RF properties are independent of population coupling -- coupling is not a confound of RF sampling
-c. RF estimation procedure
-d. Per-image noise correlation analysis
-
-This script only builds the print-ready figure canvas and panel scaffold (see
-figures/fig_utils.py and CLAUDE.md, "Publication figure pipeline"). No analysis or plotting
-of real results happens here -- panel content should be filled in from the corresponding
-run_xxx / ana_xxx outputs once those analyses are ready.
+Supplementary Figure S8 (scaffold), supports Figure 8. Panel plan in analysis_plan.md.
 """
 
 import os

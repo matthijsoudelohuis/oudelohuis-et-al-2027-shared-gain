@@ -1,8 +1,6 @@
-# -*- coding: utf-8 -*-
 """
-This script analyzes noise correlations in a multi-area calcium imaging
-dataset with labeled projection neurons. The visual stimuli are oriented gratings.
-Matthijs Oude Lohuis, 2023, Champalimaud Center
+Deprecated. Deep CCA between areas, and whether the learned weights and canonical
+correlations are higher for population-coupled neurons.
 """
 
 #%% ###################################################

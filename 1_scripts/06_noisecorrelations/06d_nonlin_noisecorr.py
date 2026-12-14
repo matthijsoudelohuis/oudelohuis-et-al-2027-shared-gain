@@ -1,3 +1,9 @@
+"""
+Tuning-dependent noise correlations in an example grating session as a function of the
+difference in preferred orientation, as predicted by nonlinear transfer functions with a shared
+additive population-rate input.
+"""
+
 #%% 
 
 import os

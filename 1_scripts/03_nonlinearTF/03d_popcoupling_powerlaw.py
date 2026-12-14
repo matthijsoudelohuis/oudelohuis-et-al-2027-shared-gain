@@ -1,3 +1,9 @@
+"""
+Tests whether modulation of tuned responses by the population rate depends on activity
+level, as predicted by a power-law (expansive) transfer function, for neurons with different
+population coupling across all grating sessions.
+"""
+
 #%% 
 import os
 import pandas as pd

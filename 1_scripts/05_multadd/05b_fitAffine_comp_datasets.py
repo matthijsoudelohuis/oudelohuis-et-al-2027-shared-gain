@@ -1,3 +1,8 @@
+"""
+Compares affine (multiplicative/additive) model fits between real grating data and
+synthetic data with known modulation, and shows the resulting population geometries.
+"""
+
 #%% 
 import os
 import pandas as pd

@@ -1,3 +1,8 @@
+"""
+Population geometry (3D PCA) and explained variance of synthetic grating data generated
+with different nonlinear transfer functions and a shared population-rate input.
+"""
+
 #%% 
 import os
 import seaborn as sns
