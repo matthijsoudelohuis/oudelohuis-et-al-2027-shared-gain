@@ -21,31 +21,11 @@ from sharedgain.paths import pipeline_dir
 figdir = pipeline_dir('05d_gain_model','out','affinemodel')
 
 #%% Show different geometries:
-model_ses = generate_affine_data(gain_level=0,offset_level=0,noise_level=1)
-fig = plot_PCA_gratings(model_ses)
-my_savefig(fig=fig,figdir=figdir,filename='pop_geometry_synthetic_affine_onlynoise')
-
 model_ses = generate_affine_data(gain_level=.4,offset_level=0,noise_level=1)
-# model_ses = generate_affine_data(gain_level=.4,offset_level=0,noise_level=0,poisson_level=10)
-fig = plot_PCA_gratings(model_ses)
-my_savefig(fig=fig,figdir=figdir,filename='pop_geometry_synthetic_affine_onlymult')
 
-model_ses = generate_affine_data(gain_level=0,offset_level=1.5,noise_level=1)
-fig = plot_PCA_gratings(model_ses)
-my_savefig(fig=fig,figdir=figdir,filename='pop_geometry_synthetic_affine_onlyadd')
-
-model_ses = generate_affine_data(gain_level=.4,offset_level=1.5,noise_level=1)
-fig = plot_PCA_gratings(model_ses)
-my_savefig(fig=fig,figdir=figdir,filename='pop_geometry_synthetic_affine_both')
-
-#%% Show different geometries:
 model_ses = generate_nonlin_data(nonlin='Linear',tuning_level=1,popmodulation_level=1,noise_std=.15)
 # model_ses = generate_nonlin_data(nonlin='Exp',tuning_level=1,popmodulation_level=1,noise_std=.15)
 # model_ses = generate_nonlin_data(nonlin='Sigmoid',tuning_level=1,popmodulation_level=1,noise_std=.15)
-# model_ses = generate_affine_data(gain_level=0,offset_level=0,noise_level=1)
-fig = plot_PCA_gratings(model_ses)
-# my_savefig(fig=fig,figdir=figdir,filename='pop_geometry_synthetic_affine_onlynoise')
-
 
 #%% ########################### Compute noise correlations: ###################################
 model_ses = compute_signal_noise_correlation([model_ses],filter_stationary=False)[0]

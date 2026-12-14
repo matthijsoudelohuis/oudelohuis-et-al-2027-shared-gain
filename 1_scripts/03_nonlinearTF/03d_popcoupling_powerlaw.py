@@ -89,7 +89,7 @@ for iPopRateBin in range(nPopRateBins):
         stddata[n,iPopRateBin,:] = np.roll(stddata[n,iPopRateBin,:],-prefori[n])
 
 #%% 
-clrs_popcoupling    = sns.color_palette('viridis',nPopRateBins)
+clrs_poprate    = get_clr_poprate_bins(nPopRateBins)
 
 fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(38.1*cm,6.3*cm),sharey=True,sharex=True)
 for iPopCouplingBin in range(nPopCouplingBins):
@@ -103,7 +103,7 @@ for iPopCouplingBin in range(nPopCouplingBins):
                             # sessions[ises].celldata['pop_coupling']<=binedges_popcoupling[iPopCouplingBin+1]),axis=0)
 
     for iPopRateBin in range(nPopRateBins):
-        ax.plot(np.mean(meandata[idx_popcoupling,iPopRateBin,:],axis=0),color=clrs_popcoupling[iPopRateBin],
+        ax.plot(np.mean(meandata[idx_popcoupling,iPopRateBin,:],axis=0),color=clrs_poprate[iPopRateBin],
                 linewidth=2)
     ax.set_xticks(np.arange(0,len(ustim),2),labels=ustim[::2],fontsize=7)
     # ax.set_yticks([0,np.shape(data)[0]],labels=[0,np.shape(data)[0]],fontsize=7)
@@ -113,7 +113,7 @@ for iPopCouplingBin in range(nPopCouplingBins):
 sns.despine(fig=fig, top=True, right=True, offset=3,trim=True)
 
 #%% 
-clrs_popcoupling    = sns.color_palette('viridis',nPopRateBins)
+clrs_poprate    = get_clr_poprate_bins(nPopRateBins)
 ngOSIbins           = 5
 binedges_gOSI       = np.percentile(sessions[ises].celldata['gOSI'],np.linspace(0,100,ngOSIbins+1))
 fig,axes = plt.subplots(ngOSIbins,nPopCouplingBins,figsize=(25.4*cm,25.4*cm),sharey=True,sharex=True)
@@ -131,7 +131,7 @@ for igOSIbin in range(ngOSIbins):
                             # sessions[ises].celldata['pop_coupling']<=binedges_popcoupling[iPopCouplingBin+1]),axis=0)
 
         for iPopRateBin in range(nPopRateBins):
-            ax.plot(np.mean(meandata[idx_popcoupling,iPopRateBin,:],axis=0),color=clrs_popcoupling[iPopRateBin],
+            ax.plot(np.mean(meandata[idx_popcoupling,iPopRateBin,:],axis=0),color=clrs_poprate[iPopRateBin],
                     linewidth=2)
         ax.set_xticks(np.arange(0,len(ustim),2),labels=ustim[::2],fontsize=7)
         # ax.set_yticks([0,np.shape(data)[0]],labels=[0,np.shape(data)[0]],fontsize=7)
@@ -195,8 +195,8 @@ for iPopCouplingBin in range(nPopCouplingBins):
         ymeandata = binned_statistic(xdata, ydata, statistic='mean', 
                             bins=bins)[0]
         
-        # ax.plot(bincenters,ymeandata,color=clrs_popcoupling[iPopRateBin],marker='o',linestyle='None',markersize=4)
-        ax.plot(bincenters,ymeandata,color=clrs_popcoupling[iPopRateBin],linestyle='-',
+        # ax.plot(bincenters,ymeandata,color=clrs_poprate[iPopRateBin],marker='o',linestyle='None',markersize=4)
+        ax.plot(bincenters,ymeandata,color=clrs_poprate[iPopRateBin],linestyle='-',
                 marker='o',markersize=4,linewidth=2)
         ax.set_title('Pop. Coupling %d/%d' % (iPopCouplingBin+1,nPopCouplingBins))
         if iPopCouplingBin==nPopCouplingBins-1:
@@ -279,8 +279,8 @@ for iPopCouplingBin in range(nPopCouplingBins):
             ymeandata = binned_statistic(xdata, ydata, statistic='mean', 
                                 bins=bins)[0]
             
-            # ax.plot(bincenters,ymeandata,color=clrs_popcoupling[iPopRateBin],marker='o',linestyle='None',markersize=4)
-            ax.plot(bincenters,ymeandata,color=clrs_popcoupling[iPopRateBin],linestyle='-',
+            # ax.plot(bincenters,ymeandata,color=clrs_poprate[iPopRateBin],marker='o',linestyle='None',markersize=4)
+            ax.plot(bincenters,ymeandata,color=clrs_poprate[iPopRateBin],linestyle='-',
                     marker='o',markersize=4,linewidth=2)
             ax.set_title('Pop. Coupling %d/%d' % (iPopCouplingBin+1,nPopCouplingBins))
             if iPopCouplingBin==nPopCouplingBins-1:

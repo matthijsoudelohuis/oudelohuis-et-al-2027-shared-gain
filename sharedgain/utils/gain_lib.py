@@ -294,7 +294,7 @@ def scatter_alphabeta(ax,celldata,xfield='aff_alpha_grsplit',yfield='aff_beta_gr
     sns.despine(ax=ax,top=True,right=True,offset=2)
 
 
-def generate_affine_data(tuning_level=1,gain_level=0,offset_level=0,noise_level=1,poisson_level=0):
+def generate_affine_data(tuning_level=1,mult_level=0,add_level=0,noise_level=1,poisson_level=0):
     """
     Affine gain model.
 
@@ -307,9 +307,9 @@ def generate_affine_data(tuning_level=1,gain_level=0,offset_level=0,noise_level=
         theta_i(t)  tuned response of neuron i to the orientation shown on trial t
                      (von Mises tuning curve, peak-normalized, scaled by neuron i's tuning strength)
         G_i(t) = 1 + w_i_gain   * g(t)     multiplicative gain, g(t) shared across neurons,
-                                            w_i_gain   ~ N(0.5, gain_level) per neuron
+                                            w_i_gain   ~ N(0.5, mult_level) per neuron
         O_i(t) =     w_i_offset * o(t)     additive offset, o(t) ~ U(0,1) shared across neurons
-                                            (independent of g(t)), w_i_offset ~ N(0, offset_level) per neuron
+                                            (independent of g(t)), w_i_offset ~ N(0, add_level) per neuron
         N_i(t) = N_gauss_i(t) + N_poisson_i(t)     combined observation noise:
             N_gauss_i(t)   ~ N(0, noise_level)         homoscedastic (mean-independent) Gaussian
                                                         observation noise
@@ -329,7 +329,7 @@ def generate_affine_data(tuning_level=1,gain_level=0,offset_level=0,noise_level=
     nNeurons        = 1000
     nTrials         = 3200
 
-    noris           = 8
+    noris           = 16
     oris            = np.linspace(0,360,noris+1)[:-1]
     locs            = np.random.rand(nNeurons) * np.pi * 2  # circular mean
     kappa           = 2  # concentration
@@ -337,13 +337,13 @@ def generate_affine_data(tuning_level=1,gain_level=0,offset_level=0,noise_level=
     tuning_var      = np.random.rand(nNeurons) * tuning_level #how strongly tuned neurons are
 
     # gain_trials     = np.random.rand(nTrials)
-    # gain_weights    = np.random.normal(0,1,nNeurons) * gain_level
+    # gain_weights    = np.random.normal(0,1,nNeurons) * mult_level
 
     gain_trials     = np.random.standard_gamma(3.5,nTrials)
-    gain_weights    = np.random.normal(0.5,1,nNeurons) * gain_level
+    gain_weights    = np.random.normal(0.5,1,nNeurons) * mult_level
 
     offset_trials   = np.random.rand(nTrials)
-    offset_weights  = np.random.randn(nNeurons) * offset_level
+    offset_weights  = np.random.randn(nNeurons) * add_level
 
     ori_trials      = np.random.choice(oris,nTrials)
 
@@ -382,7 +382,7 @@ def generate_affine_data(tuning_level=1,gain_level=0,offset_level=0,noise_level=
 
     # model is tuned response (R) multiplied by a gain (G) + offset (O) + noise (N)
     Full = R * G + O + N
-    session_id = 'synthetic%d%d%d%d' % (gain_level,offset_level,noise_level,poisson_level)
+    session_id = 'synthetic%d%d%d%d' % (mult_level,add_level,noise_level,poisson_level)
 
     model_ses = Session()
     model_ses.session_id = session_id

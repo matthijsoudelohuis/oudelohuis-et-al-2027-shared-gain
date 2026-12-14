@@ -1,7 +1,7 @@
 
 #%% Import libs:
 import os
-from sharedgain.utils.plot_lib import cm #figure sizes in cm
+from sharedgain.utils.plot_lib import cm, get_clr_popcoupling_bins #figure sizes in cm
 import copy
 import pandas as pd
 import numpy as np
@@ -399,7 +399,7 @@ for ises,ses in tqdm(enumerate(sessions),desc='Decoding stimulus ori across sess
 
 #%% Plot error as a function of population rate and for different populations with coupling
 # clrs = sns.color_palette('colorblind',n_colors=nPopCouplingBins)
-clrs_popcoupling = sns.color_palette('viridis',nPopCouplingBins)
+clrs_popcoupling = get_clr_popcoupling_bins(nPopCouplingBins)
 
 fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 for iqrpopcoupling in range(len(popcouplingquantiles)-1):

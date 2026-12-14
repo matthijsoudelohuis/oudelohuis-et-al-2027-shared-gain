@@ -467,7 +467,7 @@ def plot_PCA_gratings_3D(ses, size='poprate', export_animation=False, figdir=Non
             (np.percentile(poprate, maxperc) -
              np.percentile(poprate, minperc)),0,1)
         
-    fig = plt.figure(figsize=[len(areas)*10.2*cm,10.2*cm])
+    fig = plt.figure(figsize=[len(areas)*5*cm,5*cm])
     # fig,axes = plt.figure(1, len(areas), figsize=[len(areas)*3, 3])
 # 
     for iarea, area in enumerate(areas):
@@ -495,7 +495,7 @@ def plot_PCA_gratings_3D(ses, size='poprate', export_animation=False, figdir=Non
             Xg = pca.transform(g).T
 
         ax = fig.add_subplot(1, len(areas), iarea+1, projection='3d')
-        
+        markerscale = 4
         # plot orientation separately with diff colors
         for t, t_type in enumerate(oris):
             # get all data points for this ori along first PC or projection pairs
@@ -505,8 +505,8 @@ def plot_PCA_gratings_3D(ses, size='poprate', export_animation=False, figdir=Non
             # ax.scatter(x, y, color=pal[t], s=25, alpha=0.8)     #each trial is one dot
             # ax.scatter(x, y, z, color=pal[t], s=ses.respmat_runspeed[ori_ind[t]], alpha=0.8)     #each trial is one dot
             # each trial is one dot
-            ax.scatter(x, y, z, color=pal[t], s=sizes[ori_ind[t]]*6, alpha=0.4)
-            ax.scatter(x, y, z, color=pal[t], s=sizes[ori_ind[t]]*6, alpha=0.4)
+            ax.scatter(x, y, z, color=pal[t], s=sizes[ori_ind[t]]*markerscale, alpha=0.4)
+            ax.scatter(x, y, z, color=pal[t], s=sizes[ori_ind[t]]*markerscale, alpha=0.4)
             # ax.scatter(x, y, z,marker='o')     #each trial is one dot
         if plotgainaxis:
             ax.plot(Xg[0,:],Xg[1,:],Xg[2,:],color='k',linewidth=1)

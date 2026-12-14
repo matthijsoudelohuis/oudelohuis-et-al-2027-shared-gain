@@ -1265,7 +1265,7 @@ for ises,ses in enumerate(sessions):
         sameIM_reconR2_popcoupling[ises,iIM,:] = ReconR2_popcoupling[ises,idx_T,:]
 
 #%% 
-clrs_popcoupling    = sns.color_palette('magma',ncouplingbins)
+clrs_popcoupling    = get_clr_popcoupling_bins(ncouplingbins)
 
 coeflabels = ['slope','intercept','rvalue','pvalue']
 coefdata = np.full((nSessions,ncouplingbins,len(coeflabels)),np.nan)

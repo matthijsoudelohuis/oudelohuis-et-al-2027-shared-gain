@@ -15,18 +15,12 @@ from sklearn.decomposition import PCA
 from scipy.optimize import curve_fit
 from scipy.stats import zscore,wilcoxon
 
-# from sharedgain.loaddata.session_info import filter_sessions
 from sharedgain.utils.plot_lib import * #get all the fixed color schemes
 from sharedgain.utils.explorefigs import *
-# from sharedgain.utils.CCAlib import *
-# from sharedgain.utils.corr_lib import *
-# from sharedgain.utils.tuning import compute_tuning_wrapper
-# from sharedgain.utils.regress_lib import *
-# from sharedgain.utils.gain_lib import *
 from sharedgain.utils.params import params
 from sharedgain.paths import pipeline_dir
 
-figdir = pipeline_dir('09b_pop_geometry_macaque','out')
+figdir = pipeline_dir('09a_pop_geometry_macaque','out')
 
 #%% 
 #        #####     #    ######     ######     #    #######    #    
@@ -41,29 +35,13 @@ figdir = pipeline_dir('09b_pop_geometry_macaque','out')
 data = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_B_1_exampleses' + '.npz'),allow_pickle=True)
 sessions = data['sessions']
 
-#%% Load an example session: 
-data = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_D_2_all' + '.npz'),allow_pickle=True)
-sessions = data['sessions']
-
-#%% Load an example session: 
-data = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_B_2_all' + '.npz'),allow_pickle=True)
-sessions = data['sessions']
-
-#%% Load an example session: 
-data = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_E_1_exampleses' + '.npz'),allow_pickle=True)
-sessions = data['sessions']
-
 #%% Make the 3D PCA figure:
-ises = 2
+ises = 0
 ses = sessions[ises]
-
-# idx_N = sessions[ises].celldata['gOSI']>0
-# idx_N = sessions[ises].celldata['tuning_var']>0
 idx_N = np.all((
                 ses.celldata['roi_name']=='V1',
                 # ses.celldata['roi_name']=='V2',
                 # ses.celldata['gOSI']>0.3,
-                # ses.celldata['tuning_var']>0.025,
                 ),axis=0)
 fig = plot_PCA_gratings_3D(sessions[ises],idx_N=idx_N,size='poprate')
 axes = fig.get_axes()
@@ -75,12 +53,12 @@ my_savefig(fig, figdir, 'Cone_3D_V1_Original_%s' % ses.session_id)
 ises = 0
 ses = sessions[ises]
 idx_N = np.all((
-                # ses.celldata['roi_name']=='V1',
+                ses.celldata['roi_name']=='V1',
                 # ses.celldata['roi_name']=='V2',
                 # ses.celldata['roi_name']=='LI',
                 # ses.celldata['roi_name']=='PM',
                 # ses.celldata['gOSI']>0.1,
-                ses.celldata['tuning_var']>0.0,
+                # ses.celldata['tuning_var']>0.025,
                 # np.mean(ses.respmat,axis=1)>3,
                 # np.mean(ses.respmat,axis=1)>3,
                 # np.mean(ses.respmat,axis=1)<8,
@@ -101,8 +79,8 @@ noris   = len(uoris)
 ex_ori      = 30
 # ex_ori = 135
 ex_ori = uoris[0]
-# idx_T = oris==ex_ori
-idx_T = np.logical_and(oris==ex_ori,ses.trialdata['Contrast']==0.1) 
+idx_T = oris==ex_ori
+# idx_T = np.logical_and(oris==ex_ori,ses.trialdata['Contrast']==0.1) 
 
 #Get the population vector for a specific orientation:
 W_ori = np.nanmean(respmat[:,idx_T],axis=1)
@@ -110,9 +88,6 @@ W_ori = np.nanmean(respmat[:,idx_T],axis=1)
 # Make W_ori orthogonal to G with QR decomposition
 Q, R = np.linalg.qr(np.column_stack([G, W_ori]))
 W_ori = Q[:, 1] * R[1, 1]
-
-#Show that the weight vector for this specific orientation is aligned with the preferred orientation of neurons:
-# plt.scatter(ses.celldata['pref_ori'][idx_N],W_ori)
 
 #Get the projection of the population data onto the gain axis and the orientation axis:
 X_gain = G @ respmat[:,idx_T]
@@ -168,7 +143,7 @@ ax.plot(X_sort, y_lin_pred, 'b-', linewidth=1, label=f'Linear (R² = {r2_lin:.3f
 ax.legend(fontsize=5, frameon=False)
 
 sns.despine(fig=fig,top=True,right=True,offset=3)
-# my_savefig(fig,figdir,'Cone_Slice_V1_%s_ori_%d' % (ses.session_id, ex_ori))
+my_savefig(fig,figdir,'Cone_Slice_V1_%s_ori_%d' % (ses.session_id, ex_ori))
 
 #%% 
 pal         = np.tile(sns.color_palette('husl', 8), (2, 1))
@@ -219,12 +194,16 @@ for iori,ori in enumerate(uoris):
 sns.despine(fig=fig,top=True,right=True,offset=3)
 # my_savefig(fig,figdir,'Cone_Slice_V1_%s_alloris' % (ses.session_id))
 
+#%% Load an example session: 
+data = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_B_2_all' + '.npz'),allow_pickle=True)
+sessions = data['sessions']
+
 #%% Fit linear and exponential curves to the gain axis vs orientation axis projection,
 # for each orientation, for each session, and store the R2 of both fits:
 oris_allses     = [np.mod(ses.trialdata['Orientation'],180) for ses in sessions]
 uoris           = np.unique(np.round(np.concatenate(oris_allses),3))
 nStim           = len(uoris)
-
+nSessions       = len(sessions)
 r2_mat          = np.full((3,nSessions,nStim),np.nan) #dim0: 0=linear, 1=exponential, 2=log
 
 for ises,ses in enumerate(sessions):

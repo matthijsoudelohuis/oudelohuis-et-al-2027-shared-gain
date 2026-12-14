@@ -177,7 +177,7 @@ popcouplings = np.linspace(0,1,npopcouplings) #simulate different levels of popu
 
 npoprates = 5
 poprates = np.linspace(0,1,npoprates) #simulate different levels of population modulation
-clrs_popcoupling    = sns.color_palette('viridis',npoprates)
+clrs_poprate    = get_clr_poprate_bins(npoprates)
 
 for inonlin, nonlinearity in enumerate(nonlinearities):
     fig, axes = plt.subplots(ntuninglevels, npopcouplings, figsize=(25.4*cm,20.3*cm), sharex=True, sharey=True)
@@ -199,9 +199,9 @@ for inonlin, nonlinearity in enumerate(nonlinearities):
                 mean_response = responses.mean(axis=0)
                 std_response = responses.std(axis=0)
 
-                ax.plot(stim, mean_response, label='Low', color=clrs_popcoupling[ipoprate])
+                ax.plot(stim, mean_response, label='Low', color=clrs_poprate[ipoprate])
                 # ax.fill_between(stim, mean_response - std_response, mean_response + std_response, alpha=0.3,
-                                # label='±1 Std Dev', color=clrs_popcoupling[ipoprate])
+                                # label='±1 Std Dev', color=clrs_poprate[ipoprate])
             plt.suptitle(nonlinearity_names[inonlin])
             # ax.legend(
     plt.tight_layout()

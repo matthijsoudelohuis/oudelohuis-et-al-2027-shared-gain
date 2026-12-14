@@ -344,7 +344,7 @@ for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting CCA model
 # CCA_validate_iterative(X,Y,prePCA=prePCA,n_components=n_components)
 
 #%%
-clrs_couplingbins = sns.color_palette('magma',nbins_popcoupling)
+clrs_couplingbins = get_clr_popcoupling_bins(nbins_popcoupling)
 fig, axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 
 ax = axes

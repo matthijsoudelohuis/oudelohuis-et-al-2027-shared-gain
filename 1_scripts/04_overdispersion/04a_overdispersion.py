@@ -28,7 +28,7 @@ sessions = data['sessions']
 
 #%% Load a synthetic dataset:
 dataset_name = 'synthetic_affine'
-sessions = [generate_affine_data(gain_level=1,offset_level=1,noise_level=1)]
+sessions = [generate_affine_data(mult_level=1,add_level=1,noise_level=1)]
 
 #%% 
 def scatter_variance_mean(ax,sessions,varmetric='variance'):
@@ -101,8 +101,8 @@ my_savefig(fig=fig,figdir=figdir,filename='fanofactor_popcoupling_%s' % (dataset
 
 #%% Load a synthetic dataset:
 dataset_name = 'synthetic_affine'
-# sessions = [generate_affine_data(tuning_level=2,gain_level=4,offset_level=0.0,noise_level=0.1,poisson_level=1)]
-sessions = [generate_affine_data(tuning_level=2,gain_level=4,offset_level=0,noise_level=0.15,poisson_level=0)]
+# sessions = [generate_affine_data(tuning_level=2,mult_level=4,add_level=0.0,noise_level=0.1,poisson_level=1)]
+sessions = [generate_affine_data(tuning_level=2,mult_level=4,add_level=0,noise_level=0.15,poisson_level=0)]
 # sessions = [generate_nonlin_data(nonlin='Linear',tuning_level=1,popmodulation_level=5,noise_std=0.5)]
 sessions = [generate_nonlin_data(nonlin='Exp',tuning_level=1,popmodulation_level=5,noise_std=.6)]
 # sessions = [generate_nonlin_data(nonlin='Sigmoid',tuning_level=1,popmodulation_level=.1,noise_std=0.05)]

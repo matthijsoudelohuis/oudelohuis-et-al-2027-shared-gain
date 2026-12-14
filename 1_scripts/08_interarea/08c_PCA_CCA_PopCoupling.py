@@ -20,21 +20,18 @@ From Humphries (2023) ArXiv:
 #%% ###################################################
 import os
 import numpy as np
-import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.decomposition import PCA
-from scipy.stats import zscore, ttest_1samp
+from scipy.stats import zscore
 from sklearn.cross_decomposition import CCA
 
-from sharedgain.loaddata.session_info import filter_sessions
-from sharedgain.utils.tuning import compute_tuning_wrapper
 from sharedgain.utils.plot_lib import * #get all the fixed color schemes
-from sharedgain.utils.explorefigs import *
+# from sharedgain.utils.explorefigs import *
 from sharedgain.utils.CCAlib import *
-from sharedgain.utils.corr_lib import *
-from sharedgain.utils.regress_lib import *
-from sharedgain.utils.gain_lib import *
+# from sharedgain.utils.corr_lib import *
+# from sharedgain.utils.regress_lib import *
+# from sharedgain.utils.gain_lib import *
 from sharedgain.utils.params import params
 from sharedgain.paths import pipeline_dir
 
@@ -168,7 +165,7 @@ for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting PCA model
                 # PCA_dim[iarea,ibin,ises,istim]      = estimate_dimensionality(X,method='pca_ev')
 
 #%% 
-clrs_popcoupling    = sns.color_palette('magma',params['npopcoupling_bins'])
+clrs_popcoupling    = get_clr_popcoupling_bins(params['npopcoupling_bins'])
 
 fig,axes = plt.subplots(1,2,figsize=(15.2*cm,6.3*cm),sharey=True,sharex=True)
 for iarea,area in enumerate(areas):
@@ -216,12 +213,12 @@ my_savefig(fig,figdir,'PCA_dim_PopCoupling_%dsessions' % nSessions)
  #####   #####  #     #     ## ##  ####### ###  #####  #     #    #     #####  
 
 #%% Are the weights higher for coupled or uncoupled neuron?
-n_components        = 20
+n_components        = 10
 params['nmodelfits'] = 5
+params['nsampleneurons'] = 50
 areas               = np.array(['V1', 'PM'])
 weights_CCA         = np.full((len(areas),params['nsampleneurons'],n_components,nSessions,params['nStim'],params['nmodelfits']),np.nan)
 popcoupling_CCA     = np.full((len(areas),params['nsampleneurons'],nSessions,params['nStim'],params['nmodelfits']),np.nan)
-do_cv_cca           = False
 
 #%% Fit:
 model_CCA           = CCA(n_components=n_components,scale = False, max_iter = 1000)
@@ -232,36 +229,56 @@ for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting CCA model
     idx_areay           = np.where(np.all((ses.celldata['roi_name']==areas[1],
                                 ),axis=0))[0]
     
-    if len(idx_areax)>params['nsampleneurons'] and len(idx_areay)>params['nsampleneurons']:
+    #only fit if both areas have more neurons than are subsampled:
+    if len(idx_areax)<=params['nsampleneurons'] or len(idx_areay)<=params['nsampleneurons']:
+        print('Skipping %s: %s %d, %s %d neurons (need > %d)' % (ses.session_id,areas[0],len(idx_areax),
+                                                                 areas[1],len(idx_areay),params['nsampleneurons']))
+        continue
+
+    #warn if few samples (trials per stimulus) per feature (subsampled neurons per area):
+    ntrials_stim        = ses.trialdata['stimCond'].value_counts().min()
+    ratio               = ntrials_stim / params['nsampleneurons']
+    if ratio < 4:
+        print('Warning %s: samples/features = %d trials / %d neurons = %.1f (< 4), CCA may overfit' % (
+            ses.session_id,ntrials_stim,params['nsampleneurons'],ratio))
+
+    for imf in range(params['nmodelfits']):
+
+        idx_areax_sub       = np.random.choice(idx_areax,params['nsampleneurons'],replace=False)
+        idx_areay_sub       = np.random.choice(idx_areay,params['nsampleneurons'],replace=False)
+       
+        # for istim,stim in enumerate(np.unique(ses.trialdata['stimCond'])): # loop over orientations 
+        for istim,stim in enumerate(np.unique(ses.trialdata['stimCond'][0])): # loop over orientations 
+        # for istim,stim in tqdm(enumerate(np.unique(ses.trialdata['stimCond'])),total=params['nStim'],desc='Fitting CCA model'):    # iterate over sessions
+            idx_T               = ses.trialdata['stimCond']==stim
         
-        for imf in range(params['nmodelfits']):
-
-            idx_areax_sub       = np.random.choice(idx_areax,np.min((np.sum(idx_areax),params['nsampleneurons'])),replace=False)
-            idx_areay_sub       = np.random.choice(idx_areay[~np.isin(idx_areay,idx_areax_sub)],np.min((np.sum(idx_areay),params['nsampleneurons'])),replace=False)
-           
-            # for istim,stim in enumerate(np.unique(ses.trialdata['stimCond'])): # loop over orientations 
-            for istim,stim in enumerate(np.unique(ses.trialdata['stimCond'][0])): # loop over orientations 
-            # for istim,stim in tqdm(enumerate(np.unique(ses.trialdata['stimCond'])),total=params['nStim'],desc='Fitting CCA model'):    # iterate over sessions
-                idx_T               = ses.trialdata['stimCond']==stim
+            X                   = sessions[ises].respmat[np.ix_(idx_areax_sub,idx_T)].T
+            Y                   = sessions[ises].respmat[np.ix_(idx_areay_sub,idx_T)].T
             
-                X                   = sessions[ises].respmat[np.ix_(idx_areax_sub,idx_T)].T
-                Y                   = sessions[ises].respmat[np.ix_(idx_areay_sub,idx_T)].T
-                
-                X                   = zscore(X,axis=0)  #Z score activity for each neuron
-                Y                   = zscore(Y,axis=0)
+            X                   = zscore(X,axis=0)  #Z score activity for each neuron
+            Y                   = zscore(Y,axis=0)
 
-                # Fit CCA MODEL:
-                model_CCA.fit(X,Y)
+            # Fit CCA MODEL:
+            model_CCA.fit(X,Y)
 
-                weights_CCA[0,:,:,ises,istim,imf]   = model_CCA.x_loadings_
-                weights_CCA[1,:,:,ises,istim,imf]   = model_CCA.y_loadings_
+            # The sign of each canonical pair is arbitrary: flip pairs (x and y together, which keeps
+            # their correlation) so that the projection onto the component correlates positively
+            # with the population rate (mean z-scored activity of all neurons in both areas):
+            poprate             = np.nanmean(zscore(ses.respmat[np.ix_(np.concatenate((idx_areax,idx_areay)),idx_T)],axis=1),axis=0)
+            Xc,Yc               = model_CCA.transform(X,Y)
+            r_pop               = [np.corrcoef(Xc[:,icomp],poprate)[0,1] + np.corrcoef(Yc[:,icomp],poprate)[0,1]
+                                   for icomp in range(n_components)]
+            comp_signs          = np.where(np.array(r_pop)<0,-1,1)
 
-                popcoupling_CCA[0,:,ises,istim,imf] = ses.celldata.loc[idx_areax_sub,'pop_coupling']
-                popcoupling_CCA[1,:,ises,istim,imf] = ses.celldata.loc[idx_areay_sub,'pop_coupling']
+            weights_CCA[0,:,:,ises,istim,imf]   = model_CCA.x_loadings_ * comp_signs
+            weights_CCA[1,:,:,ises,istim,imf]   = model_CCA.y_loadings_ * comp_signs
+
+            popcoupling_CCA[0,:,ises,istim,imf] = ses.celldata.loc[idx_areax_sub,'pop_coupling']
+            popcoupling_CCA[1,:,ises,istim,imf] = ses.celldata.loc[idx_areay_sub,'pop_coupling']
 
 #%% 
 n_components_toplot = 5
-fig,axes = plt.subplots(1,n_components_toplot,figsize=(n_components_toplot*5.1*cm,5.1*cm),sharey=True,sharex=True)
+fig,axes = plt.subplots(1,n_components_toplot,figsize=(n_components_toplot*3*cm,3*cm),sharey=True,sharex=True)
 for icomponent in range(n_components_toplot):
     ax = axes[icomponent]
     for iarea in range(len(areas)):
@@ -287,7 +304,7 @@ for icomp in range(n_components):
                             weights_CCA[iarea,:,icomp,ises,istim,imf])[0,1]
 
 #%% 
-fig,axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm),sharey=True,sharex=True)
+fig,axes = plt.subplots(1,1,figsize=(5*cm,5*cm),sharey=True,sharex=True)
 clrs_areas = get_clr_areas(areas)
 ax = axes
 handles = []
@@ -301,12 +318,11 @@ for iarea in range(len(areas)):
     ax.set_ylabel('Correlation')
     ax_nticks(ax,5)
     ax.set_xticks(np.arange(0,n_components+5,5),np.arange(0,n_components+5,5)+1)
-ax.legend(handles,areas,loc='upper right',fontsize=12)
+ax.legend(handles,areas,loc='upper right')
 my_legend_strip(ax)
-ax.set_title('Correlation between \npop. coupling and CCA weights',fontsize=11)
+ax.set_title('Correlation between \npop. coupling and CCA weights')
 sns.despine(fig=fig, top=True, right=True, offset=3)
 my_savefig(fig,figdir,'Corr_PopCoupling_CCA_weights_%dsessions' % nSessions)
-
 
 #%% 
  #####   #####     #       ######  ####### ######   #####  
@@ -321,11 +337,8 @@ my_savefig(fig,figdir,'Corr_PopCoupling_CCA_weights_%dsessions' % nSessions)
 
 #%% Are the CCA correlations higher for choristers or soloists across areas?
 n_components        = 20
-# couplinglabels      = ['Soloists','Choristers']
 areas               = np.array(['V1', 'PM'])
 CCA_corrtest        = np.full((params['npopcoupling_bins'],n_components,nSessions,params['nStim']),np.nan)
-prePCA              = params['prePCA_dim']
-# prePCA              = None
 
 #%% Fit:
 for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting CCA model'):    # iterate over sessions
@@ -343,25 +356,23 @@ for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting CCA model
             
         if len(idx_areax)>params['nsampleneurons'] and len(idx_areay)>params['nsampleneurons']:
             # for istim,stim in tqdm(enumerate(np.unique(ses.trialdata['stimCond'])),total=params['nStim'],desc='Fitting CCA model'):    # iterate over sessions
-            for istim,stim in enumerate(np.unique(ses.trialdata['stimCond'])): # loop over orientations
+            # for istim,stim in enumerate(np.unique(ses.trialdata['stimCond'])): # loop over orientations
+            for istim,stim in enumerate(np.unique(ses.trialdata['stimCond'][0])): # loop over orientations
                 idx_T               = ses.trialdata['stimCond']==stim
             
                 X                   = sessions[ises].respmat[np.ix_(idx_areax,idx_T)].T
                 Y                   = sessions[ises].respmat[np.ix_(idx_areay,idx_T)].T
-                
-                [g,_] = CCA_subsample(X,Y,nN=params['nsampleneurons'],resamples=params['nmodelfits'],kFold=params['kfold'],prePCA=prePCA,
+
+                X                   = zscore(X,axis=0)  #Z score activity for each neuron
+                Y                   = zscore(Y,axis=0)
+               
+                [g,_] = CCA_subsample(X,Y,nN=params['nsampleneurons'],resamples=params['nmodelfits'],kFold=params['kfold'],prePCA=params['prePCA_dim'],
                     n_components=np.min([n_components,params['nsampleneurons']]))
                 CCA_corrtest[ibin,:,ises,istim] = g
 
-                # [g,_] = CCA_subsample_it(X,Y,nN=params['nsampleneurons'],resamples=params['nmodelfits'],kFold=params['kfold'],prePCA=prePCA,
-                #                          n_components=np.min([n_components,params['nsampleneurons']]))
-                # CCA_corrtest[ibin,:,ises,istim] = g
-
-# CCA_validate_iterative(X,Y,prePCA=prePCA,n_components=n_components)
-
 #%%
-clrs_couplingbins = sns.color_palette('magma',params['npopcoupling_bins'])
-fig, axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
+clrs_couplingbins = get_clr_popcoupling_bins(params['npopcoupling_bins'])
+fig, axes = plt.subplots(1,1,figsize=(4.5*cm,4.5*cm))
 
 ax = axes
 handles = []
@@ -378,20 +389,18 @@ ax.set_xticks(np.arange(0,n_components+5,5))
 ax.set_xticklabels(np.arange(0,n_components+5,5)+1)
 ax.set_ylim([0,my_ceil(np.nanmax(np.nanmean(CCA_corrtest,axis=(2,3))),1)])
 ax.set_yticks([0,ax.get_ylim()[1]/2,ax.get_ylim()[1]])
-ax.set_xlabel('CCA Dimension')
-ax.set_ylabel('Correlation')
-ax.legend(handles,params['popcoupling_bins_labels'],loc='upper right',reverse=True,fontsize=7,frameon=True,title='pop. coupling')
+ax.set_xlabel('dimension')
+ax.set_ylabel('canonical correlation')
+ax.legend(handles,params['popcoupling_bins_labels'],loc='upper right',
+          reverse=True,frameon=False,title='pop. coupling')
 sns.despine(top=True,right=True,offset=3,trim=True)
 my_savefig(fig,figdir,'CCA_V1PM_PopCoupling_BothAreas_testcorr_%dsessions' % (nSessions))
-
 
 #%% Are the CCA correlations higher for choristers or soloists to random population of neurons in the other area?
 n_components        = 20
 areas               = np.array(['V1', 'PM'])
 nareas              = len(areas)
 CCA_corrtest        = np.full((params['npopcoupling_bins'],nareas,n_components,nSessions,params['nStim']),np.nan)
-# prePCA              = 25
-prePCA              = None
 
 #%% Fit:
 for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting CCA model'):    # iterate over sessions
@@ -408,24 +417,23 @@ for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting CCA model
                                             ),axis=0))[0]
                 
             if len(idx_areax)>params['nsampleneurons'] and len(idx_areay)>params['nsampleneurons']:
-                # for istim,stim in tqdm(enumerate(np.unique(ses.trialdata['stimCond'])),total=params['nStim'],desc='Fitting CCA model'):    # iterate over sessions
-                for istim,stim in enumerate(np.unique(ses.trialdata['stimCond'])): # loop over orientations
+                # for istim,stim in enumerate(np.unique(ses.trialdata['stimCond'])): # loop over orientations
+                for istim,stim in enumerate(np.unique(ses.trialdata['stimCond'][0])): # loop over orientations
                     idx_T               = ses.trialdata['stimCond']==stim
                 
                     X                   = sessions[ises].respmat[np.ix_(idx_areax,idx_T)].T
                     Y                   = sessions[ises].respmat[np.ix_(idx_areay,idx_T)].T
                     
-                    [g,_] = CCA_subsample(X,Y,nN=params['nsampleneurons'],resamples=params['nmodelfits'],kFold=params['kfold'],prePCA=prePCA,
+                    X                   = zscore(X,axis=0)  #Z score activity for each neuron
+                    Y                   = zscore(Y,axis=0)
+                
+                    [g,_] = CCA_subsample(X,Y,nN=params['nsampleneurons'],resamples=params['nmodelfits'],kFold=params['kfold'],prePCA=params['prePCA_dim'],
                         n_components=np.min([n_components,params['nsampleneurons']]))
                     CCA_corrtest[ibin,iarea,:,ises,istim] = g
 
-                    # [g,_] = CCA_subsample_it(X,Y,nN=params['nsampleneurons'],resamples=params['nmodelfits'],kFold=params['kfold'],prePCA=prePCA,
-                    #                          n_components=np.min([n_components,params['nsampleneurons']]))
-                    # CCA_corrtest[ibin,:,ises,istim] = g
-
 #%%
-clrs_couplingbins = sns.color_palette('magma',params['npopcoupling_bins'])
-fig, axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
+clrs_couplingbins = get_clr_popcoupling_bins(params['npopcoupling_bins'])
+fig, axes = plt.subplots(1,2,figsize=(7*cm,3.5*cm))
 
 handles = []
 for iarea in range(nareas):
@@ -446,20 +454,17 @@ for iarea in range(nareas):
     if iarea==0:
         ax.set_ylabel('Correlation')
     ax.set_title('%s-%s' % (areas[iarea],areas[1-iarea]))
-    ax.legend(handles,params['popcoupling_bins_labels'],loc='upper right',reverse=True,fontsize=7,frameon=True,title='Pop. coupling in %s' % areas[iarea])
+    ax.legend(handles,params['popcoupling_bins_labels'],loc='upper right',reverse=True,frameon=True,title='Pop. coupling in %s' % areas[iarea])
 plt.tight_layout()
 sns.despine(top=True,right=True,offset=3,trim=True)
 my_savefig(fig,figdir,'CCA_V1PM_PopCoupling_OneArea_testcorr_%dsessions' % (nSessions))
 
 #%% Are the CCA correlations higher for choristers or soloists across areas?
-# IF you shuffle the trials, but sort them by population rate, does it still work?
-
+# If you shuffle the trials, but sort them by population rate, does it still work?
 n_components        = 20
 areas               = np.array(['V1', 'PM'])
-orders              = np.array(['Original','Poprate Sorted','Shuffled']) #last dim: original, sorted, shuffled
+orders              = np.array(['original','sorted by population rate','shuffled']) #last dim: original, sorted, shuffled
 CCA_corrtest        = np.full((params['npopcoupling_bins'],n_components,nSessions,params['nStim'],len(orders)),np.nan)
-prePCA              = params['prePCA_dim']
-# prePCA              = None
 
 #%% Fit:
 for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting CCA model'):    # iterate over sessions
@@ -483,47 +488,45 @@ for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting CCA model
         
         if len(idx_areax)>params['nsampleneurons'] and len(idx_areay)>params['nsampleneurons']:
             # for istim,stim in tqdm(enumerate(np.unique(ses.trialdata['stimCond'])),total=params['nStim'],desc='Fitting CCA model'):    # iterate over sessions
-            for istim,stim in enumerate(np.unique(ses.trialdata['stimCond'])): # loop over orientations
+            # for istim,stim in enumerate(np.unique(ses.trialdata['stimCond'])): # loop over orientations
+            for istim,stim in enumerate(np.unique(ses.trialdata['stimCond'][0])): # loop over orientations
                 idx_T               = ses.trialdata['stimCond']==stim
             
                 X                   = sessions[ises].respmat[np.ix_(idx_areax,idx_T)].T
                 Y                   = sessions[ises].respmat[np.ix_(idx_areay,idx_T)].T
                 
-                [CCA_corrtest[ibin,:,ises,istim,0],_] = CCA_subsample(X,Y,nN=params['nsampleneurons'],resamples=params['nmodelfits'],kFold=params['kfold'],prePCA=prePCA,
+                [CCA_corrtest[ibin,:,ises,istim,0],_] = CCA_subsample(X,Y,nN=params['nsampleneurons'],resamples=params['nmodelfits'],kFold=params['kfold'],prePCA=params['prePCA_dim'],
                     n_components=np.min([n_components,params['nsampleneurons']]))
                 
                 X = X[np.argsort(poprate_areax[idx_T]),:]
                 Y = Y[np.argsort(poprate_areay[idx_T]),:]
-                [CCA_corrtest[ibin,:,ises,istim,1],_] = CCA_subsample(X,Y,nN=params['nsampleneurons'],resamples=params['nmodelfits'],kFold=params['kfold'],prePCA=prePCA,
+                [CCA_corrtest[ibin,:,ises,istim,1],_] = CCA_subsample(X,Y,nN=params['nsampleneurons'],resamples=params['nmodelfits'],kFold=params['kfold'],prePCA=params['prePCA_dim'],
                     n_components=np.min([n_components,params['nsampleneurons']]))
 
                 np.random.shuffle(Y)
-                [CCA_corrtest[ibin,:,ises,istim,2],_] = CCA_subsample(X,Y,nN=params['nsampleneurons'],resamples=params['nmodelfits'],kFold=params['kfold'],prePCA=prePCA,
+                [CCA_corrtest[ibin,:,ises,istim,2],_] = CCA_subsample(X,Y,nN=params['nsampleneurons'],resamples=params['nmodelfits'],kFold=params['kfold'],prePCA=params['prePCA_dim'],
                     n_components=np.min([n_components,params['nsampleneurons']]))
                 
 #%% Make the figure: 
-clrs_couplingbins = sns.color_palette('magma',params['npopcoupling_bins'])
-fig, axes = plt.subplots(1,3,figsize=(22.9*cm,7.6*cm))
+clrs_couplingbins = get_clr_popcoupling_bins(params['npopcoupling_bins'])
+fig, axes = plt.subplots(1,3,figsize=(9*cm,4*cm))
 for iorder,order in enumerate(orders):
     ax = axes[iorder]
     handles = []
 
     for icpl in range(params['npopcoupling_bins']):
         iapldata = CCA_corrtest[icpl,:,:,:,iorder].reshape(n_components,-1)
-        handles.append(shaded_error(x=np.arange(n_components),
-                                    y=iapldata.T,
-                                    # error='sem',color='k',alpha=0.3,ax=ax))
+        handles.append(shaded_error(x=np.arange(n_components),y=iapldata.T,
                                     error='sem',color=clrs_couplingbins[icpl],alpha=0.3,ax=ax))
     ax.set_xticks(np.arange(0,n_components+5,5))
     ax.set_xticklabels(np.arange(0,n_components+5,5)+1)
-    ax.set_ylim([0,my_ceil(np.nanmax(np.nanmean(CCA_corrtest,axis=(2,3))),1)])
+    ax.set_ylim([-0.05,my_ceil(np.nanmax(np.nanmean(CCA_corrtest,axis=(2,3))),1)])
     ax.set_yticks([0,ax.get_ylim()[1]/2,ax.get_ylim()[1]])
     ax.set_xlabel('CCA Dimension')
     ax.set_ylabel('Correlation')
     ax.set_title(order)
-    ax.legend(handles,params['popcoupling_bins_labels'],loc='upper right',reverse=True,fontsize=7,frameon=True,title='pop. coupling')
+    if iorder==len(orders)-1:
+        ax.legend(handles,params['popcoupling_bins_labels'],loc='upper right',reverse=True,frameon=True,title='pop. coupling')
 plt.tight_layout()
 sns.despine(top=True,right=True,offset=3,trim=True)
 my_savefig(fig,figdir,'CCA_V1PM_PopCoupling_BothAreas_rateordered_%dsessions' % (nSessions))
-
-

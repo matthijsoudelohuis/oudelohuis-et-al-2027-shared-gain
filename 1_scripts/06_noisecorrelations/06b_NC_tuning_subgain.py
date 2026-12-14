@@ -646,14 +646,14 @@ for ises,ses in enumerate(sessions):
                 data[ises,iqrpoprate,iqrpopcoupling,iqrtuning,:] = np.nanmean(tunedresp,axis=1)
 
 #%% ##### Plot orientation tuned response for different quantiles of population rate and coupling
-clrs_popcoupling = sns.color_palette('magma',npopratequantiles)
+clrs_poprate = get_clr_poprate_bins(npopratequantiles)
 fig, axes = plt.subplots(ntuningquantiles,npopcouplingquantiles,figsize=(npopcouplingquantiles*6.3*cm,ntuningquantiles*6.3*cm),sharey=True,sharex=True)
 # ax = axes
 for iqrpopcoupling in range(npopcouplingquantiles):
     for iqrtuning in range(len(tuningquantiles)-1):
         ax = axes[iqrtuning,iqrpopcoupling]
         for iqrpoprate in range(npopratequantiles):
-            ax.plot(oris,np.nanmean(data[:,iqrpoprate,iqrpopcoupling,iqrtuning,:],axis=0),color=clrs_popcoupling[iqrpoprate],lw=2)
+            ax.plot(oris,np.nanmean(data[:,iqrpoprate,iqrpopcoupling,iqrtuning,:],axis=0),color=clrs_poprate[iqrpoprate],lw=2)
         # ax.set_ylabel('Neuron')
         ax.axhline(0,color='k',ls='--',lw=1)
         ax.set_title('Coupling quantile %d' % (iqrpopcoupling+1),fontsize=10)
@@ -667,14 +667,14 @@ my_savefig(fig, figdir, 'GainResponse_prefOri_coupling_tuning_quantiles')
 
 
 #%% 
-# clrs_popcoupling = sns.color_palette('magma',npopratequantiles)
+# clrs_poprate = get_clr_poprate_bins(npopratequantiles)
 # ##### Plot orientation tuned response:
 # fig, axes = plt.subplots(1,npopcouplingquantiles,figsize=(npopcouplingquantiles*2.5,2.5),sharey=True,sharex=True)
 # # ax = axes
 # for iqrpopcoupling in range(npopcouplingquantiles):
 #     ax = axes[iqrpopcoupling]
 #     for iqrpoprate in range(npopratequantiles):
-#         ax.plot(oris,np.nanmean(data[:,iqrpoprate,iqrpopcoupling,:],axis=0),color=clrs_popcoupling[iqrpoprate],lw=2)
+#         ax.plot(oris,np.nanmean(data[:,iqrpoprate,iqrpopcoupling,:],axis=0),color=clrs_poprate[iqrpoprate],lw=2)
 #     # ax.set_ylabel('Neuron')
 #     ax.axhline(0,color='k',ls='--',lw=1)
 #     ax.set_title('Coupling quantile %d' % (iqrpopcoupling+1),fontsize=10)

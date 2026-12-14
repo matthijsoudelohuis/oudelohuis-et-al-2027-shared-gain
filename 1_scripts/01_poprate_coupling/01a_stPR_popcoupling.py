@@ -182,7 +182,7 @@ sns.despine(fig=fig,top=True,right=True,offset=3)
 my_savefig(fig,figdir,'Poprate_histogram_%s' % sessions[0].session_id)
 
 #%%
-clrs_popcoupling = sns.color_palette('magma',params['npopcoupling_bins'])
+clrs_popcoupling = get_clr_popcoupling_bins(params['npopcoupling_bins'])
 binwidth = (poprate_lim[1]-poprate_lim[0])/100
 
 fig,ax = plt.subplots(1,1,figsize=(10.2*cm,6.3*cm))

@@ -136,7 +136,7 @@ for iPopRateBin in range(nPopRateBins):
         stddata[n,iPopRateBin,:] = np.roll(stddata[n,iPopRateBin,:],-prefori[n])
 
 #%% 
-clrs_popcoupling    = sns.color_palette('viridis',nPopCouplingBins)
+clrs_popcoupling    = get_clr_popcoupling_bins(nPopCouplingBins)
 
 fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(38.1*cm,6.3*cm),sharey=True,sharex=True)
 for iPopCouplingBin in range(nPopCouplingBins):
@@ -162,7 +162,7 @@ sns.despine(fig=fig, top=True, right=True, offset=3,trim=True)
 my_savefig(fig,figdir,'SP_coupling_vs_GR_tunedresp_%s' % (sessions[idx_GR].session_id))
 
 #%% 
-clrs_popcoupling    = sns.color_palette('viridis',nPopCouplingBins)
+clrs_popcoupling    = get_clr_popcoupling_bins(nPopCouplingBins)
 
 fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(38.1*cm,8.9*cm),sharey=True,sharex=True)
 for iPopCouplingBin in range(nPopCouplingBins):

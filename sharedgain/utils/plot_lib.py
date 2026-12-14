@@ -842,6 +842,16 @@ def get_clr_area_low_high():
                    ["#7BFFDE", "#009A74"]])  # PMlab-PMunl-V1unl
     return c
 
+def get_clr_popcoupling_bins(nbins=5):
+    """Colors for population coupling bins, from low (dark) to high (light) coupling.
+    Use with params['npopcoupling_bins'] for the default binning."""
+    return sns.color_palette('magma',nbins)
+
+def get_clr_poprate_bins(nbins=5):
+    """Colors for population rate bins/levels, from low (dark) to high (light) rate.
+    Use with params['npoprate_bins'] for the default binning."""
+    return sns.color_palette('mako',nbins)
+
 def get_clr_area_labelpairs(area_labelpairs):
     palette       = {
         # 'V1unl-V1unl': sns.xkcd_rgb['mint'],
@@ -1048,3 +1058,42 @@ def get_clr_animal_id(animal_ids):
     #    'LPE12385'], dtype=object)
     
     return clrs
+
+
+def _axes3d_lims(ax):
+    """Current x, y and z limits of a 3D axes as a 3 x 2 array."""
+    return np.array([ax.get_xlim3d(),ax.get_ylim3d(),ax.get_zlim3d()])
+
+def screen_angle(ax,vec):
+    """Angle (deg) on screen of 3D data vector `vec` drawn from the center of the axes box
+    (90 = pointing straight up). Uses the current axis limits, so set those first."""
+    from mpl_toolkits.mplot3d import proj3d
+    c       = np.mean(_axes3d_lims(ax),axis=1)
+    x,y,_   = proj3d.proj_transform(*np.stack([c,c+vec]).T,ax.get_proj())
+    return np.degrees(np.arctan2(y[1]-y[0],x[1]-x[0]))
+
+def view_gain_up(ax,vec,tilt=25,elev0=25,azim0=55):
+    """Set elev/azim/roll of a 3D axes so that data vector `vec` (e.g. the gain axis) points straight
+    up on screen (cone opening upward, rate increasing upward). The camera looks down onto the cone
+    opening from `tilt` degrees (default 25) above the plane perpendicular to `vec`; the direction
+    around `vec` is chosen as close as possible to the default view (elev0,azim0).
+    Uses the current axis limits and box aspect, so set those before calling. Returns elev,azim,roll."""
+    lims    = _axes3d_lims(ax)
+    aspect  = np.array(ax.get_box_aspect())
+    g       = vec / np.diff(lims,axis=1).squeeze() * aspect #direction in (normalized) box coordinates
+    g       /= np.linalg.norm(g)
+    e0,a0   = np.radians([elev0,azim0])
+    c0      = np.array([np.cos(e0)*np.cos(a0),np.cos(e0)*np.sin(a0),np.sin(e0)])
+    u       = c0 - (c0 @ g) * g          #default camera direction, made perpendicular to the gain axis
+    u       /= np.linalg.norm(u)
+    cam     = np.cos(np.radians(tilt))*u + np.sin(np.radians(tilt))*g
+    elev    = np.degrees(np.arcsin(cam[2]))
+    azim    = np.degrees(np.arctan2(cam[1],cam[0]))
+    #roll: rotate the image so the projected gain axis is vertical (try both signs, keep the right one)
+    ax.view_init(elev=elev,azim=azim,roll=0)
+    a       = screen_angle(ax,vec)
+    for roll in [a-90,90-a]:
+        ax.view_init(elev=elev,azim=azim,roll=roll)
+        if abs(screen_angle(ax,vec)-90) < 1:
+            break
+    return elev,azim,roll

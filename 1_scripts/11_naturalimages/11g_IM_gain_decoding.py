@@ -121,7 +121,7 @@ my_savefig(fig,figdir,'KNN_decoding_ActBins')
 #%% 
 nActBins                = 10
 ncouplingbins           = 5
-clrs_popcoupling        = sns.color_palette('magma',ncouplingbins)
+clrs_popcoupling        = get_clr_popcoupling_bins(ncouplingbins)
 
 knn_dec                 = np.full((nActBins,ncouplingbins,nSessions),np.nan)
 

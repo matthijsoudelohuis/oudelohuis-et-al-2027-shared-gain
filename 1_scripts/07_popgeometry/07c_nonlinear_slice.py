@@ -15,7 +15,7 @@ from sharedgain.utils.plot_lib import *
 from sharedgain.utils.params import params
 from sharedgain.paths import pipeline_dir
 
-figdir = pipeline_dir('07b_nonlinear_slice','out','curvature')
+figdir = pipeline_dir('07d_nonlinear_slice','out','curvature')
 
 #%% Load an example session: 
 data = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_A_1_exampleses' + '.npz'),allow_pickle=True)

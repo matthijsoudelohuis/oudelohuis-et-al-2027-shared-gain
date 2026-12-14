@@ -18,7 +18,9 @@ params = dict(
 
             popcoupling_version = 'radius_500', # 'allfast','radius_500' or 'radius_1000' or 'radius_2000' or 'radius_3000' or 'radius_4000' or 'radius_5000' or 'radius_6000' or 'radius_7000' or 'radius_8000' or 'radius_9000' or 'radius_10000'
             npopcoupling_bins = 5, #number of bins to use for population coupling calculation
-            popcoupling_bins_labels = ['0-20%','20-40%','40-60%','60-80%','80-100%'], #labels of the npopcoupling_bins percentile bins
+            # popcoupling_bins_labels = ['0-20%','20-40%','40-60%','60-80%','80-100%'], #labels of the npopcoupling_bins percentile bins
+            popcoupling_bins_labels = ['low','','medium','','high'], #labels of the npopcoupling_bins percentile bins
+            
             npoprate_bins = 5, #number of bins to use for population rate calculation
 
             # Locomotion: trial classification by mean running speed in the response window

@@ -1,7 +1,7 @@
 
 #%% Import libs:
 import os
-from sharedgain.utils.plot_lib import cm #figure sizes in cm
+from sharedgain.utils.plot_lib import cm, get_clr_popcoupling_bins #figure sizes in cm
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -54,7 +54,7 @@ celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 nbins = 5
 uoris = np.unique(celldata['pref_ori'])
 binedges_popcoupling   = np.percentile(celldata['pop_coupling'],np.linspace(0,100,nbins+1))
-clrs_popcoupling = sns.color_palette('magma',nbins)
+clrs_popcoupling = get_clr_popcoupling_bins(nbins)
 
 fig, ax = plt.subplots(1,1,figsize=(4*cm,3.5*cm))
 for i in range(len(binedges_popcoupling)-1):
@@ -602,7 +602,7 @@ celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 #%% Figure
 nbins                   = 8
 binedges_popcoupling    = np.percentile(celldata['pop_coupling'],np.linspace(0,100,nbins+1))
-clrs_popcoupling        = sns.color_palette('magma',nbins)
+clrs_popcoupling        = get_clr_popcoupling_bins(nbins)
 
 ustim, istimeses, stims  = np.unique(sessions[ises].trialdata['Orientation'], \
         return_index=True, return_inverse=True)
@@ -733,7 +733,7 @@ for iPopRateBin in range(nPopRateBins):
         stddata[n,iPopRateBin,:] = np.roll(stddata[n,iPopRateBin,:],-prefori[n])
 
 #%% 
-clrs_popcoupling    = sns.color_palette('viridis',nPopCouplingBins)
+clrs_popcoupling    = get_clr_popcoupling_bins(nPopCouplingBins)
 
 fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(38.1*cm,6.3*cm),sharey=True,sharex=True)
 for iPopCouplingBin in range(nPopCouplingBins):
