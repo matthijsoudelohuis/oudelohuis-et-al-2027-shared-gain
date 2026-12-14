@@ -54,24 +54,22 @@ data = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset
 sessions = data['sessions']
 
 #%% Make the 3D PCA figure:
-ises = 0
+ises = 2
 ses = sessions[ises]
 
 # idx_N = sessions[ises].celldata['gOSI']>0
 # idx_N = sessions[ises].celldata['tuning_var']>0
 idx_N = np.all((
-                # ses.celldata['roi_name']=='V1',
+                ses.celldata['roi_name']=='V1',
                 # ses.celldata['roi_name']=='V2',
                 # ses.celldata['gOSI']>0.3,
-                ses.celldata['tuning_var']>0.025,
-                # np.mean(ses.respmat,axis=1)<4,
-                # np.mean(ses.respmat,axis=1)>4,
+                # ses.celldata['tuning_var']>0.025,
                 ),axis=0)
 fig = plot_PCA_gratings_3D(sessions[ises],idx_N=idx_N,size='poprate')
 axes = fig.get_axes()
-axes[0].view_init(elev=-45, azim=0, roll=-10)
-axes[0].set_zlim([-5,45])
-# fig.savefig(os.path.join(figdir,'Cone_3D_V1_Original_%s' % sessions[0].sessiondata['session_id'][0] + '.png'), format = 'png')
+# axes[0].view_init(elev=-45, azim=0, roll=-10)
+# axes[0].set_zlim([-5,45])
+my_savefig(fig, figdir, 'Cone_3D_V1_Original_%s' % ses.session_id)
 
 #%% ######### plot result as scatter by orientation for projection ########
 ises = 0

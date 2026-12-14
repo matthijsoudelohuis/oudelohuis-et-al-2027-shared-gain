@@ -444,7 +444,11 @@ def plot_PCA_gratings_3D(ses, size='poprate', export_animation=False, figdir=Non
     ori_ind = [np.argwhere(np.array(ori) == iori)[:, 0] for iori in oris]
 
     pal = sns.color_palette('husl', len(oris))
-    pal = np.tile(sns.color_palette('husl', len(oris)), (2, 1))
+    if all(oris<=180):
+        pal = sns.color_palette('hls', len(oris))
+    else: 
+        pal = np.tile(sns.color_palette('husl', int(len(oris)/2)), (2, 1))
+
     minperc = 10
     maxperc = 90
     if size == 'runspeed':
@@ -514,12 +518,13 @@ def plot_PCA_gratings_3D(ses, size='poprate', export_animation=False, figdir=Non
         ax.set_zticklabels([])
         ax.set_title(area)
         
-        ax.grid(False)
+        nticks = 5
+        ax.grid(True)
         ax.set_facecolor('white')
-        ax.set_xticks([])
-        ax.set_yticks([])
-        ax.set_zticks([])
-
+        ax.set_xticks(np.linspace(np.percentile(Xp[0,:],1),np.percentile(Xp[0,:],99),nticks))
+        ax.set_yticks(np.linspace(np.percentile(Xp[1,:],1),np.percentile(Xp[1,:],99),nticks))
+        ax.set_zticks(np.linspace(np.percentile(Xp[2,:],1),np.percentile(Xp[2,:],99),nticks))
+        
         # Get rid of colored axes planes, remove fill
         ax.xaxis.pane.fill = False
         ax.yaxis.pane.fill = False
@@ -530,7 +535,10 @@ def plot_PCA_gratings_3D(ses, size='poprate', export_animation=False, figdir=Non
         ax.yaxis.pane.set_edgecolor('w')
         ax.zaxis.pane.set_edgecolor('w')
 
-            # ax.view_init(elev=-30, azim=45, roll=-45)
+        ax.set_xlim(np.percentile(Xp[0,:],[1,99]))
+        ax.set_ylim(np.percentile(Xp[1,:],[1,99]))
+        ax.set_zlim(np.percentile(Xp[2,:],[1,99]))
+
         # print('Variance Explained (%s) by first 3 components: %2.2f' %
         #       (area, pca.explained_variance_ratio_.cumsum()[2]))
 

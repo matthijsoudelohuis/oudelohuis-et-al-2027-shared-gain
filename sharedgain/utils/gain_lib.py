@@ -285,10 +285,13 @@ def scatter_alphabeta(ax,celldata,xfield='aff_alpha_grsplit',yfield='aff_beta_gr
                     color='green',ax=ax,hue=hue,marker='.',s=8,palette='magma')
     sns.regplot(data=celldata,x=xfield,y=yfield,
                 color='k',line_kws={'linewidth': 1},scatter=False)
+    ax.text(0.05,0.9,'r=%2.2g,p=%2.2g' % pearsonr(celldata[xfield],celldata[yfield]),transform=ax.transAxes)
     print('r=%2.2g,p=%2.2g' % pearsonr(celldata[xfield],celldata[yfield]))
-    ax.set_xlabel('mult')
-    ax.set_ylabel('add')
-    sns.despine(ax=ax,top=True,right=True,offset=3)
+    ax.set_xlabel('multiplicative factor')
+    ax.set_ylabel('additive factor')
+    ax.axhline(0,color='grey',lw=.25,ls='--')
+    ax.axvline(1,color='grey',lw=.25,ls='--')
+    sns.despine(ax=ax,top=True,right=True,offset=2)
 
 
 def generate_affine_data(tuning_level=1,gain_level=0,offset_level=0,noise_level=1,poisson_level=0):

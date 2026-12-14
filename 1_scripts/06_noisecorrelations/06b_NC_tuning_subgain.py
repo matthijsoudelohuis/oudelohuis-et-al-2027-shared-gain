@@ -7,7 +7,6 @@ Matthijs Oude Lohuis, 2023, Champalimaud Center
 
 #%% ###################################################
 import os
-
 import copy
 import numpy as np
 import pandas as pd
@@ -38,13 +37,6 @@ sessions,nSessions   = filter_sessions(protocols = ['GR'],only_session_id=sessio
 
 sessions,nSessions   = filter_sessions(protocols = ['GR'],filter_areas=['V1','PM']) 
 
-
-#%% Remove sessions with too much drift in them:
-sessiondata         = pd.concat([ses.sessiondata for ses in sessions]).reset_index(drop=True)
-sessions_in_list    = np.where(~sessiondata['session_id'].isin(['LPE12013_2024_05_02','LPE10884_2023_10_20','LPE09830_2023_04_12']))[0]
-sessions            = [sessions[i] for i in sessions_in_list]
-nSessions           = len(sessions)
-
 #%%  Load data properly:                      
 for ises in range(nSessions):
     # sessions[ises].load_data(load_behaviordata=False, load_calciumdata=True,calciumversion='dF')
@@ -60,6 +52,138 @@ sessions = compute_pop_coupling(sessions)
 #%% ##################### Compute pairwise neuronal distances: ##############################
 sessions = compute_pairwise_anatomical_distance(sessions)
 
+
+#%% 
+#        #####     #    ######     ######     #    #######    #    
+#       #     #   # #   #     #    #     #   # #      #      # #   
+#       #     #  #   #  #     #    #     #  #   #     #     #   #  
+#       #     # #     # #     #    #     # #     #    #    #     # 
+#       #     # ####### #     #    #     # #######    #    ####### 
+#       #     # #     # #     #    #     # #     #    #    #     # 
+#######  #####  #     # ######     ######  #     #    #    #     # 
+
+#%% Load an example session: 
+data = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_A_1_exampleses' + '.npz'),allow_pickle=True)
+data = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_A_3_all' + '.npz'),allow_pickle=True)
+sessions = data['sessions']
+nSessions = len(sessions)
+
+#%% ########################################
+celldata = pd.concat([sessions[ises].celldata for ises in range(nSessions)]).reset_index(drop=True)
+
+nOris       = 16
+nCells      = len(celldata)
+oris        = np.sort(sessions[0].trialdata['Orientation'].unique())
+
+#%% ########################## Compute signal and noise correlations: ###################################
+sessions       = compute_signal_noise_correlation(sessions,filter_stationary=False,uppertriangular=False)
+
+#%% #########################################################################################
+# Plot noise correlations as a function of the difference in preferred orientation
+# for different percentiles of how strongly tuned neurons are
+
+areapairs = ['V1-V1','PM-PM','V1-PM']
+data = np.full((nSessions,len(areapairs),len(oris),5),np.nan) #for each session, combination of delta pref store the mean noise corr for all and for the top and bottom tuned percentages
+
+extremefrac = 15
+binedges = np.arange(0,360+22.5,22.5)-22.5/2
+# fig = plt.subplots(1,3,figsize=(12,4))
+for ises in range(nSessions):
+    sessions[ises].delta_pref = np.abs(np.subtract.outer(sessions[ises].celldata['pref_ori'].values,sessions[ises].celldata['pref_ori'].values))
+
+    for iap,areapair in enumerate(areapairs):
+        areafilter      = filter_2d_areapair(sessions[ises],areapair)
+
+        tunefilter_all    = np.ones(areafilter.shape).astype(bool)
+
+        tunefilter_unt   = np.meshgrid(sessions[ises].celldata['tuning_var']<np.percentile(sessions[ises].celldata['tuning_var'],extremefrac),
+                                      sessions[ises].celldata['tuning_var']<np.percentile(sessions[ises].celldata['tuning_var'],extremefrac))
+        tunefilter_unt    = np.logical_and(tunefilter_unt[0],tunefilter_unt[1])
+
+        tunefilter_tune    = np.meshgrid(sessions[ises].celldata['tuning_var']>np.percentile(sessions[ises].celldata['tuning_var'],100-extremefrac),
+                                      sessions[ises].celldata['tuning_var']>np.percentile(sessions[ises].celldata['tuning_var'],100-extremefrac))
+        tunefilter_tune    = np.logical_and(tunefilter_tune[0],tunefilter_tune[1])
+
+        filter_popcoupling_low = np.meshgrid(sessions[ises].celldata['pop_coupling']<np.percentile(sessions[ises].celldata['pop_coupling'],extremefrac),
+                                      sessions[ises].celldata['pop_coupling']<np.percentile(sessions[ises].celldata['pop_coupling'],extremefrac))
+        filter_popcoupling_low    = np.logical_and(filter_popcoupling_low[0],filter_popcoupling_low[1])
+
+        filter_popcoupling_high = np.meshgrid(sessions[ises].celldata['pop_coupling']>np.percentile(sessions[ises].celldata['pop_coupling'],100-extremefrac),
+                                      sessions[ises].celldata['pop_coupling']>np.percentile(sessions[ises].celldata['pop_coupling'],100-extremefrac))
+        filter_popcoupling_high    = np.logical_and(filter_popcoupling_high[0],filter_popcoupling_high[1])
+
+        nanfilter         = np.all((~np.isnan(sessions[ises].noise_corr),~np.isnan(sessions[ises].delta_pref)),axis=0)
+
+        cellfilter = np.all((areafilter,tunefilter_all,nanfilter),axis=0)
+        data[ises,iap,:,0] = binned_statistic(x=sessions[ises].delta_pref[cellfilter].flatten(),
+                                              values=sessions[ises].noise_corr[cellfilter].flatten(),statistic='mean',bins=binedges)[0]
+        
+        cellfilter = np.all((areafilter,tunefilter_unt,nanfilter),axis=0)
+        data[ises,iap,:,1] = binned_statistic(x=sessions[ises].delta_pref[cellfilter].flatten(),
+                                              values=sessions[ises].noise_corr[cellfilter].flatten(),statistic='mean',bins=binedges)[0]
+
+        cellfilter = np.all((areafilter,tunefilter_tune,nanfilter),axis=0)
+        if np.sum(cellfilter)>0:
+            data[ises,iap,:,2] = binned_statistic(x=sessions[ises].delta_pref[cellfilter].flatten(),
+                                              values=sessions[ises].noise_corr[cellfilter].flatten(),statistic='mean',bins=binedges)[0]
+        
+        # cellfilter = np.all((areafilter,tunefilter_all,filter_popcoupling_low,nanfilter),axis=0)
+        # if np.sum(cellfilter)>0:
+        #     data[ises,iap,:,3] = binned_statistic(x=sessions[ises].delta_pref[cellfilter].flatten(),
+        #                                         values=sessions[ises].noise_corr[cellfilter].flatten(),statistic='mean',bins=binedges)[0]
+        
+        # cellfilter = np.all((areafilter,tunefilter_all,filter_popcoupling_high,nanfilter),axis=0)
+        # if np.sum(cellfilter)>0:
+        #     data[ises,iap,:,4] = binned_statistic(x=sessions[ises].delta_pref[cellfilter].flatten(),
+                                                # values=sessions[ises].noise_corr[cellfilter].flatten(),statistic='mean',bins=binedges)[0]
+
+#%% Show tuning dependent noise correlations:
+# clrs    = sns.color_palette('inferno', 3)
+clrs    = ['black','blue','red','green','orange']
+clrs    = ['black','blue','green','green','orange']
+perc_labels = ['All','Bottom ' + str(extremefrac) + '%\n tuned','Top ' + str(extremefrac) + '%\n tuned',]
+perc_labels = ['Untuned','Tuned']
+
+fig,ax = plt.subplots(1,1,figsize=(4.5*cm,4*cm))
+iap = 1
+handles = []
+# handles.append(shaded_error(ax=ax,x=oris,y=data[:,iap,:,0].squeeze(),center='mean',error='std',color=clrs[0]))
+handles.append(shaded_error(ax=ax,x=oris,y=np.roll(data[:,iap,:,1].squeeze(),8,axis=1),center='mean',error='std',color=clrs[1]))
+handles.append(shaded_error(ax=ax,x=oris,y=np.roll(data[:,iap,:,2].squeeze(),8,axis=1),center='mean',error='std',color=clrs[2]))
+# handles.append(shaded_error(ax=ax,x=oris,y=data[:,iap,:,3].squeeze(),center='mean',error='std',color=clrs[3]))
+# handles.append(shaded_error(ax=ax,x=oris,y=data[:,iap,:,4].squeeze(),center='mean',error='std',color=clrs[4]))
+ax.set_xlabel(r'$\Delta$ pref. ori')
+ax.set_ylabel('noise correlation')
+ax.set_ylim([0,my_ceil(np.nanmax(data[:,iap,:,:]),2)])
+ax.set_title('')
+ax.legend(handles,perc_labels,frameon=False,loc='upper right')
+sns.despine(trim=False,top=True,right=True,offset=3)
+ax.set_xticks(oris[::2],(oris[::2]-180).astype(int),rotation=45)
+ax.set_xlim([0,360])
+plt.tight_layout()
+my_savefig(fig, figdir, 'NC_deltaOri_V1_tuningperc')
+# plt.savefig(os.path.join(figdir,'PairwiseCorrelations','NC_deltaOri_V1_tuningperc' + '.png'), format = 'png')
+
+#%% Show within and across area tuning dependent correlations:
+clrs_areapairs = get_clr_area_pairs(areapairs)
+
+fig,ax = plt.subplots(1,1,figsize=(4.5*cm,4*cm))
+handles  = []
+itune = 2
+for iap,areapair in enumerate(areapairs):
+    handles.append(shaded_error(ax=ax,x=oris,y=np.roll(data[:,iap,:,itune].squeeze(),8,axis=1),center='mean',error='sem',color=clrs_areapairs[iap]))
+ax.set_xlabel(r'$\Delta$ pref. ori')
+ax.set_ylabel('noise correlation')
+ax.set_ylim([0.0,my_ceil(np.nanmax(data[:,:,:,itune]),3)])
+# ax.set_ylim([0.02,0.06])
+ax.set_title('')
+ax_nticks(ax,4)
+ax.legend(handles,areapairs,frameon=False,loc='upper right')
+sns.despine(trim=False,top=True,right=True,offset=3)
+ax.set_xticks(oris[::2],(oris[::2]-180).astype(int),rotation=45)
+ax.set_xlim([0,360])
+plt.tight_layout()
+my_savefig(fig, figdir, 'NC_deltaOri_areapairs')
 
 
 

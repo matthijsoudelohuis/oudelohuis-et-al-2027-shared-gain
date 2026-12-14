@@ -50,7 +50,7 @@ sns.despine(trim=True, offset=3)
 
 plt.suptitle('Nonlinearities at p0 initialization', fontsize=10, y=1.02)
 plt.tight_layout()
-# my_savefig(fig, figdir, 'NL_p0_shapes')
+my_savefig(fig, figdir, 'NL_p0_shapes')
 
 #%%
 # sessions = comp_poprate(sessions,version='radius_500')

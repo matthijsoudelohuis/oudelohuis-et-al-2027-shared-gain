@@ -31,7 +31,7 @@ sessions = data['sessions']
 
 #%% Load a synthetic dataset:
 dataset_name = 'synthetic_affine'
-sessions = [generate_affine_data(gain_level=1,offset_level=1,noise_level=1)]
+sessions = [generate_affine_data(tuning_level=.5,gain_level=.5,offset_level=1,noise_level=1)]
 
 #%% 
 sessions = fitAffine_GR_singleneuron_split(sessions,modelversion='allfast',perc=50,recompute_poprate=True)
@@ -47,8 +47,8 @@ celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 ises = 0
 fig,axes = plt.subplots(1,1,figsize=(4*cm,4*cm))
 ax = axes
-scatter_alphabeta(ax,celldata)
-# my_savefig(fig=fig,figdir=figdir,filename='scatter_alpha_beta_%s' % (dataset_name))
+scatter_alphabeta(ax,celldata,hue=None)
+my_savefig(fig=fig,figdir=figdir,filename='scatter_alpha_beta_%s' % (dataset_name))
 
 #%%
 ises = 0
@@ -74,17 +74,21 @@ sessions = [generate_affine_data(tuning_level=1,gain_level=0,offset_level=0.5,no
 
 # sessions = [generate_nonlin_data(nonlin='Exp',tuning_level=1,popmodulation_level=.5,noise_std=.5,
 #                                  drive_mean=-0.25)]
- 
+dataset_name = 'synthetic_nonlin_sigmoid'
+sessions = [generate_nonlin_data(nonlin='Sigmoid',tuning_level=5,popmodulation_level=.2,noise_std=.5,
+                                 drive_mean=0.25)]
+
 sessions = fitAffine_GR_singleneuron_split(sessions,modelversion='allfast',perc=50,recompute_poprate=True)
 sessions = compute_pop_coupling(sessions,version='allfast')
 sessions = compute_tuning_wrapper(sessions)
 celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 
 fig,ax = plt.subplots(1,1,figsize=(4*cm,4*cm))
-scatter_alphabeta(ax,celldata,hue='pop_coupling')
+scatter_alphabeta(ax,celldata,hue=None)
+# scatter_alphabeta(ax,celldata,hue='pop_coupling')
 # scatter_alphabeta(ax,celldata,hue='gOSI')
 # scatter_alphabeta(ax,celldata,hue='roi_name')
-# my_savefig(fig=fig,figdir=figdir,filename='pop_geometry_synthetic_affine_onlynoise')
+my_savefig(fig=fig,figdir=figdir,filename='pop_geometry_synthetic_affine_%s' % (dataset_name))
 
 #%% Show different geometries:
 sessions = [generate_affine_data(tuning_level=1,gain_level=5,offset_level=0,noise_level=.1,poisson_level=1)]

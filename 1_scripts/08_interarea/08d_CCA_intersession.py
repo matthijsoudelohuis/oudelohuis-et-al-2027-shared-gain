@@ -29,20 +29,25 @@ from sharedgain.paths import pipeline_dir
 figdir = pipeline_dir('08d_CCA_interarea_intersession','out')
 
 #%% Load an example session: 
-session_list        = np.array(['LPE12223_2024_06_10']) #GR
+data = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_A_1_exampleses' + '.npz'),allow_pickle=True)
+sessions = data['sessions']
 
-sessions,nSessions   = filter_sessions(protocols = 'GR',only_session_id=session_list)
 
-#%%  Load data properly:        
-calciumversion = 'deconv'
-for ises in range(nSessions):
-    sessions[ises].load_respmat(load_behaviordata=True, load_calciumdata=True,load_videodata=True,
-                                calciumversion=calciumversion,keepraw=False)
+# #%% Load an example session: 
+# session_list        = np.array(['LPE12223_2024_06_10']) #GR
+
+# sessions,nSessions   = filter_sessions(protocols = 'GR',only_session_id=session_list)
+
+# #%%  Load data properly:        
+# calciumversion = 'deconv'
+# for ises in range(nSessions):
+#     sessions[ises].load_respmat(load_behaviordata=True, load_calciumdata=True,load_videodata=True,
+#                                 calciumversion=calciumversion,keepraw=False)
     
-#%% ########################### Compute tuning metrics: ###################################
-sessions = compute_tuning_wrapper(sessions)
+# #%% ########################### Compute tuning metrics: ###################################
+# sessions = compute_tuning_wrapper(sessions)
 
-celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
+# celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 
 #%% 
 

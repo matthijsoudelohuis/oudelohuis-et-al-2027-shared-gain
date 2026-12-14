@@ -534,8 +534,6 @@ plt.tight_layout()
 sns.despine(top=True,right=True,offset=3,trim=True)
 my_savefig(fig,figdir,'CCA_V1PM_PopCoupling_OneArea_testcorr_%dsessions' % (nSessions))
 
-
-
 #%% Are the CCA correlations higher for choristers or soloists across areas?
 # IF you shuffle the trials, but sort them by population rate, does it still work?
 
