@@ -50,7 +50,7 @@ sns.despine(trim=True, offset=3)
 
 plt.suptitle('Nonlinearities at p0 initialization', fontsize=10, y=1.02)
 plt.tight_layout()
-# my_savefig(fig, figdir, 'NL_p0_shapes', formats=['png'])
+# my_savefig(fig, figdir, 'NL_p0_shapes')
 
 #%%
 # sessions = comp_poprate(sessions,version='radius_500')
@@ -92,7 +92,7 @@ results_ex = fit_nl_models(resp_ex, stim_ids, poprate, NL_CONFIGS)
 
 fig = diagnostic_nonlinfit(results_ex)
 
-# my_savefig(fig, figdir, f'NLfit_diagnostics_{ex_cid}', formats=['png'])
+# my_savefig(fig, figdir, f'NLfit_diagnostics_{ex_cid}')
 
 #%%
 [sessions, theta_arr, nlpar_arr, ses_idx_arr] = fit_nl_models_sessions(sessions, nl_configs=NL_CONFIGS)
@@ -100,13 +100,13 @@ fig = diagnostic_nonlinfit(results_ex)
 
 #%% Plot R² distributions across models and neurons
 celldata = pd.concat([ses.celldata for ses in sessions])
-fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+fig, axes = plt.subplots(1, 2, figsize=(30.5*cm,10.2*cm))
 ax = axes[0]
 hist_perf_nonlinfits(ax,celldata)
 ax = axes[1]
 violin_perf_nonlinfits(ax,celldata)
 plt.tight_layout()
-# my_savefig(fig, figdir, f'NLfit_R2_distributions_{nSessions}sessions', formats=['png'])
+# my_savefig(fig, figdir, f'NLfit_R2_distributions_{nSessions}sessions')
 
 #%%
 def hist_perf_nonlinfits(ax,celldata):
@@ -157,7 +157,7 @@ idx_N = np.all((
                 # celldata['pop_coupling']>np.percentile(celldata['pop_coupling'],50),
                 ),axis=0)
 ncols = nNL
-fig, axes = plt.subplots(1, ncols, figsize=(ncols * 3, 3), sharex=True, sharey=False)
+fig, axes = plt.subplots(1, ncols, figsize=(ncols*7.6*cm,7.6*cm), sharex=True, sharey=False)
 
 for i, name in enumerate(nl_names):
     ax     = axes[i]
@@ -186,10 +186,10 @@ for i, name in enumerate(nl_names):
 
 plt.suptitle('Population coupling vs fitted γ  (pop-rate scaling)', fontsize=10, y=1.02)
 plt.tight_layout()
-# my_savefig(fig, figdir, f'PopCoupling_vs_gamma_{nSessions}sessions', formats=['png'])
+# my_savefig(fig, figdir, f'PopCoupling_vs_gamma_{nSessions}sessions')
 
 #%% Scatter of linear vs. best model R2
-fig, axes = plt.subplots(1, len(nl_names)-1, figsize=((len(nl_names)-1) * 2, 2),
+fig, axes = plt.subplots(1, len(nl_names)-1, figsize=((len(nl_names)-1)*5.1*cm,5.1*cm),
                          sharex=True, sharey=True)
 for i, name in enumerate(nl_names[1:]):
     ax = axes[i]
@@ -207,7 +207,7 @@ for i, name in enumerate(nl_names[1:]):
 sns.despine(trim=True, offset=3)
 
 plt.tight_layout()
-# my_savefig(fig, figdir, f'NLfit_R2_scatter_{nSessions}sessions', formats=['png'])
+# my_savefig(fig, figdir, f'NLfit_R2_scatter_{nSessions}sessions')
 
 
 #%%

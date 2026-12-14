@@ -77,7 +77,7 @@ idx = np.arange(starttrial,starttrial+ntrialstoplot)
 # idx = np.arange(3000,3500)
 # idx = np.arange(2000,2500)
 
-fig,axes = plt.subplots(1,1,figsize=(5,2.5))
+fig,axes = plt.subplots(1,1,figsize=(12.7*cm,6.3*cm))
 ax = axes
 meandatanorm = (meandata[idx] - np.min(meandata[idx])) / (np.max(meandata[idx]) - np.min(meandata[idx]))
 ax.plot(meandatanorm,color='k',linewidth=2,alpha=1)
@@ -100,7 +100,7 @@ ax.plot(soloistdata-2,color='blue',alpha=1)
 ax.set_yticks([-2,-1,0],labels=['Soloist','Chorister','Population'])
 ax.set_xlabel('Trial')
 ax.set_title('Example neurons with different population coupling')
-sns.despine(fig=fig, top=True, right=True, offset=1,trim=False)
+sns.despine(fig=fig, top=True, right=True, offset=3,trim=False)
 my_savefig(fig=fig,savedir=figdir,filename='VENI_populationcoupling_exampleneurons')
 
 #%%
@@ -155,7 +155,7 @@ from scipy.stats import ttest_ind
 #%% How are neurons are coupled to the population rate of different areas:
 arealabels = np.array([['V1unl','V1lab'],['PMunl','PMlab']])
 
-fig,axes = plt.subplots(1,2,figsize=(6,3))
+fig,axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
 bins = np.linspace(-0.1,0.55,50)
 cumulative = False
 bins = np.linspace(-0.1,0.55,500)
@@ -184,13 +184,13 @@ for ixarea,xarea in enumerate(arealabels):
     print('Pval %s: %.3f' % (xarea[1],pval))
     print('Dprime %s: %.2f' % (xarea[1],dprime))
 plt.tight_layout()
-sns.despine(fig=fig,trim=True,top=True,right=True)
+sns.despine(fig=fig,trim=True,top=True,right=True,offset=3)
 my_savefig(fig,figdir,'VENI_populationcoupling_area_comparison')
 
 #%% How are neurons are coupled to the population rate of different areas:
 arealabels = np.array([['V1unl','V1lab'],['PMunl','PMlab']])
 # arealabels = np.array([['V1','V1lab'],['PMunl','PMlab']])
-fig,axes = plt.subplots(1,2,figsize=(4,3),sharex=True,sharey=True)
+fig,axes = plt.subplots(1,2,figsize=(10.2*cm,7.6*cm),sharex=True,sharey=True)
 
 for ixarea,xarea in enumerate(arealabels):
     ax = axes[ixarea]
@@ -225,7 +225,7 @@ for ixarea,xarea in enumerate(arealabels):
     print('Pval %s: %.3f' % (xarea[1],pval))
     print('Dprime %s: %.2f' % (xarea[1],dprime))
 plt.tight_layout()
-sns.despine(fig=fig,trim=False,top=True,right=True)
+sns.despine(fig=fig,trim=False,top=True,right=True,offset=3)
 my_savefig(fig,figdir,'VENI_populationcoupling_area_comparison_barplot')
 
 # %% 
@@ -314,7 +314,7 @@ orilabels = np.array(['-90','pref','+90','+180'])
 subplotlabels = np.array(['Soloists','Choristers'])
 linestyles = ['--','-']
 # fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(12,2.5),sharey=True,sharex=True)
-fig,axes = plt.subplots(1,2,figsize=(5,2),sharey=True,sharex=True)
+fig,axes = plt.subplots(1,2,figsize=(12.7*cm,5.1*cm),sharey=True,sharex=True)
 for iPopCouplingBin,PopCouplingBin in enumerate([0,nPopCouplingBins-1]):
     ax = axes[iPopCouplingBin]
     idx_popcoupling = np.all((
@@ -342,7 +342,7 @@ for iPopCouplingBin,PopCouplingBin in enumerate([0,nPopCouplingBins-1]):
     # ax.set_ylabel('Neuron',fontsize=9)
     ax.tick_params(axis='x', labelrotation=45)
     ax.set_title(subplotlabels[iPopCouplingBin])
-sns.despine(fig=fig, top=True, right=True, offset=1,trim=False)
+sns.despine(fig=fig, top=True, right=True, offset=3,trim=False)
 # my_savefig(fig=fig,savedir=figdir,filename='VENI_populationcoupling_gain')
 
 #%%
@@ -422,7 +422,7 @@ clrs_popcoupling    = np.array(['#FFADB5','#B60500'])
 subplotlabels = np.array(['Soloists','Choristers'])
 linestyles = ['--','-']
 
-fig,ax = plt.subplots(1,1,figsize=(2,3))
+fig,ax = plt.subplots(1,1,figsize=(5.1*cm,7.6*cm))
 # fig,axes = plt.subplots(1,2,figsize=(5,2),sharey=True,sharex=True)
 for iPopCouplingBin,PopCouplingBin in enumerate([0,nPopCouplingBins-1]):
     
@@ -461,7 +461,7 @@ ax.set_xticks(range(4),['Low','High','Low','High'])
 ax.legend(subplotlabels,title='Pop. coupling bins',loc='best',frameon=False)
 # ax.legend(np.arange,title='Pop. coupling bins',loc='best',frameon=False)
 # ax.legend(['mean+-sem\nn=%d sessions' % nSessions],loc='center right',frameon=False)
-sns.despine(fig=fig,trim=True,top=True,right=True)
+sns.despine(fig=fig,trim=True,top=True,right=True,offset=3)
 
 my_savefig(fig,figdir,'Decoding_Low_High_ActBins_PopCoupling_%dsessions' % nSessions)
 
@@ -507,10 +507,10 @@ my_savefig(fig,figdir,'Decoding_Low_High_ActBins_PopCoupling_%dsessions' % nSess
 # ax.legend(subplotlabels,title='Pop. coupling bins',loc='best',frameon=False)
 # # ax.legend(np.arange,title='Pop. coupling bins',loc='best',frameon=False)
 # # ax.legend(['mean+-sem\nn=%d sessions' % nSessions],loc='center right',frameon=False)
-# sns.despine(fig=fig,trim=True,top=True,right=True)
+# sns.despine(fig=fig,trim=True,top=True,right=True,offset=3)
 
-# # my_savefig(fig,figdir,'Decoding_Ori_LOGR_ActBins_PopCoupling_%dsessions' % nSessions, formats = ['png'])
-# # my_savefig(fig,figdir,'Decoding_Low_High_ActBins_PopCoupling_%dsessions' % nSessions, formats = ['png'])
+# # my_savefig(fig,figdir,'Decoding_Ori_LOGR_ActBins_PopCoupling_%dsessions' % nSessions)
+# # my_savefig(fig,figdir,'Decoding_Low_High_ActBins_PopCoupling_%dsessions' % nSessions)
 
 #%% 
 lam = 1

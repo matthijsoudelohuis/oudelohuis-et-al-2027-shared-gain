@@ -1,6 +1,7 @@
 
 #%% Import libs:
 import os
+from sharedgain.utils.plot_lib import cm #figure sizes in cm
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -119,7 +120,7 @@ for ises,ses in tqdm(enumerate(sessions),desc='Decoding stimulus ori across sess
 #%% Plot error as a function of population rate and for different populations
 clrs = sns.color_palette('viridis',nVarBins)
 
-fig,ax = plt.subplots(1,1,figsize=(3,3))
+fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 for ivarbin in range(nVarBins):
     # shaded_error(np.arange(nActBins)+1,error_cv[:,:,iqrpopcoupling],error='sem',ax=ax,color=clrs_popcoupling[iqrpopcoupling])
     ax.plot(np.arange(nActBins)+1,np.nanmean(error_cv[:,:,ivarbin],axis=0),
@@ -134,9 +135,9 @@ ax.text(0.5,0.15,'Chance',transform=ax.transAxes,ha='center',va='center',fontsiz
 ax.legend(['Weak','','Intermediate','','Strong'],
           reverse=True,fontsize=7,frameon=False,title='%s bins' % cellvar,bbox_to_anchor=(0.9,1), loc='upper left')
 
-sns.despine(fig=fig,trim=True,top=True,right=True)
+sns.despine(fig=fig,trim=True,top=True,right=True,offset=3)
 
-my_savefig(fig,figdir,'Decoding_Ori_LOGR_ActBins_%s_%dsessions' % (cellvar,nSessions), formats = ['png'])
+my_savefig(fig,figdir,'Decoding_Ori_LOGR_ActBins_%s_%dsessions' % (cellvar,nSessions))
 
 
 
@@ -230,7 +231,7 @@ for ises,ses in tqdm(enumerate(sessions),desc='Decoding stimulus ori across sess
 # clrs = sns.color_palette('colorblind',n_colors=nPopCouplingBins)
 clrs_arealabeled = get_clr_area_labeled(arealabels)
 
-fig,ax = plt.subplots(1,1,figsize=(3,3))
+fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 handles = []
 for ial,al in enumerate(arealabels):
     handles.append(shaded_error(np.arange(nActBins)+1,np.nanmean(error_cv[ial,:,:,:],axis=2).T,error='sem',ax=ax,
@@ -246,15 +247,15 @@ ax.text(0.5,1/len(np.unique(ori_ses))+0.07,'Chance',transform=ax.transAxes,ha='c
 ax.legend(handles,arealabels,fontsize=7,frameon=False,bbox_to_anchor=(0.92,0.6), loc='center left')
 
 plt.tight_layout()
-sns.despine(fig=fig,trim=True,top=True,right=True)
-# my_savefig(fig,figdir,'Decoding_Dir_LOGR_ActBins_LabeledPops_%dsessions' % nSessions, formats = ['png'])
-my_savefig(fig,figdir,'Decoding_Ori_LOGR_ActBins_LabeledPops_%dsessions' % nSessions, formats = ['png'])
+sns.despine(fig=fig,trim=True,top=True,right=True,offset=3)
+# my_savefig(fig,figdir,'Decoding_Dir_LOGR_ActBins_LabeledPops_%dsessions' % nSessions)
+my_savefig(fig,figdir,'Decoding_Ori_LOGR_ActBins_LabeledPops_%dsessions' % nSessions)
 
 #%% Plot error as a function of population rate and for different populations with coupling
 # clrs = sns.color_palette('colorblind',n_colors=nPopCouplingBins)
 clrs_arealabeled = get_clr_area_labeled(arealabels)
 
-fig,axes = plt.subplots(1,2,figsize=(6,3),sharex=True,sharey=True)
+fig,axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm),sharex=True,sharey=True)
 handles = []
 ax = axes[0]
 datatoplot_V1 = np.nanmean(error_cv[1,:,:,:] - error_cv[0,:,:,:],axis=2).T
@@ -280,9 +281,9 @@ ax.axhline(y=0, color='grey', linestyle='--', linewidth=1)
 ax.set_xticks(np.arange(nActBins)+1)
 # ax.legend(handles,arealabels,fontsize=7,frameon=False,bbox_to_anchor=(0.92,0.6), loc='center left')
 plt.tight_layout()
-sns.despine(fig=fig,trim=True,top=True,right=True)
-# my_savefig(fig,figdir,'Decoding_Dir_LOGR_ActBins_LabeledPops_%dsessions' % nSessions, formats = ['png'])
-my_savefig(fig,figdir,'Decoding_Ori_LOGR_ActBins_LabeledPops_Diff_%dsessions' % nSessions, formats = ['png'])
+sns.despine(fig=fig,trim=True,top=True,right=True,offset=3)
+# my_savefig(fig,figdir,'Decoding_Dir_LOGR_ActBins_LabeledPops_%dsessions' % nSessions)
+my_savefig(fig,figdir,'Decoding_Ori_LOGR_ActBins_LabeledPops_Diff_%dsessions' % nSessions)
 
 
 df_V1 = pd.DataFrame({'perf': datatoplot_V1.flatten(),

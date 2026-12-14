@@ -12,10 +12,13 @@ import pickle
 import pandas as pd
 import scipy.io
 
+#allensdk (unmaintained) imports np.VisibleDeprecationWarning, removed from the numpy namespace in numpy 2:
+np.VisibleDeprecationWarning = np.exceptions.VisibleDeprecationWarning
 from allensdk.brain_observatory.ecephys.ecephys_project_cache import EcephysProjectCache
 
 from sharedgain.loaddata.session import Session
 from sharedgain.loaddata.session_info import filter_sessions
+from sharedgain.loaddata.get_data_folder import get_data_folder
 from sharedgain.utils.params import params
 import sharedgain.utils.fct_data as dat
 from sharedgain.utils.tuning import compute_tuning_wrapper
@@ -77,7 +80,7 @@ np.savez(savefilename + '.npz',sessions=sessions,allow_pickle=True)
 #%% Open data for an example session
 ii_session = 2
 
-path = 'E:\\Python\\AminData\\'
+path = os.path.join(get_data_folder(),'AminData\\')
 # data = scipy.io.loadmat(path+'MatlabData/mat_neural_data/'+dat.session_names[ii_session]+'.mat')['neuralData'][0][0]
 
 # Import the data:

@@ -11,40 +11,39 @@ from scipy.stats import linregress
 from sharedgain.loaddata.session_info import filter_sessions
 from sharedgain.utils.params import params
 from sharedgain.paths import pipeline_dir
+from sharedgain.utils.plot_lib import * #get all the fixed color schemes
+from sharedgain.utils.gain_lib import * 
+from sharedgain.utils.tuning import compute_tuning_wrapper
 
-figdir = pipeline_dir('02a_SP_coupling_vs_GR_gain','out')
-
-#%% LPE09665_2023_03_14
+figdir = pipeline_dir('01d_SP_coupling_vs_GR_gain','out')
 
 #%% #############################################################################
-
 sessions,nSessions   = filter_sessions(protocols = ['SP','GR'])
 
 sessiondata = pd.concat([ses.sessiondata for ses in sessions]).reset_index(drop=True)
 
-print(sessiondata[sessiondata['protocol'].isin(['SP','GR'])].drop_duplicates('session_id')['session_id'].values)
+# print(sessiondata[sessiondata['protocol'].isin(['SP','GR'])].drop_duplicates('session_id')['session_id'].values)
+print('sessions with both SP and GR protocols:')
 
-uses =  sessiondata['session_id'].unique()
+uses = sessiondata['session_id'].unique()
 
 for sesid in uses:
     if np.all(np.isin(['SP','GR'],sessiondata.loc[sessiondata['session_id'] == sesid,'protocol'])):
         print(sesid)
 
 #%% 
-
 session_list        = np.array([['LPE11086_2024_01_05']])
 # session_list        = np.array([['LPE12223_2024_06_10']])
 
 sessions,nSessions   = filter_sessions(protocols = ['SP','GR'],only_session_id=session_list)
 sessiondata = pd.concat([ses.sessiondata for ses in sessions]).reset_index(drop=True)
 
-
 #%%  Load data properly:                      
 for ises in range(nSessions):
     # sessions[ises].load_data(load_behaviordata=False, load_calciumdata=True,calciumversion='dF')
     # sessions[ises].load_respmat(load_behaviordata=True, load_calciumdata=True,load_videodata=True,
                                 # calciumversion='deconv',keepraw=True)
-    sessions[ises].load_data(load_calciumdata=True,calciumversion='deconv')
+    sessions[ises].load_data(load_calciumdata=True,calciumversion=params['calciumversion'])
     data                = zscore(sessions[ises].calciumdata.to_numpy(), axis=0)
     poprate             = np.nanmean(data,axis=1)
     sessions[ises].celldata['popcoupling'] = [np.corrcoef(data[:,i],poprate)[0,1] for i in range(np.shape(data)[1])]
@@ -63,10 +62,6 @@ idx_SP = 1-idx_GR
 sessions[idx_GR].respmat         = compute_respmat(sessions[idx_GR].calciumdata, sessions[idx_GR].ts_F, sessions[idx_GR].trialdata['tOnset'],
                                 t_resp_start=0,t_resp_stop=1,method='mean',subtr_baseline=False, label = "response matrix")
 
-#%% 
-from sharedgain.utils.plot_lib import * #get all the fixed color schemes
-from sharedgain.utils.gain_lib import * 
-from sharedgain.utils.tuning import compute_tuning_wrapper
 
 #%% ########################### Compute tuning metrics: ###################################
 sessions = compute_tuning_wrapper(sessions)
@@ -88,14 +83,14 @@ fig.savefig(os.path.join(figdir,'Heatmap_respmat_modelversions_%s' % sessions[is
 
 
 #%% 
-fig,ax = plt.subplots(1,1,figsize=(4,4))
+fig,ax = plt.subplots(1,1,figsize=(10.2*cm,10.2*cm))
 ax.scatter(sessions[idx_SP].celldata['popcoupling'],sessions[idx_GR].celldata['popcoupling'],
            s=5,marker='.',c='k',alpha=0.5)
 ax.set_xlabel('SP coupling')
 ax.set_ylabel('GR coupling')
 corr = np.corrcoef(sessions[idx_SP].celldata['popcoupling'],sessions[idx_GR].celldata['popcoupling'])[0,1]
 ax.set_title('r = %1.2f' % corr)
-sns.despine(fig=fig, top=True, right=True, offset=1,trim=True)
+sns.despine(fig=fig, top=True, right=True, offset=3,trim=True)
 
 #%% Multiplicative tuning for different coupled neurons: 
 nPopCouplingBins    = 5
@@ -143,7 +138,7 @@ for iPopRateBin in range(nPopRateBins):
 #%% 
 clrs_popcoupling    = sns.color_palette('viridis',nPopCouplingBins)
 
-fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(15,2.5),sharey=True,sharex=True)
+fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(38.1*cm,6.3*cm),sharey=True,sharex=True)
 for iPopCouplingBin in range(nPopCouplingBins):
     ax = axes[iPopCouplingBin]
     idx_popcoupling = np.all((sessions[idx_GR].celldata['OSI']>0,
@@ -163,13 +158,13 @@ for iPopCouplingBin in range(nPopCouplingBins):
     ax.set_xlabel('Orientation',fontsize=9)
     # ax.set_ylabel('Neuron',fontsize=9)
     ax.tick_params(axis='x', labelrotation=45)
-sns.despine(fig=fig, top=True, right=True, offset=1,trim=True)
-my_savefig(fig,figdir,'SP_coupling_vs_GR_tunedresp_%s' % (sessions[idx_GR].session_id), formats = ['png'])
+sns.despine(fig=fig, top=True, right=True, offset=3,trim=True)
+my_savefig(fig,figdir,'SP_coupling_vs_GR_tunedresp_%s' % (sessions[idx_GR].session_id))
 
 #%% 
 clrs_popcoupling    = sns.color_palette('viridis',nPopCouplingBins)
 
-fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(15,3.5),sharey=True,sharex=True)
+fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(38.1*cm,8.9*cm),sharey=True,sharex=True)
 for iPopCouplingBin in range(nPopCouplingBins):
     ax = axes[iPopCouplingBin]
     idx_popcoupling = np.all((sessions[idx_GR].celldata['tuning_var']>0.025,
@@ -201,8 +196,8 @@ for iPopCouplingBin in range(nPopCouplingBins):
         ax.set_xlabel('Low Population Activity')
 fig.suptitle('Additive and multiplicative scaling across op coupling bins in spontaneous data',fontsize=12)
 plt.tight_layout()
-sns.despine(fig=fig, top=True, right=True, offset=1,trim=True)
-my_savefig(fig,figdir,'SP_coupling_vs_GR_gain_%s' % (sessions[idx_GR].session_id), formats = ['png'])
+sns.despine(fig=fig, top=True, right=True, offset=3,trim=True)
+my_savefig(fig,figdir,'SP_coupling_vs_GR_gain_%s' % (sessions[idx_GR].session_id))
 
 
 #%% Load data of sessions with large numbers of neurons: 
@@ -243,12 +238,12 @@ for ises in range(nSessions):
         corrdata[ises,ipopsize]  = np.corrcoef(poprate_1,poprate_2)[0,1]
 
 #%% 
-fig,ax = plt.subplots(1,1,figsize=(3,3))
+fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 # ax.plot(popsizes,corrdata,linewidth=2)
 shaded_error(popsizes,corrdata,linewidth=2,center='mean',error='std',color='k',ax=ax)
 ax.set_xlabel('Population size',fontsize=9)
 ax.set_ylabel('Split-half correlation',fontsize=9)
 ax.set_xlim([0,1000])
 ax.set_ylim([0,1])
-sns.despine(fig=fig, top=True, right=True, offset=1,trim=True)
-my_savefig(fig,figdir,'Population_Rate_estimate_%d_GRsessions' % (nSessions), formats = ['png'])
+sns.despine(fig=fig, top=True, right=True, offset=3,trim=True)
+my_savefig(fig,figdir,'Population_Rate_estimate_%d_GRsessions' % (nSessions))

@@ -58,7 +58,7 @@ sizes = (poprate- np.percentile(poprate, minperc)) / \
 
 plotgainaxis = True
 
-fig = plt.figure(figsize=[6,6])
+fig = plt.figure(figsize=[15.2*cm,15.2*cm])
 # fig,axes = plt.figure(1, len(areas), figsize=[len(areas)*3, 3])
 # 
 respmat_zsc = zscore(ses.respmat[idx_N, :], axis=1)
@@ -141,7 +141,7 @@ oris = np.mod(ses.trialdata['Orientation'],180)
 uoris = np.sort(np.unique(oris))
 noris = len(uoris)
 
-fig = plt.figure(figsize=[4, 4])
+fig = plt.figure(figsize=[10.2*cm,10.2*cm])
 
 # zscore for each neuron across trial responses
 respmat_zsc = zscore(ses.respmat[idx_N, :], axis=1)
@@ -293,7 +293,7 @@ binedges_pop_coupling    = np.percentile(sessions[ises].celldata['pop_coupling']
 
 ses = sessions[ises]
 
-fig = plt.figure(figsize=(nPopCouplingBins*3,2.5))
+fig = plt.figure(figsize=(nPopCouplingBins*7.6*cm,6.3*cm))
 for iPopCouplingBin in range(nPopCouplingBins):
     ax = fig.add_subplot(1, nPopCouplingBins, iPopCouplingBin+1, projection='3d')
     idx_N = np.all((
@@ -330,7 +330,7 @@ for iPopCouplingBin in range(nPopCouplingBins):
         ax.scatter(x, y, z, color=pal[t], s=0.3, alpha=0.7)
     
     ax_3d_makeup(ax,Xp.T)
-# my_savefig(fig,figdir,'Cone_High_Low_PopCoupling_%s' % (sessions[ises].session_id),formats=['png','pdf'])
+# my_savefig(fig,figdir,'Cone_High_Low_PopCoupling_%s' % (sessions[ises].session_id))
 
 #%% Get good unmodulated cells, multiplicative and additively modulated neurons: 
 N = len(sessions[ises].celldata)
@@ -371,7 +371,7 @@ idx_N[:,2] = np.all((
 labels = ['soloists','add. choristers','mult. choristers']
 # labels = ['soloists','mult. choristers','add. choristers']
 
-fig = plt.figure(figsize=(3*3,2.5))
+fig = plt.figure(figsize=((3*3)*2.54*cm,6.3*cm))
 for iBin in range(3):
     ax = fig.add_subplot(1, 3, iBin+1, projection='3d')
     
@@ -403,7 +403,7 @@ for iBin in range(3):
         ax.scatter(x, y, z, color=pal[t], s=0.3, alpha=0.7)
     ax.set_title('%s (n=%d)' % (labels[iBin],np.sum(idx_N[:,iBin])))
     ax_3d_makeup(ax,Xp.T)
-my_savefig(fig,figdir,'Cone_Affine_Pops_%s' % (sessions[ises].session_id),formats=['png','pdf'])
+my_savefig(fig,figdir,'Cone_Affine_Pops_%s' % (sessions[ises].session_id))
 
 #%% 
 # plt.scatter(sessions[ises].celldata['Affine_Mult'],sessions[ises].celldata['Affine_Add'])
@@ -423,7 +423,7 @@ data                = zscore(sessions[ises].respmat[idx_N,:].T, axis=0)
 poprate             = np.nanmean(data,axis=1)
 nTrials             = 750
 
-fig,ax = plt.subplots(1,1,figsize=(4,3.5))
+fig,ax = plt.subplots(1,1,figsize=(10.2*cm,8.9*cm))
 ax.hist(poprate,bins=np.arange(-0.5,1,0.02),density=False,alpha=0.3)
 pexp = 1e25
 p = pexp**-np.abs(poprate) #sample according to how close the activity is to zero
@@ -439,10 +439,10 @@ ax.set_xlabel('Z-scored population activity')
 ax.legend(['All','Low Variance','High Variance'],frameon=False,
           loc='upper right',fontsize=10,title='Trials')
 idx_T_both = np.column_stack((idx_T_low,idx_T_high))
-my_savefig(fig,figdir,'Hist_High_Low_PopRateVariance_%s' % (sessions[ises].session_id),formats=['png'])
+my_savefig(fig,figdir,'Hist_High_Low_PopRateVariance_%s' % (sessions[ises].session_id))
 
 #%% Show PCA for different subsets of trials with little or a lot of variance:
-fig = plt.figure(figsize=(6,2.5))
+fig = plt.figure(figsize=(15.2*cm,6.3*cm))
 for iPopRateVarianceBin in range(nPopRateVarianceBins):
     ax = fig.add_subplot(1, nPopRateVarianceBins, iPopRateVarianceBin+1, projection='3d')
     
@@ -477,7 +477,7 @@ for iPopRateVarianceBin in range(nPopRateVarianceBins):
     
     ax_3d_makeup(ax,Xp.T)
     ax.set_title('Low rate variance' if iPopRateVarianceBin==0 else 'High rate variance')
-my_savefig(fig,figdir,'Cone_High_Low_Variance%s' % (sessions[ises].session_id),formats=['png','pdf'])
+my_savefig(fig,figdir,'Cone_High_Low_Variance%s' % (sessions[ises].session_id))
 
 
 #%% PCA for trials without locomotion:
@@ -488,7 +488,7 @@ binedges    = np.percentile(sessions[ises].celldata[tunefield],np.linspace(0,100
 
 ses = sessions[ises]
 
-fig = plt.figure(figsize=(nBins*3,2.5))
+fig = plt.figure(figsize=(nBins*7.6*cm,6.3*cm))
 for ibin in range(nBins):
     ax = fig.add_subplot(1, nBins, ibin+1, projection='3d')
     idx_N = np.all((
@@ -525,11 +525,11 @@ for ibin in range(nBins):
         ax.scatter(x, y, z, color=pal[t], s=0.3, alpha=0.7)
     
     ax_3d_makeup(ax,Xp.T)
-my_savefig(fig,figdir,'Cone_High_Low_Tuning_%s' % (sessions[ises].session_id),formats=['png'])
+my_savefig(fig,figdir,'Cone_High_Low_Tuning_%s' % (sessions[ises].session_id))
 
 
 #%% PCA for trials without locomotion:
-fig = plt.figure(figsize=(3,3))
+fig = plt.figure(figsize=(7.6*cm,7.6*cm))
 ax = fig.add_subplot(1, 1, 1, projection='3d')
 idx_N   = np.all((
                     ses.celldata['roi_name']=='V1',
@@ -570,7 +570,7 @@ for t, t_type in enumerate(oris):
 
 ax_3d_makeup(ax,Xp.T)
 ax.set_title('No locomotion')
-# my_savefig(fig,figdir,'Cone_NoLocomotion_%s' % (sessions[ises].session_id),formats=['png'])
+# my_savefig(fig,figdir,'Cone_NoLocomotion_%s' % (sessions[ises].session_id))
 
 
 

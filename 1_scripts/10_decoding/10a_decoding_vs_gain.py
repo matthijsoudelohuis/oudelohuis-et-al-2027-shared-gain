@@ -1,6 +1,7 @@
 
 #%% Import libs:
 import os
+from sharedgain.utils.plot_lib import cm #figure sizes in cm
 import copy
 import pandas as pd
 import numpy as np
@@ -102,7 +103,7 @@ gain_trials         = poprate - np.nanmean(data,axis=None)
 gain_weights        = np.array([np.corrcoef(poprate,data[n,:])[0,1] for n in range(data.shape[0])])
 
 #%% 
-fig,axes = plt.subplots(1,2,figsize=(6,3))
+fig,axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
 axes[0].hist(gain_trials,bins=25,color='grey')
 axes[0].set_title('Trial gain')
 axes[0].set_xlabel('Pop. rate - mean pop. rate')
@@ -282,7 +283,7 @@ for ises,ses in tqdm(enumerate(sessions),desc='Decoding stimulus ori across sess
 
 #%% Correlation between baseline activity level and response:
 
-fig,axes = plt.subplots(1,1,figsize=(3,3))
+fig,axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 ax = axes
 corrdata = np.full((nSessions),np.nan)
 
@@ -307,7 +308,7 @@ for ises,ses in enumerate(sessions):
 
 
 #%% Plot performance as a function of population rate: 
-fig,ax = plt.subplots(1,1,figsize=(3,3))
+fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 # ax.plot(np.arange(nActBins),error_cv.mean(axis=0))
 shaded_error(np.arange(nActBins)+1,error_cv,error='sem',ax=ax)
 ax.set_xlabel('Population rate (quantile)')
@@ -318,14 +319,14 @@ ax.set_xticks(np.arange(nActBins)+1)
 ax.axhline(y=1/len(np.unique(np.mod(ses.trialdata['Orientation'],180))), color='grey', linestyle='--', linewidth=1)
 ax.text(0.5,0.15,'Chance',transform=ax.transAxes,ha='center',va='center',fontsize=8,color='grey')
 ax.legend(['mean+-sem\nn=%d sessions' % nSessions],loc='center right',frameon=False)
-sns.despine(fig=fig,trim=True,top=True,right=True)
+sns.despine(fig=fig,trim=True,top=True,right=True,offset=3)
 
-my_savefig(fig,figdir,'Decoding_Orientation_LOGR_ActBins_baseline_%d' % nSessions, formats = ['png'])
+my_savefig(fig,figdir,'Decoding_Orientation_LOGR_ActBins_baseline_%d' % nSessions)
 # fig.savefig(os.path.join(figdir,'Decoding_Orientation_LDA_ActBins_%d' % nSessions + '.png'), format = 'png')
 
 
 #%% Plot error as a function of population rate: 
-fig,ax = plt.subplots(1,1,figsize=(3,3))
+fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 # ax.plot(np.arange(nActBins),error_cv.mean(axis=0))
 shaded_error(np.arange(nActBins)+1,error_cv,error='sem',ax=ax)
 ax.set_xlabel('Population rate (quantile)')
@@ -336,9 +337,9 @@ ax.set_xticks(np.arange(nActBins)+1)
 ax.axhline(y=180/2, color='grey', linestyle='--', linewidth=1)
 ax.set_ylim([15,30])
 ax.legend(['mean+-sem\nn=%d sessions' % nSessions],loc='best',frameon=False)
-sns.despine(fig=fig,trim=True,top=True,right=True)
+sns.despine(fig=fig,trim=True,top=True,right=True,offset=3)
 
-my_savefig(fig,figdir,'Ori_Decoding_Error_%s_ActBins_%dsessions' % (model_name,nSessions), formats = ['png'])
+my_savefig(fig,figdir,'Ori_Decoding_Error_%s_ActBins_%dsessions' % (model_name,nSessions))
 # fig.savefig(os.path.join(figdir,'Decoding_Orientation_LDA_ActBins_%d' % nSessions + '.png'), format = 'png')
 
 #%% Decoding performance as a function of population rate for differently coupled neurons
@@ -400,7 +401,7 @@ for ises,ses in tqdm(enumerate(sessions),desc='Decoding stimulus ori across sess
 # clrs = sns.color_palette('colorblind',n_colors=nPopCouplingBins)
 clrs_popcoupling = sns.color_palette('viridis',nPopCouplingBins)
 
-fig,ax = plt.subplots(1,1,figsize=(3,3))
+fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 for iqrpopcoupling in range(len(popcouplingquantiles)-1):
     # shaded_error(np.arange(nActBins)+1,error_cv[:,:,iqrpopcoupling],error='sem',ax=ax,color=clrs_popcoupling[iqrpopcoupling])
     ax.plot(np.arange(nActBins)+1,np.nanmean(error_cv[:,:,iqrpopcoupling],axis=0),
@@ -417,9 +418,9 @@ ax.legend(['Weak/Negative','','','','','Intermediate','','','','Strong'],
 
 # ax.legend(np.arange,title='Pop. coupling bins',loc='best',frameon=False)
 # ax.legend(['mean+-sem\nn=%d sessions' % nSessions],loc='center right',frameon=False)
-sns.despine(fig=fig,trim=True,top=True,right=True)
+sns.despine(fig=fig,trim=True,top=True,right=True,offset=3)
 
-my_savefig(fig,figdir,'Decoding_Ori_LOGR_ActBins_PopCoupling_%dsessions' % nSessions, formats = ['png'])
+my_savefig(fig,figdir,'Decoding_Ori_LOGR_ActBins_PopCoupling_%dsessions' % nSessions)
 
 
 #%% 
@@ -519,7 +520,7 @@ idx_N = np.where(celldata['tuning_var']>min_tuned)[0]
 # idx_N = celldata['tuning_var']>0.1
 
 fano_mean = np.nanmean(fano_data[:,:,idx_N],axis=2)
-fig,ax = plt.subplots(1,1,figsize=(4,3))
+fig,ax = plt.subplots(1,1,figsize=(10.2*cm,7.6*cm))
 for iap in range(nActBins):
     
     ax.plot(t_axis,fano_mean[iap,:],alpha=1,color=clrs_actbins[iap],linewidth=1.5)
@@ -534,7 +535,7 @@ ax.legend(['0-10%','10-20%','20-30%','30-40%','40-50%','50-60%','60-70%','70-80%
           reverse=True,fontsize=7,frameon=False,title='pop. rate bins',bbox_to_anchor=(0.9,1), loc='upper left')
 sns.despine(fig=fig,trim=True,offset=3,top=True,right=True)
 plt.tight_layout()
-my_savefig(fig,figdir,'FanoFactor_ActBins_baseline_%dsessions_%1.3ftuning' % (nSessions,min_tuned), formats = ['png'])
+my_savefig(fig,figdir,'FanoFactor_ActBins_baseline_%dsessions_%1.3ftuning' % (nSessions,min_tuned))
 
 
 
@@ -659,7 +660,7 @@ GAINproj = np.dot(respmat_zsc.T,gain_weights)
 nActBins = 1
 binedges = np.percentile(poprate,np.linspace(0,100,nActBins+1))
 
-fig = plt.figure(figsize=(nActBins*5,5))
+fig = plt.figure(figsize=(nActBins*12.7*cm,12.7*cm))
 for iap  in range(nActBins):
         # fig,axes = plt.figure(1, len(areas), figsize=[len(areas)*3, 3])
     ax = fig.add_subplot(1, nActBins, iap+1, projection='3d')
@@ -716,7 +717,7 @@ for iap  in range(nActBins):
 nActBins = 10
 binedges = np.percentile(poprate,np.linspace(0,100,nActBins+1))
 
-fig,axes = plt.subplots(1,nActBins,figsize=(nActBins*5,5),sharex=True,sharey=True)
+fig,axes = plt.subplots(1,nActBins,figsize=(nActBins*12.7*cm,12.7*cm),sharex=True,sharey=True)
 
 for iap  in range(nActBins):
         # fig,axes = plt.figure(1, len(areas), figsize=[len(areas)*3, 3])

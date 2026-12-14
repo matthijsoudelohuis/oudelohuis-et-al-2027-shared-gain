@@ -25,4 +25,11 @@ dependencies:
     - scikit-image
     - statannotations
     - tqdm
+    - pypdf          # assembling figures from panel PDFs (sharedgain.figlib.compose_pdf_panels)
+    - pytz           # needed by allensdk, no longer pulled in by pandas>=3
+    # allensdk (only for the Allen Neuropixels dataset in 00a_create_datasets): it pins numpy<1.24 /
+    # pandas==1.5.3, which cannot be installed on this Python, so install it separately WITHOUT deps
+    # after creating the env (00a patches np.VisibleDeprecationWarning for numpy 2):
+    #   pip install allensdk --no-deps
+    #   pip install psycopg2-binary "hdmf!=3.5.*,!=3.6.*,!=3.7.*,!=3.8.*" h5py pynrrd future requests-toolbelt simplejson scikit-build simpleitk argschema glymur xarray pynwb tables aiohttp nest-asyncio ndx-events boto3 semver cachetools sqlalchemy
     - -e .

@@ -101,7 +101,7 @@ figdir = pipeline_dir('06a_GR_noisecorr','out')
 #%%  Scatter plot of average noise correlations versus skew:
 def plot_corr_NC_var(sessions,vartoplot):
     cdata = []
-    plt.figure(figsize=(4,4))
+    plt.figure(figsize=(10.2*cm,10.2*cm))
     for ses in sessions:
         if vartoplot in ses.celldata:
             plt.scatter(ses.celldata[vartoplot],ses.celldata['noise_corr_avg'],s=6,marker='.',alpha=0.5)
@@ -171,7 +171,7 @@ def plot_corr_NC_var_2d(sessions,vartoplot):
             ydata = ydata[~np.isnan(ses.trace_corr)].flatten()
             cdata[ises,:,:]   = binned_statistic_2d(x=xdata, y=ydata, values=vdata,bins=binedges, statistic='mean')[0]
 
-    fig = plt.figure(figsize=(4,4))
+    fig = plt.figure(figsize=(10.2*cm,10.2*cm))
 
     plt.imshow(np.nanmean(cdata,axis=0).squeeze(),extent=[binedges[0],binedges[-1],binedges[0],binedges[-1]],
                vmin=np.nanpercentile(np.nanmean(cdata,axis=0),2),vmax=np.nanpercentile(np.nanmean(cdata,axis=0),98),origin='lower')
@@ -279,21 +279,21 @@ fig.savefig(os.path.join(figdir,'PCA','PCA_Gratings_All_' + sessions[sesidx].ses
 
 #%% ##################### Plot control figure of signal and noise corrs ##############################
 sesidx = 0
-fig = plt.subplots(figsize=(8,5))
+fig = plt.subplots(figsize=(20.3*cm,12.7*cm))
 plt.imshow(sessions[sesidx].sig_corr, cmap='coolwarm',
            vmin=np.nanpercentile(sessions[sesidx].sig_corr,15),
            vmax=np.nanpercentile(sessions[sesidx].sig_corr,85))
 # plt.xlabel = 'Neurons'
 plt.savefig(os.path.join(figdir,'NoiseCorrelations','Signal_Correlation_Mat_' + sessions[sesidx].sessiondata['session_id'][0] + '.png'), format = 'png')
 
-fig = plt.figure(figsize=(8,5))
+fig = plt.figure(figsize=(20.3*cm,12.7*cm))
 plt.imshow(sessions[sesidx].noise_corr, cmap='coolwarm',
            vmin=np.nanpercentile(sessions[sesidx].noise_corr,5),
            vmax=np.nanpercentile(sessions[sesidx].noise_corr,95))
 plt.savefig(os.path.join(figdir,'NoiseCorrelations','Noise_Correlation_Mat_' + sessions[sesidx].sessiondata['session_id'][0] + '.png'), format = 'png')
 
 #%% Plotting Noise Correlation distribution across all pairs:
-fig,ax = plt.subplots(figsize=(5,4))
+fig,ax = plt.subplots(figsize=(12.7*cm,10.2*cm))
 for ses in tqdm(sessions,total=len(sessions),desc= 'Kernel Density Estimation for each session: '):
     sns.kdeplot(data=ses.noise_corr.flatten(),ax=ax,label=ses.sessiondata['session_id'][0])
 plt.xlim([-0.15,0.4])
@@ -320,7 +320,7 @@ for ises in tqdm(range(nSessions),desc= 'Averaging noise correlations within and
 df = pd.DataFrame(data=center,columns=areapairs)
 
 #%% Make a barplot with error bars of the mean NC across sessions conditioned on area pairs:
-fig,ax = plt.subplots(figsize=(3,3))
+fig,ax = plt.subplots(figsize=(7.6*cm,7.6*cm))
 sns.barplot(data=df,errorbar='se',palette=clrs_areapairs,
             order = areapairs,hue_order=areapairs)
 sns.stripplot(data=df,color='k',ax=ax,size=3,alpha=0.5,jitter=0.2)
@@ -351,7 +351,7 @@ fig.savefig(os.path.join(figdir,'NoiseCorrelations','NoiseCorr_anatomdistance_pe
 #%% ###################################################################
 # Show distribution of delta receptive fields across sessions:
 # fig,ax = plt.subplots(1,2,figsize=(5,4))
-fig,ax = plt.subplots(figsize=(5,4))
+fig,ax = plt.subplots(figsize=(12.7*cm,10.2*cm))
 for ses in tqdm(sessions,total=len(sessions),desc= 'Histogram of delta RF for each session: '):
     if 'rf_p_Fneu' in ses.celldata:
         sns.histplot(ses.distmat_rf.flatten(),bins=np.arange(-5,250,step=5),ax=ax,
@@ -407,7 +407,7 @@ min_counts      = 500 # minimum pairwise observation to include bin
 noiseRFmat_mean[countsRFmat<min_counts] = np.nan
 
 ## Show the counts of pairs:
-fig,ax = plt.subplots(1,1,figsize=(7,4))
+fig,ax = plt.subplots(1,1,figsize=(17.8*cm,10.2*cm))
 IM = ax.imshow(countsRFmat,vmin=np.percentile(countsRFmat,5),vmax=np.percentile(countsRFmat,99),
                interpolation='none',extent=np.flipud(binrange).flatten())
 plt.colorbar(IM,fraction=0.026, pad=0.04,label='counts')
@@ -421,7 +421,7 @@ else:
     # fig.savefig(os.path.join(figdir,'NoiseCorrelations','2D_NoiseCorrMap_Counts_Rotated_%dsessions' %nSessions  + '.png'), format = 'png')
 
 ## Show the noise correlation map:
-fig,ax = plt.subplots(1,1,figsize=(7,4))
+fig,ax = plt.subplots(1,1,figsize=(17.8*cm,10.2*cm))
 IM = ax.imshow(noiseRFmat_mean,vmin=np.nanpercentile(noiseRFmat_mean,5),vmax=np.nanpercentile(noiseRFmat_mean,95),
                cmap="hot",interpolation="none",extent=np.flipud(binrange).flatten())
 plt.colorbar(IM,fraction=0.026, pad=0.04,label='noise correlation')
@@ -440,7 +440,7 @@ else:
                                                                 rotate_prefori=True)
 
 ## Show the noise correlation map:
-fig,axes = plt.subplots(4,4,figsize=(10,10))
+fig,axes = plt.subplots(4,4,figsize=(25.4*cm,25.4*cm))
 for i in range(4):
     for j in range(4):
         axes[i,j].imshow(noiseRFmat_mean[i*4+j,:,:],vmin=0.02,vmax=0.07,cmap="hot",
@@ -453,7 +453,7 @@ countsRFmat = np.sum(countsRFmat,axis=0)
 noiseRFmat_mean[countsRFmat<min_counts] = np.nan
 
 ## Show the noise correlation map:
-fig,ax = plt.subplots(1,1,figsize=(7,4))
+fig,ax = plt.subplots(1,1,figsize=(17.8*cm,10.2*cm))
 IM = ax.imshow(noiseRFmat_mean,vmin=0.034,vmax=0.082,cmap="hot",interpolation="none",extent=np.flipud(binrange).flatten())
 plt.colorbar(IM,fraction=0.026, pad=0.04,label='noise correlation')
 
@@ -469,7 +469,7 @@ areas   = ['V1','PM']
 min_counts = 250
 noiseRFmat_mean[countsRFmat<min_counts] = np.nan
 
-fig,axes = plt.subplots(2,2,figsize=(10,7))
+fig,axes = plt.subplots(2,2,figsize=(25.4*cm,17.8*cm))
 for i in range(2):
     for j in range(2):
         axes[i,j].imshow(noiseRFmat_mean[i,j,:,:],vmin=np.nanpercentile(noiseRFmat_mean,10),
@@ -508,7 +508,7 @@ plt.savefig(os.path.join(figdir,'NoiseCorrelations','2D_NC_Map_Interarea_smooth_
 min_counts = 250
 noiseRFmat_mean[countsRFmat<min_counts] = np.nan
 
-fig,axes = plt.subplots(4,4,figsize=(10,7))
+fig,axes = plt.subplots(4,4,figsize=(25.4*cm,17.8*cm))
 for i in range(4):
     for j in range(4):
         axes[i,j].imshow(noiseRFmat_mean[i,j,:,:],vmin=np.nanpercentile(noiseRFmat_mean[i,j,:,:],10),
@@ -522,7 +522,7 @@ plt.tight_layout()
 # plt.savefig(os.path.join(figdir,'NoiseCorrelations','2D_NC_Map_Area_Proj_%dsessions' %nSessions  + '.png'), format = 'png')
 plt.savefig(os.path.join(figdir,'NoiseCorrelations','2D_NC_Map_rotate_smooth_Area_Proj_%dsessions' %nSessions  + '.png'), format = 'png')
 
-fig,axes = plt.subplots(4,4,figsize=(10,7))
+fig,axes = plt.subplots(4,4,figsize=(25.4*cm,17.8*cm))
 for i in range(4):
     for j in range(4):
         axes[i,j].imshow(np.log10(countsRFmat[i,j,:,:]),vmax=np.nanpercentile(np.log10(countsRFmat),99.9),cmap="hot",interpolation="none",extent=np.flipud(binrange).flatten())
@@ -541,7 +541,7 @@ clr_labeled = get_clr_recombinase(recombinases)
 pairs = [('non','flp'),('non','cre')] #for statistics
 
 tuning_metric = 'tuning_var'
-fig,ax = plt.subplots(figsize=(3,3))
+fig,ax = plt.subplots(figsize=(7.6*cm,7.6*cm))
 
 handles = sns.barplot(data=celldata,x='recombinase',y=tuning_metric,order=recombinases,
                       hue_order=recombinases,palette=clr_labeled)
@@ -564,7 +564,7 @@ clr_labeled = get_clr_area_labeled(area_labeled)
 pairs = [('V1unl','V1lab'),('PMunl','PMlab')] #for statistics
 
 tuning_metric = 'OSI'
-fig,ax = plt.subplots(figsize=(3,3))
+fig,ax = plt.subplots(figsize=(7.6*cm,7.6*cm))
 
 handles = sns.barplot(data=celldata,x='area_labeled',y=tuning_metric,order=area_labeled,
                       hue_order=area_labeled,palette=clr_labeled)
@@ -588,7 +588,7 @@ clr_labeled = get_clr_recombinase(recombinases)
 pairs = [('V1cre','V1non'),('PMcre','PMnon'),('PMflp','PMnon'),('V1flp','V1non')] #for statistics
 
 tuning_metric = 'OSI'
-fig,ax = plt.subplots(figsize=(4,3))
+fig,ax = plt.subplots(figsize=(10.2*cm,7.6*cm))
 
 handles = sns.barplot(data=celldata,x='area_recombinase',y=tuning_metric,order=area_recombinase,
                       hue_order=area_recombinase,palette=clr_labeled)
@@ -605,7 +605,7 @@ plt.savefig(os.path.join(figdir,'Area_Recombinase_TuningVar_%dsessions' %nSessio
 
 #%% Make a barplot with error bars of the mean NC across sessions conditioned on area pairs:
 
-fig,ax = plt.subplots(figsize=(5,4))
+fig,ax = plt.subplots(figsize=(12.7*cm,10.2*cm))
 sns.barplot(data=df,estimator="mean",errorbar='se')#,labels=legendlabels_upper_tri)
 plt.plot(df.T,linewidth=0.25,c='k',alpha=0.5)	
 sns.stripplot(data=df,palette='dark:k',ax=ax,size=3,alpha=0.5,jitter=0.1)
@@ -615,7 +615,7 @@ plt.tight_layout()
 fig.savefig(os.path.join(figdir,'TraceCorr_labeling_areas_Indiv%dsessions' %nSessions + '.png'), format = 'png')
 
 #%% With stats:
-fig,ax = plt.subplots(figsize=(5,4))
+fig,ax = plt.subplots(figsize=(12.7*cm,10.2*cm))
 sns.barplot(data=df,estimator="mean",errorbar='se')#,labels=legendlabels_upper_tri)
 ax.set_xticklabels(labels=legendlabels_upper_tri,rotation=90,fontsize=8)
 pairs = [('V1unl-V1unl','V1lab-V1lab'),
@@ -669,7 +669,7 @@ for iap,areapair in enumerate(areapairs):
                                                 values=sessions[ises].noise_corr[filter].flatten(),
                             statistic='mean', bins=binedges)[0]
 
-plt.figure(figsize=(6,3))
+plt.figure(figsize=(15.2*cm,7.6*cm))
 for iap,areapair in enumerate(areapairs):
     ax = plt.subplot(1,len(areapairs),iap+1)
     for ilp,labelpair in enumerate(labelpairs):
@@ -721,7 +721,7 @@ for iap,areapair in enumerate(areapairs):
 
 
 #%% Make the figure:
-plt.figure(figsize=(9,4))
+plt.figure(figsize=(22.9*cm,10.2*cm))
 for iap,areapair in enumerate(areapairs):
     ax = plt.subplot(1,3,iap+1)
     for ilp,labelpair in enumerate(labelpairs):
@@ -766,7 +766,7 @@ sessions[0].celldata['rf_p']
 #%% Cell showing negative noise correlations with increasing fluo in Chan 2 if not curated session
 sesidx = 0
 filter_area = sessions[sesidx].celldata['roi_name']=='V1'
-fig,(ax1,ax2) = plt.subplots(1,2,figsize=(6,3))
+fig,(ax1,ax2) = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
 ax1.scatter(sessions[sesidx].celldata['meanF_chan2'][filter_area],
             np.nanmean(sessions[sesidx].noise_corr[filter_area,:],axis=1),alpha = 0.7,c=clrs_areapairs[0],s=5)
 ax1.set_xlabel('F Chan2')

@@ -61,7 +61,7 @@ ax.grid()
 ax.legend(nl_names,frameon=False,loc='upper right')
 ax.set_xlabel('PCA component')
 ax.set_ylabel('Variance')
-sns.despine(fig=fig,top=True)
+sns.despine(fig=fig,top=True,offset=3)
 # my_savefig(fig,figdir,f'PCA_EV_TransferFunctions')
 
 #%% 

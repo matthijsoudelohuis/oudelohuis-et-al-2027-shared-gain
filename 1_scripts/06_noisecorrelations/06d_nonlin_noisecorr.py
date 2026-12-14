@@ -85,7 +85,7 @@ cm = 1/2.54  # centimeters in inches
 #     ax.set_ylabel('Output')
 #     ax.grid()
 # plt.tight_layout()
-# sns.despine()
+# sns.despine(offset=3)
 # my_savefig(plt.gcf(),figdir,f'{nonlinearity_names[i]}_Nonlinearity_TransferFunction')
 # my_savefig(fig,figdir,f'Tranfer_functions_overview')
 
@@ -154,7 +154,7 @@ np.fill_diagonal(sessions[ises].NC_avgperstim,np.nan)
 sessions[ises].coupling_product = np.outer(sessions[ises].celldata['pop_coupling'],
                                     sessions[ises].celldata['pop_coupling'])
 
-fig,axes = plt.subplots(1,1,figsize=(4,4))
+fig,axes = plt.subplots(1,1,figsize=(10.2*cm,10.2*cm))
 ax = axes
 sns.histplot(sessions[ises].coupling_product.flatten(),bins=50,ax=ax)
 ax.set_xlabel('Product of population coupling')
@@ -235,7 +235,7 @@ ax.text(0.5, 0.95,'R2= %1.2f' % np.corrcoef(xdata,ydata)[0,1]**2,transform=ax.tr
 ax.set_xlabel('PC * signal corr')
 # ax.set_ylabel('Noise Correlation')
 
-sns.despine(fig=fig, top=True, right=True, offset=2,trim=False)
+sns.despine(fig=fig, top=True, right=True, offset=3,trim=False)
 plt.tight_layout()
 
 #%% 
@@ -321,7 +321,7 @@ sns.regplot(x=xdata,y=ydata,ax=ax,scatter_kws={'alpha': markeralpha, 's': marker
 ax.text(0.5, 0.95,'R2= %1.2f' % np.corrcoef(xdata,ydata)[0,1]**2,transform=ax.transAxes,ha='center',va='top',fontsize=8,color='red')
 ax.set_xlabel('PC * resp product')
 
-sns.despine(fig=fig, top=True, right=True, offset=2,trim=False)
+sns.despine(fig=fig, top=True, right=True, offset=3,trim=False)
 plt.tight_layout()
 
 
@@ -332,7 +332,7 @@ def plot_noise_pair(ses,sourcecell,targetcell):
     pal = np.tile(sns.color_palette('husl', int(len(oris)/2)),(2,1))
 
     nsubplots = 6
-    fig,axes = plt.subplots(1,nsubplots,figsize=(nsubplots*2.5,2.5))
+    fig,axes = plt.subplots(1,nsubplots,figsize=(nsubplots*6.3*cm,6.3*cm))
     # fig,axes = plt.subplots(2,2,figsize=(6,6))
 
     for iN,N in enumerate([sourcecell,targetcell]):
@@ -403,7 +403,7 @@ def plot_noise_pair(ses,sourcecell,targetcell):
     ax.set_ylabel('Noise Correlation')
     # ax.set_title('NC vs Tuning Product')
 
-    sns.despine(fig=fig, top=True, right=True, offset=2,trim=False)
+    sns.despine(fig=fig, top=True, right=True, offset=3,trim=False)
     plt.tight_layout()
     return fig
 
@@ -419,7 +419,7 @@ random_cell = np.random.choice(len(sourcecells))
 sourcecell,targetcell = sourcecells[random_cell],targetcells[random_cell]
 
 fig = plot_noise_pair(sessions[ises],sourcecell,targetcell)
-# my_savefig(fig, os.path.join(figdir,'NoiseCorrelations'), 'NC_example_isotuning_%s_cell%d_%d' % (sessions[ises].session_id,sourcecell,targetcell), formats = ['png']) 
+# my_savefig(fig, os.path.join(figdir,'NoiseCorrelations'), 'NC_example_isotuning_%s_cell%d_%d' % (sessions[ises].session_id,sourcecell,targetcell)) 
 
 #%% Find a neuron pair that is strongly tuned, has opposite tuning pref and has negative correlation
 ises = 0
@@ -435,7 +435,7 @@ random_cell = np.random.choice(len(sourcecells))
 sourcecell,targetcell = sourcecells[random_cell],targetcells[random_cell]
 
 fig = plot_noise_pair(sessions[ises],sourcecell,targetcell)
-# my_savefig(fig, os.path.join(figdir,'NoiseCorrelations'), 'NC_example_orthotuning_%s_cell%d_%d' % (sessions[ises].session_id,sourcecell,targetcell), formats = ['png']) 
+# my_savefig(fig, os.path.join(figdir,'NoiseCorrelations'), 'NC_example_orthotuning_%s_cell%d_%d' % (sessions[ises].session_id,sourcecell,targetcell)) 
 
 #%% Prediction is the noise correlation is strongest for stimuli that are both preferred
 # Show that for a given pair of neurons the product of their response is correlated with
@@ -455,7 +455,7 @@ idx_N   = np.where((np.sum(sessions[ises].respmat>0,axis=0) / len(sessions[ises]
 
 idx_N = np.random.choice(idx_N,2,replace=False)
 
-fig,axes = plt.subplots(2,2,figsize=(6,6))
+fig,axes = plt.subplots(2,2,figsize=(15.2*cm,15.2*cm))
 
 for iN,N in enumerate(idx_N):
     for iori,ori in enumerate(oris[:2]):
@@ -482,7 +482,7 @@ for iN,N in enumerate(idx_N):
 x = np.linspace(-0.5, 1.25, 300)
 clrs_nl  = sns.color_palette('tab10', nNL)
 
-fig, axes = plt.subplots(1, nNL, figsize=(nNL * 2.2, 3), sharey=True)
+fig, axes = plt.subplots(1, nNL, figsize=(nNL*5.6*cm,7.6*cm), sharey=True)
 for i, (name, nl_func, n_shape, p0_shape, _) in enumerate(NL_CONFIGS):
     ax = axes[i]
     y  = nl_func(x, *p0_shape) if n_shape else nl_func(x)
@@ -502,7 +502,7 @@ sns.despine(trim=True, offset=3)
 
 plt.suptitle('Nonlinearities at p0 initialization', fontsize=10, y=1.02)
 plt.tight_layout()
-# my_savefig(fig, figdir, 'NL_p0_shapes', formats=['png'])
+# my_savefig(fig, figdir, 'NL_p0_shapes')
 
 #%% Pick two example neurons: well-tuned with moderate–high pop coupling
 ises     = 0

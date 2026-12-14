@@ -96,7 +96,7 @@ methods = [
          epoch_num=400)
 ]
 
-fig, axes = plt.subplots(3 * 2, 5 * 2, figsize=(22, 12))
+fig, axes = plt.subplots(3 * 2, 5 * 2, figsize=(55.9*cm,30.5*cm))
 sns.set_context('notebook')
 
 for r, transform in enumerate(transforms):
@@ -352,7 +352,7 @@ for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting CCA model
 
 #%%
 clrs_couplingbins = sns.color_palette('magma',nbins_popcoupling)
-fig, axes = plt.subplots(1,1,figsize=(3,3))
+fig, axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 
 ax = axes
 handles = []
@@ -372,5 +372,5 @@ ax.set_yticks([0,ax.get_ylim()[1]/2,ax.get_ylim()[1]])
 ax.set_xlabel('CCA Dimension')
 ax.set_ylabel('Correlation')
 ax.legend(handles,couplinglabels,loc='upper right',reverse=True,fontsize=7,frameon=True,title='pop. coupling')
-sns.despine(top=True,right=True,offset=1,trim=True)
-my_savefig(fig,figdir,'CCA_V1PM_PopCoupling_BothAreas_testcorr_%dsessions' % (nSessions),formats=['png'])
+sns.despine(top=True,right=True,offset=3,trim=True)
+my_savefig(fig,figdir,'CCA_V1PM_PopCoupling_BothAreas_testcorr_%dsessions' % (nSessions))

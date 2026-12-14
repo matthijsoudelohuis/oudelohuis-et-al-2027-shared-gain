@@ -169,7 +169,7 @@ except Exception:
 ax.plot(X_sort, y_lin_pred, 'b-', linewidth=1, label=f'Linear (R² = {r2_lin:.3f})')
 ax.legend(fontsize=5, frameon=False)
 
-sns.despine(fig=fig,top=True,right=True,offset=2)
+sns.despine(fig=fig,top=True,right=True,offset=3)
 # my_savefig(fig,figdir,'Cone_Slice_V1_%s_ori_%d' % (ses.session_id, ex_ori))
 
 #%% 
@@ -218,7 +218,7 @@ for iori,ori in enumerate(uoris):
             r2_log = np.nan
                             
     ax.set_title('%.1f (deg)' % ori,fontsize=7)
-sns.despine(fig=fig,top=True,right=True,offset=2)
+sns.despine(fig=fig,top=True,right=True,offset=3)
 # my_savefig(fig,figdir,'Cone_Slice_V1_%s_alloris' % (ses.session_id))
 
 #%% Fit linear and exponential curves to the gain axis vs orientation axis projection,
@@ -325,6 +325,6 @@ ax.text(0.05, 0.95, ptext, transform=ax.transAxes,
         ha='left', va='top', fontsize=6)
 ax.set_xlabel('Linear fit R²')
 ax.set_ylabel('Exponential fit R²')
-sns.despine(fig=fig,top=True,right=True,offset=2)
+sns.despine(fig=fig,top=True,right=True,offset=3)
 # my_savefig(fig,figdir,'R2_Linear_vs_Exponential_V1_%dsessions' % nSessions)
 # my_savefig(fig,figdir,'R2_Linear_vs_Logarithmic_V1_%dsessions' % nSessions)

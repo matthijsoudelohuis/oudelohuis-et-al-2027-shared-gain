@@ -143,7 +143,7 @@ quality_mask = np.all((
     r_pref > 0,
 ), axis=0)
 
-fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+fig, axes = plt.subplots(1, 2, figsize=(27.9*cm,10.2*cm))
 
 # Left: scatter colored by best TF
 ax = axes[0]
@@ -185,7 +185,7 @@ ax.set_title('MAI by TF type and drive level\n(solid = high r̄_pref,  dashed = 
 sns.despine(ax=ax, trim=True, offset=3)
 
 plt.tight_layout()
-my_savefig(fig, figdir, f'MAI_vs_rPref_{nSessions}sessions', formats=['png'])
+my_savefig(fig, figdir, f'MAI_vs_rPref_{nSessions}sessions')
 
 #%% --- Plot 2: ΔI_F profile across orientation distance, grouped by TF and drive level ---
 
@@ -204,7 +204,7 @@ groups = [
     ('Power-law-type, low r̄',  powerlaw_TFs, False, 'tab:blue',   '--'),
 ]
 
-fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+fig, axes = plt.subplots(1, 2, figsize=(27.9*cm,10.2*cm))
 
 # Left: ΔI_F profile averaged over orientation distance
 ax = axes[0]
@@ -262,6 +262,6 @@ ax.legend(fontsize=7, frameon=False, markerscale=3)
 sns.despine(ax=ax, trim=True, offset=3)
 
 plt.tight_layout()
-# my_savefig(fig, figdir, f'dIF_profile_{nSessions}sessions', formats=['png'])
+# my_savefig(fig, figdir, f'dIF_profile_{nSessions}sessions')
 
 #%%

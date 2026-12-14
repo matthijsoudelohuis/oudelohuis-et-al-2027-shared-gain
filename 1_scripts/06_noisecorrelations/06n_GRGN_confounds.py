@@ -114,7 +114,7 @@ celldata['noise_level'].clip(upper=10,inplace=True)
 celldata['noise_variance'].clip(upper=0.6,inplace=True)
 
 for i in range(nfields):
-    fig,ax   = plt.subplots(1,1,figsize=(3,4))
+    fig,ax   = plt.subplots(1,1,figsize=(7.6*cm,10.2*cm))
     sns.violinplot(data=celldata,y=fields[i],x="area_label",palette=['gray','orangered','gray','indianred'],
                     ax=ax,order=order,inner='quart',cut=10)
     # sns.violinplot(data=celldata,y=fields[i],x="roi_name",palette=['gray','orangered'],order=['V1','PM'],
@@ -163,7 +163,7 @@ sessions,nSessions = filter_sessions(protocols = ['GR','GN'],filter_areas=['V1']
 
 celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 
-fig,axes = plt.subplots(2,2,figsize=(6,6))
+fig,axes = plt.subplots(2,2,figsize=(15.2*cm,15.2*cm))
 axes[0,0].hist(celldata['xloc'][celldata['redcell']==0],bins=25,histtype='step',color='k',density=True)
 axes[0,0].hist(celldata['xloc'][celldata['redcell']==1],bins=25,histtype='step',color='r',density=True)
 axes[0,0].set_title('V1 - X location')

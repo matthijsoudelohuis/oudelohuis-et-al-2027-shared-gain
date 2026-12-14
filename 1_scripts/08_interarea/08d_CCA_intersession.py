@@ -44,261 +44,6 @@ sessions = compute_tuning_wrapper(sessions)
 
 celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 
-#%% Make the 3D figure the cone data:
-fig = plot_PCA_gratings_3D(sessions[0],thr_tuning=0)
-axes = fig.get_axes()
-axes[0].view_init(elev=-45, azim=0, roll=-10)
-axes[0].set_zlim([-5,45])
-# fig.savefig(os.path.join(figdir,'Cone_3D_V1_Original_%s' % sessions[0].sessiondata['session_id'][0] + '.png'), format = 'png')
-
-
-
-#%% 
- #####   #####     #    
-#     # #     #   # #   
-#       #        #   #  
-#       #       #     # 
-#       #       ####### 
-#     # #     # #     # 
- #####   #####  #     # 
-
-#%% 
-ises        = 0
-prePCA      = 200
-
-nOris       = 16
-
-ori         = sessions[ises].trialdata['Orientation']
-oris        = np.sort(pd.Series.unique(sessions[ises].trialdata['Orientation']))
-ori_ind     = [np.argwhere(np.array(ori) == iori)[:, 0] for iori in oris]
-
-pal         = np.tile(sns.color_palette('husl', int(len(oris)/2)), (2, 1))
-        
-idx_V1      = sessions[ises].celldata['roi_name']=='V1'
-idx_PM      = sessions[ises].celldata['roi_name']=='PM'
-
-## Split data into area 1 and area 2:
-X               = sessions[ises].respmat[idx_V1,:].T
-Y               = sessions[ises].respmat[idx_PM,:].T
-
-X               = zscore(X,axis=0)  #Z score activity for each neuron
-Y               = zscore(Y,axis=0)
-
-if prePCA:
-    pca         = PCA(n_components=prePCA)
-    X           = pca.fit_transform(X)
-    Y           = pca.fit_transform(Y)
-
-model = CCA(n_components = 3,scale = False, max_iter = 1000)
-
-Xp,Yp = model.fit_transform(X,Y)
-
-# fig,ax = plt.subplots(1,2,figsize=(8,6))
-fig = plt.figure(figsize=(8,6))
-
-for iarea, (area,ccaproj) in enumerate(zip(['V1','PM'],[Xp,Yp])):
-
-    ax = fig.add_subplot(1, 2, iarea+1, projection='3d')
-
-    # plot orientation separately with diff colors
-    for t, t_type in enumerate(oris):
-        # get all data points for this ori along first PC or projection pairs
-        x = ccaproj.T[0, ori_ind[t]]
-        y = ccaproj.T[1, ori_ind[t]]  # and the second
-        z = ccaproj.T[2, ori_ind[t]]  # and the second
-        # each trial is one dot
-        # ax.scatter(x, y, z, color=pal[t], s=sizes[ori_ind[t]]*6, alpha=0.8)
-        ax.scatter(x, y, z, color=pal[t], s=2, alpha=0.8)
-    # if plotgainaxis:
-        # ax.plot(Xg[0,:],Xg[1,:],Xg[2,:],color='k',linewidth=1)
-    ax.set_xlabel('PC 1')  # give labels to axes
-    ax.set_ylabel('PC 2')
-    ax.set_zlabel('PC 3')
-
-    ax.set_title(area)
-    nticks = 5
-    ax.grid(True)
-    ax.set_facecolor('white')
-    ax.set_xticks(np.linspace(np.percentile(ccaproj[:,0],1),np.percentile(ccaproj[:,0],99),nticks))
-    ax.set_yticks(np.linspace(np.percentile(ccaproj[:,1],1),np.percentile(ccaproj[:,1],99),nticks))
-    ax.set_zticks(np.linspace(np.percentile(ccaproj[:,2],1),np.percentile(ccaproj[:,2],99),nticks))
-    
-    ax.set_xlim(np.percentile(ccaproj[:,0],[1,99]))
-    ax.set_ylim(np.percentile(ccaproj[:,1],[1,99]))
-    ax.set_zlim(np.percentile(ccaproj[:,2],[1,99]))
-    # ax.locator_params(axis='x', nbins=4)
-    # ax.locator_params(axis='y', nbins=4)
-    # ax.locator_params(axis='z', nbins=4)
-
-    ax.set_xticklabels([])
-    ax.set_yticklabels([])
-    ax.set_zticklabels([])
-
-    # Get rid of colored axes planes, remove fill
-    ax.xaxis.pane.fill = False
-    ax.yaxis.pane.fill = False
-    ax.zaxis.pane.fill = False
-
-    # Now set color to white (or whatever is "invisible")
-    ax.xaxis.pane.set_edgecolor('w')
-    ax.yaxis.pane.set_edgecolor('w')
-    ax.zaxis.pane.set_edgecolor('w')
-    # ax.view_init(elev=30, azim=-15, roll=45)
-# plt.tight_layout()
-my_savefig(fig,figdir,'CCA_GR_V1PM_3D_%s' % sessions[ises].sessiondata['session_id'][0],formats=['png'])
-
-
-#%% Fit population gain model:
-ises = 0
-orientations        = sessions[ises].trialdata['Orientation']
-data                = sessions[ises].respmat
-prefori             = sessions[ises].celldata['pref_ori']
-data_hat_poprate    = pop_rate_gain_model(data, orientations)
-
-datasets            = (data,data_hat_poprate)
-fig = plot_respmat(orientations, datasets, ['original','pop rate gain'],prefori)
-
-#%% 
-
- #####   #####     #       #     #    #      ######  #     #       #    #       
-#     # #     #   # #      #     #   ##      #     # ##   ##      # #   #       
-#       #        #   #     #     #  # #      #     # # # # #     #   #  #       
-#       #       #     #    #     #    #      ######  #  #  #    #     # #       
-#       #       #######     #   #     #      #       #     #    ####### #       
-#     # #     # #     #      # #      #      #       #     #    #     # #       
- #####   #####  #     #       #     #####    #       #     #    #     # ####### 
-
-#%% 
-from mvlearn.datasets import sample_joint_factor_model
-from mvlearn.embed import CCA as CCAmv
-from mvlearn.embed import MCCA
-from mvlearn.plotting import crossviews_plot
-
-
-#%% Load an example session: 
-session_list        = np.array(['LPE12223_2024_06_10']) #GR
-# session_list        = np.array(['LPE11622_2024_03_26']) #GR
-sessions,nSessions   = filter_sessions(protocols = 'GR',only_session_id=session_list)
-sessions,nSessions   = filter_sessions(protocols = 'GR',only_all_areas=['V1','PM','AL'])
-for ises in range(nSessions):
-    print(sessions[ises].sessiondata['session_id'][0])
-
-
-#%%  Load data properly:        
-calciumversion = 'deconv'
-for ises in range(nSessions):
-    sessions[ises].load_respmat(load_behaviordata=True, load_calciumdata=True,load_videodata=True,
-                                calciumversion=calciumversion,keepraw=False)
-    
-
-#%%
-areas       = ['V1','PM','AL']
-
-ses         = sessions[0]
-
-prePCA      = 500
-Xs          = []
-trialsort   = []
-for iarea,area in enumerate(areas):
-    idx_N           = ses.celldata['roi_name'] == area
-    idx_N           = np.all((ses.celldata['roi_name'] == area,
-                              ses.celldata['noise_level']<20
-                              ),axis=0)
-
-    X               = ses.respmat[idx_N,:].T
-    X               = zscore(X,axis=0)  #Z score activity for each neuron
-
-    if prePCA:
-        pca         = PCA(n_components=np.min([prePCA,X.shape[1]]))
-        X           = pca.fit_transform(X)
-
-    Xs.append(X)
-
-#%% Multi views:
-reglam = 0.5
-# regularization value of .5 for each view
-mcca = MCCA(n_components=3, regs=reglam)
-
-# the fit-transform method outputs the scores for each view
-cca_scores = mcca.fit_transform(Xs)
-# cca_scores = mcca.fit_transform(Xs[8:])
-crossviews_plot(cca_scores[[0, 1]],
-                title='MCCA scores with regularization (first 2 views shown)',
-                equal_axes=True,
-                scatter_kwargs={'alpha': 0.4, 's': 2.0})
-
-print('Canonical Correlations:')
-print(mcca.canon_corrs(cca_scores))
-
-#%% 
-nOris       = 16
-
-ori         = sessions[0].trialdata['Orientation']
-oris        = np.sort(pd.Series.unique(sessions[0].trialdata['Orientation']))
-ori_ind     = [np.argwhere(np.array(ori) == iori)[:, 0] for iori in oris]
-
-pal         = np.tile(sns.color_palette('husl', int(len(oris)/2)), (2, 1))
-
-nviews = np.shape(cca_scores)[0]
-fig = plt.figure(figsize=(nviews*4,6))
-
-for iarea,area in enumerate(areas):
-    ccaproj     = cca_scores[iarea]
-
-    ax          = fig.add_subplot(1, nviews, iarea+1, projection='3d')
-    # ax          = fig.add_subplot(2, 5, ises+1, projection='3d')
-
-    # plot orientation separately with diff colors
-    for t, t_type in enumerate(oris):
-        # get all data points for this ori along first PC or projection pairs
-        x = ccaproj.T[0, ori_ind[t]]
-        y = ccaproj.T[1, ori_ind[t]]  # and the second
-        z = ccaproj.T[2, ori_ind[t]]  # and the third
-        # each trial is one dot
-        ax.scatter(x, y, z, color=pal[t], s=6, alpha=0.6)
-    # if plotgainaxis:
-        # ax.plot(Xg[0,:],Xg[1,:],Xg[2,:],color='k',linewidth=1)
-    ax.set_xlabel('CCA 1')  # give labels to axes
-    ax.set_ylabel('CCA 2')
-    ax.set_zlabel('CCA 3')
-
-    ax.set_title(area,fontsize=15)
-    nticks = 5
-    ax.grid(True)
-    ax.set_facecolor('white')
-    ax.set_xticks(np.linspace(np.percentile(ccaproj[:,0],1),np.percentile(ccaproj[:,0],99),nticks))
-    ax.set_yticks(np.linspace(np.percentile(ccaproj[:,1],1),np.percentile(ccaproj[:,1],99),nticks))
-    ax.set_zticks(np.linspace(np.percentile(ccaproj[:,2],1),np.percentile(ccaproj[:,2],99),nticks))
-    
-    ax.set_xlim(np.percentile(ccaproj[:,0],[1,99]))
-    ax.set_ylim(np.percentile(ccaproj[:,1],[1,99]))
-    ax.set_zlim(np.percentile(ccaproj[:,2],[1,99]))
-
-    ax.set_xticklabels([])
-    ax.set_yticklabels([])
-    ax.set_zticklabels([])
-
-    # Get rid of colored axes planes, remove fill
-    ax.xaxis.pane.fill = False
-    ax.yaxis.pane.fill = False
-    ax.zaxis.pane.fill = False
-
-    # Now set color to white (or whatever is "invisible")
-    ax.xaxis.pane.set_edgecolor('w')
-    ax.yaxis.pane.set_edgecolor('w')
-    ax.zaxis.pane.set_edgecolor('w')
-
-    if ses.session_id == 'LPE12223_2024_06_10': 
-        ax.view_init(elev=25, azim=55)
-    elif ses.session_id == 'LPE11622_2024_03_26': 
-        ax.view_init(elev=120, azim=-15,roll=60)
-
-plt.tight_layout()
-my_savefig(fig,figdir,'GR_MCCA_V1PMAL_%s.png' % (ses.session_id),formats=['png'])
-
-
-
-
 #%% 
 
 #     #    #      ######  ### ####### #######     #####  #######  #####   #####  ### ####### #     #  #####  
@@ -362,7 +107,7 @@ Xp,Yp = model.fit_transform(X,Y)
 # Xp,Yp = cca_scores
 
 # fig,ax = plt.subplots(1,2,figsize=(8,6))
-fig = plt.figure(figsize=(8,6))
+fig = plt.figure(figsize=(20.3*cm,15.2*cm))
 
 # for iarea, (area,ccaproj) in enumerate(zip(['V1','PM'],[Xp,Yp])):
 for ises, (plottitle,ccaproj) in enumerate(zip(['V1-Session1','V1-Session2'],[Xp,Yp])):
@@ -418,9 +163,9 @@ for ises, (plottitle,ccaproj) in enumerate(zip(['V1-Session1','V1-Session2'],[Xp
     ax.zaxis.pane.set_edgecolor('w')
     # ax.view_init(elev=30, azim=-15, roll=45)
 # plt.tight_layout()
-# my_savefig(fig,figdir,'CCA_GR_V1PM_3D_%s' % sessions[ises].sessiondata['session_id'][0],formats=['png'])
+# my_savefig(fig,figdir,'CCA_GR_V1PM_3D_%s' % sessions[ises].sessiondata['session_id'][0])
 my_savefig(fig,figdir,'CCA_GR_AcrossSession_V1_%s_with_%s' % (sessions[ises1].sessiondata['session_id'][0],
-                                                                sessions[ises2].sessiondata['session_id'][0]),formats=['png'])
+                                                                sessions[ises2].sessiondata['session_id'][0]))
 
 
 #%%
@@ -503,7 +248,7 @@ for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting CCA model
 #%% Make the figure: 
 clrs_sorts = sns.color_palette('tab10',n_colors=nSorts)
 dimticks = np.array([1,5,10,15,20,25,30,35,40,45,50])
-fig,axes = plt.subplots(1,1,figsize=(4,4))
+fig,axes = plt.subplots(1,1,figsize=(10.2*cm,10.2*cm))
 ax = axes
 handles = []
 for isort,sortmethod in enumerate(sortmethods):
@@ -520,7 +265,7 @@ ax.grid(True, which='major', axis='both')
 # ax.grid(True, which='minor', axis='both', linestyle='--', linewidth=0.5)
 sns.despine(fig=fig, top=True, right=True, offset=3,trim=True)
 plt.tight_layout()
-my_savefig(fig,figdir,'CCA_sorts_WithinSession_V1PM_%dsessions' % (nSessions),formats=['png'])
+my_savefig(fig,figdir,'CCA_sorts_WithinSession_V1PM_%dsessions' % (nSessions))
 
 #%% 
 
@@ -626,7 +371,7 @@ print(mcca.canon_corrs(cca_scores))
 
 #%% 
 nviews = np.shape(cca_scores)[0]
-fig = plt.figure(figsize=(nviews*4,6))
+fig = plt.figure(figsize=(nviews*10.2*cm,15.2*cm))
 
 for ises in range(nviews):
     ccaproj     = cca_scores[ises]
@@ -679,10 +424,10 @@ for ises in range(nviews):
     ax.zaxis.pane.set_edgecolor('w')
     # ax.view_init(elev=30, azim=-15, roll=45)
 plt.tight_layout()
-my_savefig(fig,figdir,'GR_CCA_interarea_intersession_%s_%dsessions.png' % (sortmethod,nSessions),formats=['png'])
+my_savefig(fig,figdir,'GR_CCA_interarea_intersession_%s_%dsessions.png' % (sortmethod,nSessions))
 
 #%%
-fig,axes = plt.subplots(1,3,figsize=(11,3))
+fig,axes = plt.subplots(1,3,figsize=(27.9*cm,7.6*cm))
 
 cc = mcca.canon_corrs(cca_scores)
 for icomp in range(3):
@@ -696,4 +441,4 @@ for icomp in range(3):
     ax.set_xticklabels(np.arange(nSessions)+1)
     ax.set_yticklabels(np.arange(nSessions)+1)
 plt.tight_layout()
-my_savefig(fig,figdir,'GR_CCA_CanonCorr_%s_%dsessions.png' % (sortmethod,nSessions),formats=['png'])
+my_savefig(fig,figdir,'GR_CCA_CanonCorr_%s_%dsessions.png' % (sortmethod,nSessions))

@@ -42,7 +42,7 @@ clrs_nl  = sns.color_palette('tab10', nNL)
 #%% Plot R² distributions across models and neurons
 celldata = pd.concat([ses.celldata for ses in sessions])
 bw_adjust = 0.25
-fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+fig, axes = plt.subplots(1, 2, figsize=(30.5*cm,10.2*cm))
 idx_N = np.all((celldata['noise_level']<20,
                 celldata['roi_name']=='V1',
                 # celldata['session_id'].isin([sessions[11].session_id]),
@@ -75,7 +75,7 @@ ax.axhline(0, color='k', lw=0.5, ls=':')
 sns.despine(ax=ax, trim=True, offset=3)
 
 plt.tight_layout()
-# my_savefig(fig, figdir, f'NLfit_R2_distributions_{nSessions}sessions', formats=['png'])
+# my_savefig(fig, figdir, f'NLfit_R2_distributions_{nSessions}sessions')
 
 #%% Scatter: pop_coupling vs fitted gamma across models
 # from sharedgain.utils.corr_lib import filter_sharednan
@@ -84,7 +84,7 @@ idx_N = np.all((celldata['noise_level']<20,
                 # celldata['pop_coupling']>np.percentile(celldata['pop_coupling'],50),
                 ),axis=0)
 ncols = nNL
-fig, axes = plt.subplots(1, ncols, figsize=(ncols * 3, 3), sharex=True, sharey=False)
+fig, axes = plt.subplots(1, ncols, figsize=(ncols*7.6*cm,7.6*cm), sharex=True, sharey=False)
 
 for i, name in enumerate(nl_names):
     ax     = axes[i]
@@ -114,10 +114,10 @@ for i, name in enumerate(nl_names):
 
 plt.suptitle('Population coupling vs fitted γ  (pop-rate scaling)', fontsize=10, y=1.02)
 plt.tight_layout()
-# my_savefig(fig, figdir, f'PopCoupling_vs_gamma_{nSessions}sessions', formats=['png'])
+# my_savefig(fig, figdir, f'PopCoupling_vs_gamma_{nSessions}sessions')
 
 #%% Scatter of linear vs. best model R2
-fig, axes = plt.subplots(1, len(nl_names)-1, figsize=((len(nl_names)-1) * 2, 2),
+fig, axes = plt.subplots(1, len(nl_names)-1, figsize=((len(nl_names)-1)*5.1*cm,5.1*cm),
                          sharex=True, sharey=True)
 for i, name in enumerate(nl_names[1:]):
     ax = axes[i]
@@ -135,6 +135,6 @@ for i, name in enumerate(nl_names[1:]):
 sns.despine(trim=True, offset=3)
 
 plt.tight_layout()
-# my_savefig(fig, figdir, f'NLfit_R2_scatter_{nSessions}sessions', formats=['png'])
+# my_savefig(fig, figdir, f'NLfit_R2_scatter_{nSessions}sessions')
 
 

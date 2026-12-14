@@ -54,7 +54,7 @@ model_ses = compute_signal_noise_correlation([model_ses],filter_stationary=False
 # Plot noise correlations as a function of the difference in preferred orientation
 # for different percentiles of how strongly tuned neurons are
 
-fig,ax = plt.subplots(1,1,figsize=(5,5))
+fig,ax = plt.subplots(1,1,figsize=(12.7*cm,12.7*cm))
 
 tuning_perc_labels = np.linspace(0,100,11)
 tuning_percentiles  = np.percentile(tuning_var,tuning_perc_labels)
@@ -114,7 +114,7 @@ sessions = compute_tuning_wrapper(sessions)
 
 #%% Figure of raw data correlation of population activity, video ME, runspeed, and pupil area:
 lw = 0.25
-fig,ax = plt.subplots(1,1,figsize=(9,3))
+fig,ax = plt.subplots(1,1,figsize=(22.9*cm,7.6*cm))
 
 ax.plot(stats.zscore(np.nanmean(sessions[ises].respmat[sessions[ises].celldata['roi_name']=='V1',:],axis=0)),color='green',linewidth=lw,label='pop. mean V1')
 ax.plot(stats.zscore(np.nanmean(sessions[ises].respmat[sessions[ises].celldata['roi_name']=='PM',:],axis=0)),color='purple',linewidth=lw,label='pop. mean PM')
@@ -131,7 +131,7 @@ plt.tight_layout()
 
 #%% CLOSE UP Figure of raw data correlation of population activity, video ME, runspeed, and pupil area:
 lw = 1
-fig,ax = plt.subplots(1,1,figsize=(9,3))
+fig,ax = plt.subplots(1,1,figsize=(22.9*cm,7.6*cm))
 ax.plot(stats.zscore(np.nanmean(sessions[ises].respmat[sessions[ises].celldata['roi_name']=='V1',:],axis=0)),color='green',linewidth=lw,label='pop. mean V1')
 ax.plot(stats.zscore(np.nanmean(sessions[ises].respmat[sessions[ises].celldata['roi_name']=='PM',:],axis=0)),color='purple',linewidth=lw,label='pop. mean PM')
 ax.plot(stats.zscore(sessions[ises].respmat_videome),color='k',linewidth=lw,label='video ME')
@@ -153,7 +153,7 @@ df = pd.DataFrame({'pop. rate V1':stats.zscore(np.nanmean(sessions[ises].respmat
                     'videome':stats.zscore(sessions[ises].respmat_videome),
                     'pupilarea':stats.zscore(sessions[ises].respmat_pupilarea)})
 
-fig,ax = plt.subplots(1,1,figsize=(3.5,3))
+fig,ax = plt.subplots(1,1,figsize=(8.9*cm,7.6*cm))
 sns.heatmap(df.corr(),ax=ax,cmap='RdBu_r',center=0,vmin=-1,vmax=1,
             cbar_kws={'shrink': 0.5, 'ticks': [-1,0,1]})
 plt.xticks(rotation=45,fontsize=8)
@@ -199,7 +199,7 @@ gain_trials         = poprate - np.nanmean(data,axis=None)
 gain_weights        = np.array([np.corrcoef(poprate,data[n,:])[0,1] for n in range(data.shape[0])])
 
 #%% 
-fig,axes = plt.subplots(1,2,figsize=(6,3))
+fig,axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
 axes[0].hist(gain_trials,bins=25,color='grey')
 axes[0].set_title('Trial gain')
 axes[0].set_xlabel('Pop. rate - mean pop. rate')
@@ -216,7 +216,7 @@ bins_gaintrials = np.linspace(np.min(gain_trials),np.max(gain_trials),nbins)
 bins_gainweights = np.linspace(np.min(gain_weights),np.max(gain_weights),nbins)
 clrs_arealabels = get_clr_area_labeled(arealabels)
 
-fig,axes = plt.subplots(1,2,figsize=(6,3))
+fig,axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
 for ial,arealabel in enumerate(arealabels):
     idx = sessions[ises].celldata['arealabel']==arealabel
     axes[1].hist(gain_weights[idx],bins=bins_gainweights,color=clrs_arealabels[ial],density = True,
@@ -275,7 +275,7 @@ ses.respmat = sessions[ises].respmat - data_hat_poprate
 ses_nogain = compute_signal_noise_correlation([ses],filter_stationary=False,uppertriangular=False)[0]
 
 #%% Show reduction in noise correlation matrix with gain subtraction:
-fig,axes = plt.subplots(1,2,figsize=(11,4))
+fig,axes = plt.subplots(1,2,figsize=(27.9*cm,10.2*cm))
 axes[0].imshow(ses_orig.noise_corr,vmin=-0.05,vmax=0.05,cmap='RdBu_r')
 axes[0].set_xlabel('neuron')
 axes[0].set_ylabel('neuron')
@@ -378,7 +378,7 @@ for ises,ses in tqdm(enumerate(sessions),desc='Fitting PCA and pop gain model on
         EV_nogain[ises,icomp] = var_projected / var_total
 
 #%% 
-fig,ax = plt.subplots(1,1,figsize=(3,3))
+fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 handles = []
 handles.append(shaded_error(ax=ax,x=np.arange(1,ncomps+1),y=EV_orig,color='k'))
 handles.append(shaded_error(ax=ax,x=np.arange(1,ncomps+1),y=EV_nogain,color='r'))
@@ -389,7 +389,7 @@ plt.tight_layout()
 fig.savefig(os.path.join(figdir,'PCA_EV_Original_GainModel' + '.png'), format = 'png')
 
 #%% 
-fig,ax = plt.subplots(1,1,figsize=(3,3))
+fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 handles = []
 handles.append(shaded_error(ax=ax,x=np.arange(1,ncomps+1),y=EV_nogain / EV_orig,color='k'))
 # plt.legend(labels=['original','no gain model'],handles=handles,frameon=False)
@@ -561,7 +561,7 @@ def fitAffine(R, stims, estimate_additive=True):
     for istim,stim in enumerate(u_stims):
         sm[stims==stim,:] = R_mean[istim,:]
 
-    fig,(ax1,ax2) = plt.subplots(1,2,figsize=(8,4))
+    fig,(ax1,ax2) = plt.subplots(1,2,figsize=(20.3*cm,10.2*cm))
     ax1.imshow(R,vmin=np.percentile(R,5),vmax=np.percentile(R,95))
     ax2.imshow(sm,vmin=np.percentile(R,5),vmax=np.percentile(R,95))
 

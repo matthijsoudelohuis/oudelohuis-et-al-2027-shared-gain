@@ -40,7 +40,7 @@ plt.rcParams.update({'font.size': 6,
                     'axes.labelpad': 0.8, 
                     'axes.linewidth': 0.8,     # edge line width
                     
-                    'lines.linewidth': 1,
+                    'lines.linewidth': .6,
                     'lines.linestyle': '-', 
                     
                     'legend.frameon': False,     # if True, draw the legend on a background patch
@@ -63,13 +63,14 @@ plt.rcParams.update({'font.size': 6,
 
 def my_savefig(fig,figdir,filename,formats=['png','pdf']):
     for fmt in formats:
-        fig.savefig(os.path.join(figdir,filename +  '.' + fmt),format = fmt,dpi=600,bbox_inches='tight',transparent=True)
+        fig.savefig(os.path.join(figdir,filename +  '.' + fmt),format = fmt,dpi=600,
+                    bbox_inches='tight',transparent=False)
     # fig.savefig(os.path.join(figdir,filename +  '.png'),format = 'png',dpi=300,bbox_inches='tight',transparent=True)
     # fig.savefig(os.path.join(figdir,filename +  '.pdf'),format = 'pdf',dpi=300,bbox_inches='tight',transparent=True)
 
 
 def shaded_error(x,y,yerror=None,ax=None,center='mean',error='std',color='black',
-                 alpha=0.25,linewidth=2,linestyle='-',label=None):
+                 alpha=0.25,linewidth=.6,linestyle='-',label=None):
     x = np.array(x)
     y = np.array(y)
 
@@ -322,16 +323,19 @@ def add_paired_ttest_results(ax, x,y,pos=[0.2,0.1],fontsize=8):
     ax.text(pos[0],pos[1],'p<%s' % round_pval(p,return_ns=True),transform=ax.transAxes,ha='center',va='center',fontsize=fontsize,color='k') #ax.text(0.2,0.1,'p<0.05',transform=ax.transAxes,ha='center',va='center',fontsize=10,color='red')
 
 def my_legend_strip(ax):
+    """Color each legend text like its series and hide the legend handles and frame."""
     leg = ax.get_legend()
+    # matplotlib >= 3.9 renamed legendHandles -> legend_handles
+    handles = leg.legend_handles if hasattr(leg,'legend_handles') else leg.legendHandles
 
-    for i,t in enumerate(leg.texts):
-        if isinstance(leg.legendHandles[i],matplotlib.lines.Line2D):
-            c = leg.legendHandles[i].get_color()
-        elif isinstance(leg.legendHandles[i],matplotlib.collections.PathCollection):
-            c = leg.legendHandles[i].get_facecolor()
-        # c = leg.legendHandles[i].get_facecolor()
-        t.set_color(c)
-    for handle in leg.legendHandles:
+    for t,handle in zip(leg.texts,handles):
+        if isinstance(handle,matplotlib.lines.Line2D):
+            c = handle.get_color()
+        else: #PathCollection (scatter), Patch (bars, histograms, fills), ...
+            c = handle.get_facecolor()
+            if np.ndim(c) == 2:
+                c = c[0]
+        t.set_color(matplotlib.colors.to_rgb(c)) #drop alpha so text of transparent series stays legible
         handle.set_visible(False)
     leg.get_frame().set_visible(False)
 
@@ -380,7 +384,7 @@ def plot_mean_stim_spatial(ses, sbins, labeled= ['unl','lab'], areas= ['V1','PM'
     nareas      = len(areas)
     clrs_areas  = get_clr_areas(areas)
 
-    fig,axes = plt.subplots(nlabels,nareas,figsize=(nareas*3,nlabels*2.5),sharex=True,sharey=True)
+    fig,axes = plt.subplots(nlabels,nareas,figsize=(nareas*7.6*cm,nlabels*6.3*cm),sharex=True,sharey=True)
     S = len(sbins)
     for ilab,label in enumerate(labeled):
         for iarea, area in enumerate(areas):
@@ -484,7 +488,7 @@ def plot_stim_dec_spatial_proj(X, celldata, trialdata, W, sbins, labeled= ['unl'
     D               = 2
     linestyles      = [':','-']
 
-    fig,axes = plt.subplots(nlabels,nareas,figsize=(nareas*3,nlabels*2.5),sharex=True,sharey=True)
+    fig,axes = plt.subplots(nlabels,nareas,figsize=(nareas*7.6*cm,nlabels*6.3*cm),sharex=True,sharey=True)
     S = len(sbins)
     for ilab,label in enumerate(labeled):
         for iarea, area in enumerate(areas):
@@ -558,7 +562,7 @@ def plot_RRR_R2_arealabels(R2_cv,optim_rank,R2_ranks,arealabelpairs,clrs_arealab
         R2_ranks    = np.diff(R2_ranks,axis=2,prepend=0)
         R2_ranks    = R2_ranks/R2_ranks[0,:,:,:,:][np.newaxis,:,:,:,:]
 
-    fig, axes = plt.subplots(1,3,figsize=(9,2.5))
+    fig, axes = plt.subplots(1,3,figsize=(22.9*cm,6.3*cm))
     nSessions = R2_cv.shape[1]
     arealabelpairs2     = [al.replace('-','-\n') for al in arealabelpairs]
     narealabelpairs     = len(arealabelpairs)
@@ -667,7 +671,7 @@ def plot_RRR_R2_arealabels_paired(R2_cv,optim_rank,R2_ranks,arealabelpairs,clrs_
 
     axlim               = my_ceil(np.nanmax(np.nanmean(meanrankdata,axis=1))*1.1,2)
 
-    fig, axes = plt.subplots(1,3,figsize=(7.5,2.5))
+    fig, axes = plt.subplots(1,3,figsize=(19.1*cm,6.3*cm))
 
     ax = axes[0]
     handles = []

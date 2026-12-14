@@ -73,7 +73,7 @@ def scatter_variance_mean(ax,sessions,varmetric='variance'):
     ax.set_xlim(np.percentile(mean_per_ori,[1,100]))
     ax.set_ylim(np.percentile(va_per_ori,[1,100]))
     # ax.plot([0,ax.get_xlim()[1]],[0,ax.get_ylim()[1]],color='k',lw=1)
-    sns.despine(ax=ax,top=True,right=True,offset=2)
+    sns.despine(ax=ax,top=True,right=True,offset=3)
     return fano_factor
 
 def scatter_fano_popcoupling(ax,celldata):
@@ -84,7 +84,7 @@ def scatter_fano_popcoupling(ax,celldata):
     ax.text(0.6,0.8,'N = %d\nneurons' % (N),transform=ax.transAxes)
     r,pval = pearsonr(celldata['pop_coupling'], celldata['fano_factor'])[:2]
     ax.text(0.1,0.8,'r=%.2f\np=%2.2g' % (r,pval),transform=ax.transAxes, color='k')
-    sns.despine(ax=ax, top=True, right=True, offset=2)
+    sns.despine(ax=ax, top=True, right=True, offset=3)
 
 #%%
 fig, ax = plt.subplots(figsize=(4*cm, 3.7*cm))
@@ -136,7 +136,7 @@ ax.set_yscale('log')
 ax.plot(lims,lims,color='k',lw=.5)
 ax.set_xlim(lims)
 ax.set_ylim(lims)
-sns.despine(fig=fig,top=True,right=True,offset=2)
+sns.despine(fig=fig,top=True,right=True,offset=3)
 
 #%% 
 # idx_N = np.random.choice(np.where(np.all((
@@ -161,7 +161,7 @@ ax.plot(lims,lims,color='k',lw=.5)
 ax.set_xlim(lims)
 ax.set_ylim(lims)
 # ax.plot([0,ax.get_xlim()[1]],[0,ax.get_ylim()[1]],color='k',lw=1)
-sns.despine(fig=fig,top=True,right=True,offset=2)
+sns.despine(fig=fig,top=True,right=True,offset=3)
 
 #%% 
 idx_N = np.all((
@@ -217,5 +217,5 @@ ax.plot(lims,lims,color='k',lw=.5)
 ax.set_xlim(lims)
 ax.set_ylim(lims)
 # ax.plot([0,ax.get_xlim()[1]],[0,ax.get_ylim()[1]],color='k',lw=1)
-sns.despine(fig=fig,top=True,right=True,offset=2)
+sns.despine(fig=fig,top=True,right=True,offset=3)
 

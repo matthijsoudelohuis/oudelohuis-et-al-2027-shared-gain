@@ -109,7 +109,7 @@ respmat_sort = preprocessing.minmax_scale(
 
 respmat_sort = normalize(respmat, 'l2', axis=1)
 
-fig, axes = plt.subplots(1, 2, figsize=(17, 7))
+fig, axes = plt.subplots(1, 2, figsize=(43.2*cm,17.8*cm))
 # fig, axes = plt.subplots(2, 1, figsize=(7, 17))
 
 # axes[0].imshow(respmat_sort[:,:2800], aspect='auto',vmin=-100,vmax=200)
@@ -149,7 +149,7 @@ for area in areas:
         Cols += 1
     Position = range(1, nExamples + 1)  # Create a Position index
 
-    fig = plt.figure(figsize=[18, 9])
+    fig = plt.figure(figsize=[45.7*cm,22.9*cm])
     for i, n in enumerate(example_cells):
         # add every single subplot to the figure with a for loop
         ax = fig.add_subplot(Rows, Cols, Position[i])

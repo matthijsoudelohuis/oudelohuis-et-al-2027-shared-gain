@@ -72,7 +72,7 @@ operating_range = np.array([[0,1],
                             [-.5,3],
                             [-.5,2]])
 
-fig, axes = plt.subplots(3,3,figsize=(6, 6))
+fig, axes = plt.subplots(3,3,figsize=(15.2*cm,15.2*cm))
 axes = axes.flatten()
 x = np.linspace(-10, 10, 100)
 x = np.linspace(-5, 5, 100)
@@ -87,7 +87,7 @@ for i, nonlinearity in enumerate(nonlinearities):
     ax.set_ylabel('Output')
     ax.grid()
 plt.tight_layout()
-sns.despine()
+sns.despine(offset=3)
 # my_savefig(plt.gcf(),figdir,f'{nonlinearity_names[i]}_Nonlinearity_TransferFunction')
 # my_savefig(fig,figdir,f'Tranfer_functions_overview')
 
@@ -103,7 +103,7 @@ nnonlinearities = len(nonlinearities)
 tuninglevels = np.linspace(0.1, 1.0, 5)
 ntuninglevels = len(tuninglevels)
 
-fig, axes = plt.subplots(ntuninglevels, nnonlinearities, figsize=(18, 10), 
+fig, axes = plt.subplots(ntuninglevels, nnonlinearities, figsize=(45.7*cm,25.4*cm), 
                          sharex=True, sharey='col')
 for i, nonlinearity in enumerate(nonlinearities):
     for j, gain in enumerate(tuninglevels):
@@ -129,7 +129,7 @@ for i, nonlinearity in enumerate(nonlinearities):
         ax.set_title(f'{nonlinearity_names[i]} (Gain={gain:.1f})')
         # ax.legend(
 plt.tight_layout()
-sns.despine(fig=fig,right=True,top=True)
+sns.despine(fig=fig,right=True,top=True,offset=3)
 # my_savefig(fig,figdir,'Nonlinearity_Simulation_PopCouplingModel')
 
 #%% Now for each nonlinearity, compare for neurons with high vs low poppulation rate and population coupling:
@@ -143,7 +143,7 @@ npopmodulations = 5
 # popmodulation = np.linspace(0,1,npopmodulations) #simulate different levels of population modulation
 popmodulations = np.linspace(0,0.5,npopmodulations) #simulate different levels of population modulation
 
-fig, axes = plt.subplots(ntuninglevels, npopmodulations, figsize=(18, 10), sharex=True, sharey=True)
+fig, axes = plt.subplots(ntuninglevels, npopmodulations, figsize=(45.7*cm,25.4*cm), sharex=True, sharey=True)
 for ip, popmod in enumerate(popmodulations):
     for ituning, tuning in enumerate(tuninglevels):
         ax = axes[ituning, ip]
@@ -155,7 +155,7 @@ for ip, popmod in enumerate(popmodulations):
         ax.plot(stim, input + popmod, label='High', color='orange')
         ax.set_title(f'{popmod} (Gain={tuning:.1f})')
 plt.tight_layout()
-sns.despine(fig=fig,right=True,top=True)
+sns.despine(fig=fig,right=True,top=True,offset=3)
 # my_savefig(fig,figdir,'Nonlinearity_Simulation_PopCouplingModel')
 
 #%% Plotting:
@@ -180,7 +180,7 @@ poprates = np.linspace(0,1,npoprates) #simulate different levels of population m
 clrs_popcoupling    = sns.color_palette('viridis',npoprates)
 
 for inonlin, nonlinearity in enumerate(nonlinearities):
-    fig, axes = plt.subplots(ntuninglevels, npopcouplings, figsize=(10, 8), sharex=True, sharey=True)
+    fig, axes = plt.subplots(ntuninglevels, npopcouplings, figsize=(25.4*cm,20.3*cm), sharex=True, sharey=True)
 
     for ipc, popcoupling in enumerate(popcouplings):
         for ituning, tuning in enumerate(tuninglevels):
@@ -205,7 +205,7 @@ for inonlin, nonlinearity in enumerate(nonlinearities):
             plt.suptitle(nonlinearity_names[inonlin])
             # ax.legend(
     plt.tight_layout()
-    sns.despine(fig=fig,right=True,top=True)
+    sns.despine(fig=fig,right=True,top=True,offset=3)
     my_savefig(fig,figdir,f'Simulation_TuningCurve_HeterogeneousPopCoupling_Model_{nonlinearity_names[inonlin]}')
 
 #%% 
@@ -221,7 +221,7 @@ def visualize_tuning_curve_with_popcoupling(tuning=1.0, offset=0.0, popmod = 0.3
     x_stim = np.linspace(xmin, xmax-0.5, nstim)
     x_stim_input = tuning_input(x_stim, pref=0.0, width=1.0, gain=tuning) + offset
 
-    fig, axes = plt.subplots(1, 4, figsize=(12, 3))
+    fig, axes = plt.subplots(1, 4, figsize=(30.5*cm,7.6*cm))
     ax = axes[0]
     ax.plot(x,x_input,color='black',lw=1.5,linestyle='-')
     ax.plot(x,x_input+popmod,color='black',lw=0.5,linestyle='--')
@@ -298,7 +298,7 @@ def visualize_tuning_curve_with_popcoupling(tuning=1.0, offset=0.0, popmod = 0.3
     ax.set_ylabel('High')
     ax.set_title('Modulated response')
     plt.tight_layout()
-    sns.despine(fig=fig,right=True,top=True)
+    sns.despine(fig=fig,right=True,top=True,offset=3)
     return fig
 
 #%%

@@ -155,7 +155,7 @@ model = CCA(n_components = 6,scale = False, max_iter = 1000)
 Xp,Yp = model.fit_transform(X,Y)
 
 # fig,ax = plt.subplots(1,2,figsize=(8,6))
-fig = plt.figure(figsize=(8,6))
+fig = plt.figure(figsize=(20.3*cm,15.2*cm))
 
 projs = np.array([0,1,2])
 # projs = np.array([3,4,5])
@@ -214,9 +214,9 @@ for ises, (plottitle,ccaproj) in enumerate(zip(['V1-Mouse','V1-Monkey'],[Xp,Yp])
     # ax.view_init(elev=0, azim=0, roll=0)
 
 # my_savefig(fig,figdir,'CCA_highdim_GR_AcrossSpecies_%ssort_V1_%s_with_%s' % (sortmethod,sessions[ises1].session_id,
-                                                                # sessions[ises2].session_id),formats=['png'])
+                                                                # sessions[ises2].session_id))
 
 my_savefig(fig,figdir,'CCA_GR_AcrossSpecies_%ssort_V1_%s_with_%s' % (sortmethod,sessions[ises1].session_id,
-                                                                sessions[ises2].session_id),formats=['png'])
+                                                                sessions[ises2].session_id))
 
 #%% 

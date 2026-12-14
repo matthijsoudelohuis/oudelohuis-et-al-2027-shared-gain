@@ -91,7 +91,7 @@ for iPopRateBin in range(nPopRateBins):
 #%% 
 clrs_popcoupling    = sns.color_palette('viridis',nPopRateBins)
 
-fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(15,2.5),sharey=True,sharex=True)
+fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(38.1*cm,6.3*cm),sharey=True,sharex=True)
 for iPopCouplingBin in range(nPopCouplingBins):
     ax = axes[iPopCouplingBin]
     idx_popcoupling = np.all((
@@ -110,13 +110,13 @@ for iPopCouplingBin in range(nPopCouplingBins):
     ax.set_xlabel('Orientation',fontsize=9)
     # ax.set_ylabel('Neuron',fontsize=9)
     ax.tick_params(axis='x', labelrotation=45)
-sns.despine(fig=fig, top=True, right=True, offset=1,trim=True)
+sns.despine(fig=fig, top=True, right=True, offset=3,trim=True)
 
 #%% 
 clrs_popcoupling    = sns.color_palette('viridis',nPopRateBins)
 ngOSIbins           = 5
 binedges_gOSI       = np.percentile(sessions[ises].celldata['gOSI'],np.linspace(0,100,ngOSIbins+1))
-fig,axes = plt.subplots(ngOSIbins,nPopCouplingBins,figsize=(10,10),sharey=True,sharex=True)
+fig,axes = plt.subplots(ngOSIbins,nPopCouplingBins,figsize=(25.4*cm,25.4*cm),sharey=True,sharex=True)
 for igOSIbin in range(ngOSIbins):
     for iPopCouplingBin in range(nPopCouplingBins):
         # ax = axes[igOSIbin,iPopCouplingBin]
@@ -139,7 +139,7 @@ for igOSIbin in range(ngOSIbins):
             ax.set_xlabel('Orientation',fontsize=9)
         # ax.set_ylabel('Neuron',fontsize=9)
         ax.tick_params(axis='x', labelrotation=45)
-sns.despine(fig=fig, top=True, right=True, offset=1,trim=True)
+sns.despine(fig=fig, top=True, right=True, offset=3,trim=True)
 
 #%%
 # Problematic: population rate bin is defined not by the selection, but based on the above which is all neurons together, etc.
@@ -154,7 +154,7 @@ percspacing     = 2 #bins chosen to have approx equal number of points
 # bins            = bins[bins>0] #remove duplicate bins at 0
 # bincenters      = (bins[:-1]+bins[1:])/2 #get bin centers
 
-fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(nPopCouplingBins*3,3),sharex=True,sharey=True)
+fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(nPopCouplingBins*7.6*cm,7.6*cm),sharex=True,sharey=True)
 
 for iPopCouplingBin in range(nPopCouplingBins):
     ax = axes[iPopCouplingBin]
@@ -230,7 +230,7 @@ percspacing     = 5 #bins chosen to have approx equal number of points
 ngOSIbins           = 5
 binedges_gOSI       = np.percentile(sessions[ises].celldata['gOSI'],np.linspace(0,100,ngOSIbins+1))
 
-fig,axes = plt.subplots(ngOSIbins,nPopCouplingBins,figsize=(nPopCouplingBins*3,3*ngOSIbins),sharex=True,sharey=True)
+fig,axes = plt.subplots(ngOSIbins,nPopCouplingBins,figsize=(nPopCouplingBins*7.6*cm,7.6*ngOSIbins*cm),sharex=True,sharey=True)
 
 for iPopCouplingBin in range(nPopCouplingBins):
     for igOSIbin in range(ngOSIbins):
@@ -415,7 +415,7 @@ for modelversion in modelversions:
 idx_N = ses.celldata['tuning_var'] > 0.01
 # idx_N = ses.celldata['OSI'] > 0.5
 
-fig,axes = plt.subplots(1,2+nmodels,figsize=(10+5*nmodels,5))
+fig,axes = plt.subplots(1,2+nmodels,figsize=((10+5*nmodels)*2.54*cm,12.7*cm))
 axes[0].imshow(Y[idx_N,:],aspect='auto',vmin=-0.5,vmax=0.5)
 axes[1].imshow(T[idx_N,:],aspect='auto',vmin=-0.5,vmax=0.5)
 axes[0].set_title('Raw')
@@ -424,13 +424,13 @@ axes[1].set_title('Tuned')
 for i in range(nmodels):
     axes[i+2].imshow(Y_hat[idx_N,:,i],aspect='auto',vmin=-0.5,vmax=0.5)
     axes[i+2].set_title(modelversions[i])
-my_savefig(fig,figdir,'Heatmap_AffineModel_SingleNeuron_GR_%ssession' % ses.session_id,formats=['png'])
+my_savefig(fig,figdir,'Heatmap_AffineModel_SingleNeuron_GR_%ssession' % ses.session_id)
 
 #%% 
 idx_N = ses.celldata['tuning_var'] > 0.01
 
 clrs = sns.color_palette('colorblind',nmodels)
-fig,ax = plt.subplots(1,1,figsize=(nmodels*0.8,3))
+fig,ax = plt.subplots(1,1,figsize=(nmodels*2*cm,7.6*cm))
 sns.violinplot(data=model_R2[:,idx_N].T,ax=ax,palette=clrs,inner="box",scale='width',linewidth=1,cut=0)
 for r2 in np.linspace(0,1,6):
     ax.axhline(r2,color='black',linestyle='--',alpha=0.5,zorder=-1)
@@ -440,7 +440,7 @@ ax.set_xticks(range(nmodels))
 sns.despine(fig=fig, top=True, right=True, offset=3,trim=True)
 ax.set_xticklabels([v if i != np.argmax(np.nanmean(model_R2[:,idx_N],axis=1)) else '*'+v for i,v in enumerate(modelversions)],
                    rotation=45,ha='right',fontsize=9)
-my_savefig(fig,figdir,'R2_AffineModel_SingleNeuron_GR_%ssession' % ses.session_id,formats=['png'])
+my_savefig(fig,figdir,'R2_AffineModel_SingleNeuron_GR_%ssession' % ses.session_id)
 
 print('Mean R2 for:')
 for i in range(nmodels):
@@ -570,14 +570,14 @@ sessions = fitAffine_GR_singleneuron_split(sessions,radius=500,perc=50)
 
 
 #%% 
-fig,axes = plt.subplots(1,2,figsize=(8,4))
+fig,axes = plt.subplots(1,2,figsize=(20.3*cm,10.2*cm))
 sns.histplot(data=sessions[ises].celldata,x='aff_alpha_grsplit',color='green',element="step",
              common_norm=False,ax=axes[0],stat="density",hue='arealabel')
 sns.histplot(data=sessions[ises].celldata,x='aff_beta_grsplit',color='blue',element="step",
              common_norm=False,ax=axes[1],stat="density",hue='arealabel')
 axes[0].set_title('Mult')
 axes[1].set_title('Add')
-my_savefig(fig,figdir,'AffineModelCoefHist_SingleNeuron_GR_%ssession' % sessions[ises].session_id,formats=['png'])
+my_savefig(fig,figdir,'AffineModelCoefHist_SingleNeuron_GR_%ssession' % sessions[ises].session_id)
 
 #%% 
 celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)

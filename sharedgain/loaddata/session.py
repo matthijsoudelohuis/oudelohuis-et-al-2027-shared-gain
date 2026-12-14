@@ -100,6 +100,8 @@ class Session():
                 self.calciumdata = my_highpass_filter(data = self.calciumdata, cutoff = filter_hp, fs=self.sessiondata['fs'][0])
 
             assert(np.shape(self.calciumdata)[1]==np.shape(self.celldata)[0]), 'Dimensions of calciumdata and celldata do not match, %s %s' % (np.shape(self.calciumdata)[1],np.shape(self.celldata)[0])
+    
+            self.calciumdata = self.calciumdata / self.celldata['meanF'].to_numpy()[None,:]
 
         if load_calciumdata and load_behaviordata:
             # Get interpolated values for behavioral variables at imaging frame rate:

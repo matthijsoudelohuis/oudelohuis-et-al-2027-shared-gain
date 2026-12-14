@@ -79,7 +79,7 @@ sessions_nogain     = compute_signal_noise_correlation(sessions_nogain,filter_st
 # sessions       = compute_signal_noise_correlation(sessions,filter_stationary=False,uppertriangular=False)
 
 #%% Show reduction in noise correlation matrix with gain subtraction:
-fig,axes = plt.subplots(1,2,figsize=(11,4))
+fig,axes = plt.subplots(1,2,figsize=(27.9*cm,10.2*cm))
 axes[0].imshow(sessions_orig[0].noise_corr,vmin=0,vmax=0.05)
 axes[1].imshow(sessions_nogain[0].noise_corr,vmin=0,vmax=0.05)
 
@@ -142,7 +142,7 @@ for ises in range(nSessions):
 clrs    = ['black','blue','red']
 perc_labels = ['All','Bottom ' + str(extremefrac) + '%\n tuned','Top ' + str(extremefrac) + '%\n tuned',]
 
-fig,ax = plt.subplots(1,1,figsize=(3.5,3))
+fig,ax = plt.subplots(1,1,figsize=(8.9*cm,7.6*cm))
 iap = 0
 handles = []
 handles.append(shaded_error(ax=ax,x=oris,y=data[:,iap,:,0].squeeze(),center='mean',error='std',color=clrs[0]))
@@ -156,13 +156,13 @@ ax.legend(handles,perc_labels,frameon=False,loc='upper right',fontsize=8)
 sns.despine(trim=False,top=True,right=True,offset=3)
 ax.set_xticks(oris[::2],oris[::2].astype(int),rotation=45)
 plt.tight_layout()
-my_savefig(fig, figdir, 'NC_deltaOri_V1_tuningperc', formats = ['png'])
+my_savefig(fig, figdir, 'NC_deltaOri_V1_tuningperc')
 # plt.savefig(os.path.join(figdir,'PairwiseCorrelations','NC_deltaOri_V1_tuningperc' + '.png'), format = 'png')
 
 #%% Show within and across area tuning dependent correlations:
 clrs_areapairs = get_clr_area_pairs(areapairs)
 
-fig,ax = plt.subplots(1,1,figsize=(3.5,3))
+fig,ax = plt.subplots(1,1,figsize=(8.9*cm,7.6*cm))
 handles  = []
 for iap,areapair in enumerate(areapairs):
     handles.append(shaded_error(ax=ax,x=oris,y=data[:,iap,:,0].squeeze(),center='mean',error='sem',color=clrs_areapairs[iap]))
@@ -176,7 +176,7 @@ ax.legend(handles,areapairs,frameon=False,loc='upper right')
 sns.despine(trim=False,top=True,right=True,offset=3)
 ax.set_xticks(oris[::2],oris[::2].astype(int),rotation=45)
 plt.tight_layout()
-my_savefig(fig, figdir, 'NC_deltaOri_areapairs', formats = ['png'])
+my_savefig(fig, figdir, 'NC_deltaOri_areapairs')
 
 #%% #########################################################################################
 data = np.empty((nSessions,len(oris),2)) #for each session, combination of delta pref store the mean noise corr for all and for with and without gain subtraction
@@ -196,7 +196,7 @@ for ises in range(nSessions):
 #%% Subtracting gain removes tuning-dependent noise correlations:
 clrs = sns.color_palette('husl', 2)
 clrs = ['black','grey']
-fig,ax = plt.subplots(1,1,figsize=(3.5,3))
+fig,ax = plt.subplots(1,1,figsize=(8.9*cm,7.6*cm))
 
 handles = []
 for imodel,model in enumerate(['orig','no gain']):
@@ -285,7 +285,7 @@ for ises in range(nSessions):
 ises = 8
 tunethr = 0.5
 
-fig,axes = plt.subplots(1,2,figsize=(8,4))
+fig,axes = plt.subplots(1,2,figsize=(20.3*cm,10.2*cm))
 
 # idx_N = np.outer(sessions[ises].celldata['gOSI']>tunethr,sessions[ises].celldata['gOSI']>tunethr)
 idx_N = np.outer(sessions[ises].celldata['OSI']>tunethr,sessions[ises].celldata['OSI']>tunethr)
@@ -339,7 +339,7 @@ for ises in range(nSessions):
 
 #%% 
 cmaplim = 0.5
-fig,axes = plt.subplots(1,nAreaPairs,figsize=(nAreaPairs*3,3))
+fig,axes = plt.subplots(1,nAreaPairs,figsize=(nAreaPairs*7.6*cm,7.6*cm))
 for iareapair,areapair in enumerate(areapairs):
     ax = axes[iareapair]
     pcm = ax.pcolor(X,Y,np.nanmean(data[:,iareapair,:,:],axis=0),vmin=-cmaplim,vmax=cmaplim,cmap='bwr') #np.nanmean(data[:,iareapair,:,:],vmin=-0.7,vmax=0.7,cmap='bwr')
@@ -358,7 +358,7 @@ for iareapair,areapair in enumerate(areapairs):
         # cb.set_label('Noise correlation',fontsize=6,loc='center')
 sns.despine(fig=fig, top=True, right=True,offset=3)
 fig.tight_layout()
-my_savefig(fig,figdir,'GR_Signal_Coupling_NC_Areapairs_%dsessions' % (nSessions), formats = ['png'])
+my_savefig(fig,figdir,'GR_Signal_Coupling_NC_Areapairs_%dsessions' % (nSessions))
 
 
 
@@ -396,7 +396,7 @@ sort_idx_trials = np.lexsort((poprate2, oris2))[::-1]
 respmat_res2 = respmat_res2[:,sort_idx_trials]
 oris2 = oris2[sort_idx_trials]
 
-fig,axes = plt.subplots(1,2,figsize=(8,4))
+fig,axes = plt.subplots(1,2,figsize=(20.3*cm,10.2*cm))
 axes[0].imshow(respmat_res1,vmin=0,vmax=100,aspect='auto')
 axes[1].imshow(respmat_res2,vmin=0,vmax=100,aspect='auto')
 
@@ -453,7 +453,7 @@ plt.plot(oris,data[iap,:])
 #%% Noise correlations across V1-PM from different sessions:
 clrs = sns.color_palette('husl', 2)
 clrs = ['black','grey']
-fig,ax = plt.subplots(1,1,figsize=(3,3))
+fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 iap = 2
 handles = []
 ax.plot(oris,data[iap,:].squeeze(),color=clrs_areapairs[iap],lw=2)
@@ -464,10 +464,10 @@ ax.set_title('Noise correlations across V1 and PM from different \nsessions when
              fontsize=11)
 # ax.legend(frameon=False,loc='upper right')
 ax_nticks(ax,3)
-sns.despine(top=True,right=True,offset=5)
+sns.despine(top=True,right=True,offset=3)
 ax.set_xticks(oris[::2],oris[::2].astype(int),rotation=45)
 plt.tight_layout()
-my_savefig(fig, figdir, 'NC_deltaOri_V1-PM_diffses', formats = ['png'])
+my_savefig(fig, figdir, 'NC_deltaOri_V1-PM_diffses')
 
 # plt.savefig(os.path.join(figdir,'PairwiseCorrelations','NC_deltaOri_subgainmodel' + '.png'), format = 'png')
 
@@ -523,7 +523,7 @@ for ises,ses in enumerate(sessions):
 
 #%% ##### Plot orientation tuned response for different quantiles of population rate and coupling
 clrs_popcoupling = sns.color_palette('magma',npopratequantiles)
-fig, axes = plt.subplots(ntuningquantiles,npopcouplingquantiles,figsize=(npopcouplingquantiles*2.5,ntuningquantiles*2.5),sharey=True,sharex=True)
+fig, axes = plt.subplots(ntuningquantiles,npopcouplingquantiles,figsize=(npopcouplingquantiles*6.3*cm,ntuningquantiles*6.3*cm),sharey=True,sharex=True)
 # ax = axes
 for iqrpopcoupling in range(npopcouplingquantiles):
     for iqrtuning in range(len(tuningquantiles)-1):
@@ -535,11 +535,11 @@ for iqrpopcoupling in range(npopcouplingquantiles):
         ax.set_title('Coupling quantile %d' % (iqrpopcoupling+1),fontsize=10)
 # axes[2].set_xlabel('Orientation (deg)')
 # axes[0].set_ylabel('Z-scored response')
-sns.despine(top=True,right=True,offset=5)
+sns.despine(top=True,right=True,offset=3)
 # for ax in axes: 
     # ax.set_xticks(oris[::2],oris[::2].astype(int),rotation=45)
 plt.tight_layout()
-my_savefig(fig, figdir, 'GainResponse_prefOri_coupling_tuning_quantiles', formats = ['png'])
+my_savefig(fig, figdir, 'GainResponse_prefOri_coupling_tuning_quantiles')
 
 
 #%% 
@@ -556,11 +556,11 @@ my_savefig(fig, figdir, 'GainResponse_prefOri_coupling_tuning_quantiles', format
 #     ax.set_title('Coupling quantile %d' % (iqrpopcoupling+1),fontsize=10)
 # axes[2].set_xlabel('Orientation (deg)')
 # axes[0].set_ylabel('Z-scored response')
-# sns.despine(top=True,right=True,offset=5)
+# sns.despine(top=True,right=True,offset=3)
 # for ax in axes: 
 #     ax.set_xticks(oris[::2],oris[::2].astype(int),rotation=45)
 # plt.tight_layout()
-# my_savefig(fig, figdir, 'GainResponse_prefOri_coupling_quantiles', formats = ['png'])
+# my_savefig(fig, figdir, 'GainResponse_prefOri_coupling_quantiles')
 
 
 
@@ -574,7 +574,7 @@ def plot_noise_pair(ses,sourcecell,targetcell):
     pal = np.tile(sns.color_palette('husl', int(len(oris)/2)),(2,1))
 
     # fig,axes = plt.subplots(1,3,figsize=(10,3))
-    fig,axes = plt.subplots(2,2,figsize=(6,6))
+    fig,axes = plt.subplots(2,2,figsize=(15.2*cm,15.2*cm))
 
     for iN,N in enumerate([sourcecell,targetcell]):
         ax = axes[iN,0]
@@ -618,7 +618,7 @@ def plot_noise_pair(ses,sourcecell,targetcell):
     ax.text(0.1,0.8,'r= %1.2f' % ses.noise_corr[sourcecell,targetcell],transform=ax.transAxes,ha='center',va='center',fontsize=10,color='k')
     # ax.text(250,250,r'NC = %1.2f' % ses.noise_corr[sourcecell,targetcell])
 
-    sns.despine(fig=fig, top=True, right=True, offset=5,trim=True)
+    sns.despine(fig=fig, top=True, right=True, offset=3,trim=True)
     plt.tight_layout()
     return fig
 
@@ -639,7 +639,7 @@ sourcecell,targetcell = sourcecells[random_cell],targetcells[random_cell]
 [sessions[ises].meanresp_orig,sessions[ises].respmat_res] = mean_resp_gr(sessions[ises])
 
 fig = plot_noise_pair(sessions[ises],sourcecell,targetcell)
-my_savefig(fig, os.path.join(figdir,'NoiseCorrelations'), 'NC_example_orthotuning_%s_cell%d_%d' % (sessions[ises].session_id,sourcecell,targetcell), formats = ['png']) 
+my_savefig(fig, os.path.join(figdir,'NoiseCorrelations'), 'NC_example_orthotuning_%s_cell%d_%d' % (sessions[ises].session_id,sourcecell,targetcell)) 
 
 #%% Find a neuron pair that is strongly tuned, has similar tuning pref and has negative correlation
 ises = 0
@@ -653,7 +653,7 @@ random_cell = np.random.choice(len(sourcecells))
 sourcecell,targetcell = sourcecells[random_cell],targetcells[random_cell]
 
 fig = plot_noise_pair(sessions[ises],sourcecell,targetcell)
-my_savefig(fig, os.path.join(figdir,'NoiseCorrelations'), 'NC_example_isotuning_%s_cell%d_%d' % (sessions[ises].session_id,sourcecell,targetcell), formats = ['png']) 
+my_savefig(fig, os.path.join(figdir,'NoiseCorrelations'), 'NC_example_isotuning_%s_cell%d_%d' % (sessions[ises].session_id,sourcecell,targetcell)) 
 
 #%%
 oris = np.arange(0,360,22.5)
@@ -664,7 +664,7 @@ idx_N   = np.where((np.sum(sessions[ises].respmat>0,axis=0) / len(sessions[ises]
 
 idx_N = np.random.choice(idx_N,2,replace=False)
 
-fig,axes = plt.subplots(2,2,figsize=(6,6))
+fig,axes = plt.subplots(2,2,figsize=(15.2*cm,15.2*cm))
 
 for iN,N in enumerate(idx_N):
     for iori,ori in enumerate(oris[:2]):

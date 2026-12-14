@@ -16,6 +16,14 @@ params = dict(
             tresp_start = 0, #Time window start for response calculation and analyzing residual activity
             tresp_end   = 1.2,
 
+            popcoupling_version = 'radius_500', # 'allfast','radius_500' or 'radius_1000' or 'radius_2000' or 'radius_3000' or 'radius_4000' or 'radius_5000' or 'radius_6000' or 'radius_7000' or 'radius_8000' or 'radius_9000' or 'radius_10000'
+            npopcoupling_bins = 5, #number of bins to use for population coupling calculation
+            npoprate_bins = 5, #number of bins to use for population rate calculation
+
+            # Locomotion: trial classification by mean running speed in the response window
+            thr_still   = 0.5, #max running speed for still trials
+            thr_moving  = 1,   #min running speed for moving (running) trials
+
             # Parameters for session and neuron selection:
             filter_nearby = True,
             radius = 50, # distance in um to look for nearby cells

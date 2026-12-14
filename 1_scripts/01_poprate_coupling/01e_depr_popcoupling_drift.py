@@ -1,6 +1,7 @@
 
 #%% Import libs:
 import os
+from sharedgain.utils.plot_lib import cm #figure sizes in cm
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -14,10 +15,9 @@ from sharedgain.utils.tuning import *
 from sharedgain.utils.params import params
 from sharedgain.paths import pipeline_dir
 
-figdir = pipeline_dir('02c_popcoupling_drift','out')
+figdir = pipeline_dir('01e_depr_popcoupling_drift','out')
 
 #%% #############################################################################
-
 sessions,nSessions   = filter_sessions(protocols = ['GR'])
 
 sessiondata = pd.concat([ses.sessiondata for ses in sessions]).reset_index(drop=True)
@@ -148,7 +148,7 @@ celldata = pd.concat([ses.celldata for ses in sessions],axis=0)
 #%% 
 percthr = 50
 histres = 5
-fig,axes = plt.subplots(1,4,figsize=(12,3))
+fig,axes = plt.subplots(1,4,figsize=(30.5*cm,7.6*cm))
 
 ax = axes[0]
 idx_N_low = np.all((celldata['noise_level']<20,
@@ -242,12 +242,12 @@ ax.plot(xs,ys,color='black',lw=2,linestyle='--') #,color=clrsises],alpha=0.5)
 ax.text(0.6,0.6,'r=%1.2f, p=%1.2e' % (r_value,p_value),transform=plt.gca().transAxes)
 ax.set_ylim([0,25])
 plt.tight_layout()
-sns.despine(fig=fig,trim=True,top=True,right=True,offset= 5)
-my_savefig(fig,figdir,'PO_drift_vs_popcoupling_%dsessions' % (nSessions),formats=['png'])
+sns.despine(fig=fig,trim=True,top=True,right=True,offset=3)
+my_savefig(fig,figdir,'PO_drift_vs_popcoupling_%dsessions' % (nSessions))
 
 #%% 
 percthr = 50
-fig,axes = plt.subplots(1,1,figsize=(4,3))
+fig,axes = plt.subplots(1,1,figsize=(10.2*cm,7.6*cm))
 ax = axes
 xvar = 'pop_coupling'
 yvar = 'sig_corr_startend'
@@ -303,7 +303,7 @@ ax.set_ylim([0,1])
 ax.set_xlabel('Population Coupling')
 ax.set_ylabel('Signal Correlation\n(Start-End)')
 plt.tight_layout()
-sns.despine(fig=fig,trim=True,top=True,right=True,offset= 5)
-my_savefig(fig,figdir,'SigCorr_vs_popcoupling_%dsessions' % (nSessions),formats=['png'])
+sns.despine(fig=fig,trim=True,top=True,right=True,offset=3)
+my_savefig(fig,figdir,'SigCorr_vs_popcoupling_%dsessions' % (nSessions))
 
 

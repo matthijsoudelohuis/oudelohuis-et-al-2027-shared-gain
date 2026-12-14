@@ -356,7 +356,7 @@ bin_dist_data_ses[bin_dist_count_ses<min_counts] = np.nan
 data_mean   = np.nanmean(bin_dist_data_ses,axis=0)
 data_error  = np.nanstd(bin_dist_data_ses,axis=0) / np.sqrt(np.shape(bin_dist_data_ses)[0])
 
-fig,axes    = plt.subplots(nSessions,len(areapairs),figsize=(2*len(areapairs),nSessions*2),
+fig,axes    = plt.subplots(nSessions,len(areapairs),figsize=(5.1*len(areapairs)*cm,nSessions*5.1*cm),
                            sharex=True,sharey=True)
 for ises,ses in enumerate(sessions):
     ilp = 0
@@ -457,7 +457,7 @@ bindimlabels = np.array(['Dim1','Dim2-5','Dim6-10','Dim11-15','Dim16-20'],dtype=
 ilp = 0
 ipp = 0
 clrs = sns.color_palette('Spectral',len(bindims))
-fig,axes = plt.subplots(1,nareapairs,figsize=(9,3),sharex=True,sharey=True)
+fig,axes = plt.subplots(1,nareapairs,figsize=(22.9*cm,7.6*cm),sharex=True,sharey=True)
 for iap in range(nareapairs):
     ax = axes[iap]
     # ax.plot(range(n_components),np.nanmean(R2_RF_COV,axis=(0,2,3,4)))
@@ -486,7 +486,7 @@ ilp = 0
 ipp = 0
 n_components = 15
 clrs = sns.color_palette('Spectral',n_components)
-fig,axes = plt.subplots(1,nareapairs,figsize=(9,3),sharex=True,sharey=True)
+fig,axes = plt.subplots(1,nareapairs,figsize=(22.9*cm,7.6*cm),sharex=True,sharey=True)
 for iap in range(nareapairs):
     ax = axes[iap]
     # ax.plot(range(n_components),np.nanmean(R2_RF_COV,axis=(0,2,3,4)))
@@ -515,7 +515,7 @@ ilp = 0
 ipp = 0
 n_components = 20
 clrs = sns.color_palette('viridis',n_components)
-fig,axes = plt.subplots(nSessions,nareapairs,figsize=(nareapairs*2,nSessions*2),sharex=True,sharey=True)
+fig,axes = plt.subplots(nSessions,nareapairs,figsize=(nareapairs*5.1*cm,nSessions*5.1*cm),sharex=True,sharey=True)
 for iap in range(nareapairs):
     for ises in range(nSessions):
         ax = axes[ises,iap]
@@ -547,7 +547,7 @@ my_savefig(fig,figdir,'CrossArea_Spatial_Cov_RF_%d_indiv_sessions' % (nSessions)
 ilp = 0
 ipp = 0
 clrs = sns.color_palette('Spectral',len(bindims))
-fig,axes = plt.subplots(1,nareapairs,figsize=(9,3),sharex=True,sharey=True)
+fig,axes = plt.subplots(1,nareapairs,figsize=(22.9*cm,7.6*cm),sharex=True,sharey=True)
 for iap in range(nareapairs):
     ax = axes[iap]
     # ax.plot(range(n_components),np.nanmean(R2_RF_COV,axis=(0,2,3,4)))
@@ -577,7 +577,7 @@ ilp = 0
 ipp = 0
 n_components = 20
 clrs = sns.color_palette('Spectral',n_components)
-fig,axes = plt.subplots(1,nareapairs,figsize=(9,3),sharex=True,sharey=True)
+fig,axes = plt.subplots(1,nareapairs,figsize=(22.9*cm,7.6*cm),sharex=True,sharey=True)
 for iap in range(nareapairs):
     ax = axes[iap]
     # ax.plot(range(n_components),np.nanmean(R2_RF_COV,axis=(0,2,3,4)))
@@ -622,7 +622,7 @@ ilp = 0
 # clrs = sns.color_palette('Spectral',len(bindims))
 clrs_projpairs = get_clr_labelpairs(projpairs)
 
-fig,axes = plt.subplots(len(bindims),nareapairs,figsize=(2*nareapairs,2*len(bindims)),sharex=True,sharey=True)
+fig,axes = plt.subplots(len(bindims),nareapairs,figsize=(5.1*nareapairs*cm,5.1*len(bindims)*cm),sharex=True,sharey=True)
 for iap in range(nareapairs):
     for ibdim,bdim in enumerate(bindims):
         ax = axes[ibdim,iap]
@@ -648,14 +648,14 @@ ax.set_xlim([0,45])
 ax.set_ylim([-0.05,0.15])
 sns.despine(top=True,right=True,offset=3)
 plt.tight_layout()
-my_savefig(fig,figdir,'CrossArea_Spatial_Cov_RF_%dsessions_projpairs' % (nSessions),formats=['png'])
+my_savefig(fig,figdir,'CrossArea_Spatial_Cov_RF_%dsessions_projpairs' % (nSessions))
 
 #%% 
 ilp = 0
 # clrs = sns.color_palette('Spectral',len(bindims))
 clrs_projpairs = get_clr_labelpairs(projpairs)
 
-fig,axes = plt.subplots(len(bindims),nareapairs,figsize=(2*nareapairs,2*len(bindims)),sharex=True,sharey=True)
+fig,axes = plt.subplots(len(bindims),nareapairs,figsize=(5.1*nareapairs*cm,5.1*len(bindims)*cm),sharex=True,sharey=True)
 for iap in range(nareapairs):
     for ibdim,bdim in enumerate(bindims):
         ax = axes[ibdim,iap]
@@ -739,7 +739,7 @@ for corr_type in ['trace_corr','noise_cov']:
 
     #Make the figure per protocol:
     fig = plot_bin_corr_distance(sessions,binmean,binedges,areapairs,corr_type=corr_type)
-    my_savefig(fig,figdir,'Corr_anatomicaldist_SP_%s' % (corr_type),formats = ['png'])
+    my_savefig(fig,figdir,'Corr_anatomicaldist_SP_%s' % (corr_type))
 
 
 #%% #########################################################################################
@@ -770,11 +770,11 @@ bin_angle_surr_count_ses,binsangle] = bin_corr_deltarf_ses(sessions,rf_type=rf_t
 #%% Plot radial tuning:
 fig = plot_corr_radial_tuning_areas_sessions(binsdRF,bin_dist_count_ses,bin_dist_mean_ses,
                                              areapairs,layerpairs,projpairs,min_counts=100)
-my_savefig(fig,figdir,'RadialTuning_Areas_SP_%s' % (corr_type),formats = ['png'])
+my_savefig(fig,figdir,'RadialTuning_Areas_SP_%s' % (corr_type))
 
 #%% Plot radial tuning with exponential fits:
 fig = plot_corr_radial_tuning_areas(binsdRF,bin_dist_count_ses,bin_dist_mean_ses,areapairs,layerpairs,projpairs)
-my_savefig(fig,figdir,'RadialTuning_ExponentialFits_areas_SP_%s_' % (corr_type),formats = ['png'])
+my_savefig(fig,figdir,'RadialTuning_ExponentialFits_areas_SP_%s_' % (corr_type))
 
 
 #%% #########################################################################################
@@ -804,7 +804,7 @@ bin_angle_surr_count_ses,binsangle] = bin_corr_deltarf_ses(sessions,rf_type=rf_t
 #%% Plot radial tuning:
 fig = plot_corr_radial_tuning_projs(binsdRF,bin_dist_count_ses,bin_dist_mean_ses,
                                              areapairs,layerpairs,projpairs,min_counts=100)
-my_savefig(fig,figdir,'RadialTuning_Areas_Projs_SP_%s' % (corr_type),formats = ['png'])
+my_savefig(fig,figdir,'RadialTuning_Areas_Projs_SP_%s' % (corr_type))
 
 
 
@@ -869,7 +869,7 @@ clrs_areapairs  = get_clr_area_pairs(areapairs)
 
 #     #Make the figure per protocol:
 #     fig = plot_bin_corr_distance(sessions,binmean,binedges,areapairs,corr_type=corr_type)
-#     # my_savefig(fig,figdir,'Corr_anatomicaldist_SP_%s' % (corr_type),formats = ['png'])
+#     # my_savefig(fig,figdir,'Corr_anatomicaldist_SP_%s' % (corr_type))
 
 [binmean_B,binedges] = bin_corr_distance(sessions,areapairs=' ',corr_type='noise_cov_B',absolute=False)
 [binmean_noB,binedges] = bin_corr_distance(sessions,areapairs=' ',corr_type='noise_cov_noB',absolute=False)
@@ -882,7 +882,7 @@ corrtypes = ['noise_cov_B','noise_cov_noB']
 corrtypelabelss = ['Beh. related','Beh. unrelated']
 
 clrs = ['#7F7F7F','#D55E00']
-fig,axes = plt.subplots(1,1,figsize=(3,2.5))
+fig,axes = plt.subplots(1,1,figsize=(7.6*cm,6.3*cm))
 handles = []
 ax = axes
 for ict,corr_type in enumerate(corrtypes):
@@ -902,7 +902,7 @@ ax.set_aspect('auto')
 ax.tick_params(axis='both', which='major', labelsize=8)
 sns.despine(top=True,right=True,offset=3)
 plt.tight_layout()
-my_savefig(fig,figdir,'RadialTuning_BehaviorRelated_SP_%dsessions' % nSessions,formats = ['png'])
+my_savefig(fig,figdir,'RadialTuning_BehaviorRelated_SP_%dsessions' % nSessions)
 
 
 #%% #########################################################################################
@@ -954,7 +954,7 @@ corrtypes = ['noise_cov_B','noise_cov_noB']
 corrtypelabelss = ['Beh. related','Beh. unrelated']
 
 clrs = ['#7F7F7F','#D55E00']
-fig,axes = plt.subplots(1,1,figsize=(3,3))
+fig,axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 handles = []
 ax = axes
 for ict,corr_type in enumerate(corrtypes):
@@ -974,5 +974,5 @@ ax.set_aspect('auto')
 ax.tick_params(axis='both', which='major', labelsize=8)
 sns.despine(top=True,right=True,offset=3)
 plt.tight_layout()
-my_savefig(fig,figdir,'DeltaRF_RadialTuning_BehaviorRelated_SP_%dsessions' % nSessions,formats = ['png'])
+my_savefig(fig,figdir,'DeltaRF_RadialTuning_BehaviorRelated_SP_%dsessions' % nSessions)
 

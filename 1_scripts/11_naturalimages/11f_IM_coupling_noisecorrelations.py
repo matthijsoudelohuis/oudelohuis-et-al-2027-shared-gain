@@ -85,7 +85,7 @@ im_repeats = np.random.choice(im_repeats,20,replace=False)
 poprate     -= np.min(poprate)
 poprate     /= np.max(poprate)
 
-fig,axes = plt.subplots(2,4,figsize=(15,5))
+fig,axes = plt.subplots(2,4,figsize=(38.1*cm,12.7*cm))
 for iN,N in enumerate(idx_N):
     ax = axes.flatten()[iN]
 
@@ -93,7 +93,7 @@ for iN,N in enumerate(idx_N):
         idx_T = ses.trialdata['ImageNumber']==IM
         ax.scatter(np.ones(np.sum(idx_T))*iIM,resp[idx_T,N],c=poprate[idx_T],
                    s=(poprate[idx_T]-0.05)*50,cmap='crest',vmin=0.1,vmax=0.3)
-sns.despine(fig=fig, top=True, right=True)
+sns.despine(fig=fig, top=True, right=True,offset=3)
 fig.tight_layout()
 
 
@@ -128,7 +128,7 @@ plt.imshow(sessions[ises].joint_coupling,vmin=-0.1,vmax=0.2)
 from scipy.stats import binned_statistic_2d
 
 #%% 
-fig,axes = plt.subplots(1,3,figsize=(11,4))
+fig,axes = plt.subplots(1,3,figsize=(27.9*cm,10.2*cm))
 subsample = 100
 ax = axes[0]
 ax.scatter(sessions[ises].joint_coupling.flatten()[::subsample],sessions[ises].noise_corr.flatten()[::subsample],c='k',s=1)
@@ -165,7 +165,7 @@ cb = fig.colorbar(ax.images[0], ax=ax, shrink=0.5)
 cb.set_label('Noise correlation',fontsize=10,loc='center')
 sns.despine(fig=fig, top=True, right=True,offset=3)
 fig.tight_layout()
-my_savefig(fig,figdir,'IM_Signal_Coupling_Noise_correlation_%s' % (sessions[ises].session_id), formats = ['png'])
+my_savefig(fig,figdir,'IM_Signal_Coupling_Noise_correlation_%s' % (sessions[ises].session_id))
 
 
 
@@ -249,5 +249,5 @@ my_savefig(fig,figdir,'IM_Signal_Coupling_Noise_correlation_%s' % (sessions[ises
 #         # cb.set_label('Noise correlation',fontsize=6,loc='center')
 # sns.despine(fig=fig, top=True, right=True,offset=3)
 # fig.tight_layout()
-# my_savefig(fig,figdir,'IM_Signal_Coupling_NC_Areapairs_%dsessions' % (nSessions), formats = ['png'])
+# my_savefig(fig,figdir,'IM_Signal_Coupling_NC_Areapairs_%dsessions' % (nSessions))
 

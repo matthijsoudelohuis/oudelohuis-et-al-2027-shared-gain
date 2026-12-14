@@ -701,7 +701,7 @@ for prot in [['GN','GR']]:
 #%% Control figure of counts per bin:
 
 # Make the figure of the counts per bin:
-fig,axes = plt.subplots(len(projpairs),len(areapairs),figsize=(len(areapairs)*3,len(projpairs)*3))
+fig,axes = plt.subplots(len(projpairs),len(areapairs),figsize=(len(areapairs)*7.6*cm,len(projpairs)*7.6*cm))
 if len(projpairs)==1 and len(areapairs)==1:
     axes = np.array([axes])
 axes = axes.reshape(len(projpairs),len(areapairs))

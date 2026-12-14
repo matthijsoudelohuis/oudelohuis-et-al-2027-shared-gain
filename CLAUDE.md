@@ -83,8 +83,8 @@ step numbers should not.
 
 - `00_datasets/` — `00a_create_datasets.py`: builds the cross-dataset `.npz` files (A–E) that many
   later scripts load via `pipeline_dir('00a_create_datasets','store')`.
-- `01_poprate/` — population rate, locomotion gain.
-- `02_popcoupling/` — population coupling vs. spontaneous/GR gain, tuning, drift, RF (`02d_rf_vs_gain`).
+- `01_poprate_coupling/` — population rate and population coupling: stPR/popcoupling, coupling vs.
+  tuning properties, locomotion gain, SP coupling vs. GR gain (`NNx_depr_` = deprecated script).
 - `03_nonlinearTF/` — nonlinear transfer-function fits (`03a_run_fit_nonlin` → `03b_analyze_fit_nonlin`),
   power law, population-coupling nonlinearity model.
 - `04_overdispersion/` — Fano factor / overdispersion vs. coupling.

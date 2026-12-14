@@ -57,7 +57,7 @@ sessions_nogain     = compute_signal_noise_correlation(sessions,filter_stationar
 clrs_areapairs = get_clr_area_pairs(areapairs)
 clrs_conditions = ['k','b']
 
-fig,axes = plt.subplots(1,len(areapairs),figsize=(4*len(areapairs),4))
+fig,axes = plt.subplots(1,len(areapairs),figsize=(10.2*len(areapairs)*cm,10.2*cm))
 handles = []
 for iap,areapair in enumerate(areapairs):
     ax = axes[iap] 

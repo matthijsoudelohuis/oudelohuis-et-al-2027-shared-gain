@@ -18,7 +18,7 @@ def plot_respmat(orientations, datasets, labels, prefori):
     gain_weights        = np.array([np.corrcoef(poprate,data[n,:])[0,1] for n in range(data.shape[0])])
     sort_idx_neurons    = np.lexsort((gain_weights, prefori))[::-1]
 
-    fig,axes = plt.subplots(1, len(datasets),figsize=(3*len(datasets),4))
+    fig,axes = plt.subplots(1, len(datasets),figsize=(7.6*len(datasets)*cm,10.2*cm))
     if len(datasets) == 1:
         axes = [axes]
     for d,data in enumerate(datasets):
@@ -38,7 +38,7 @@ def plot_respmat(orientations, datasets, labels, prefori):
     return fig
 
 def plot_tuned_response(orientations, datasets, labels):
-    fig,axes = plt.subplots(1, len(datasets),figsize=(3*len(datasets),4))
+    fig,axes = plt.subplots(1, len(datasets),figsize=(7.6*len(datasets)*cm,10.2*cm))
     if len(datasets) == 1:
         axes = [axes]
     u_oris = np.unique(orientations)
@@ -288,7 +288,7 @@ def scatter_alphabeta(ax,celldata,xfield='aff_alpha_grsplit',yfield='aff_beta_gr
     print('r=%2.2g,p=%2.2g' % pearsonr(celldata[xfield],celldata[yfield]))
     ax.set_xlabel('mult')
     ax.set_ylabel('add')
-    sns.despine(ax=ax,top=True,right=True,offset=2)
+    sns.despine(ax=ax,top=True,right=True,offset=3)
 
 
 def generate_affine_data(tuning_level=1,gain_level=0,offset_level=0,noise_level=1,poisson_level=0):

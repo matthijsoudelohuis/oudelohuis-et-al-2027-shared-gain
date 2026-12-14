@@ -122,7 +122,7 @@ fig.savefig(os.path.join(figdir,'DeltaRF_Projpairs_%dsessions_' % nSessions + '.
 #%% 
 celldata    = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 
-fig,axes   = plt.subplots(1,1,figsize=(5,5))
+fig,axes   = plt.subplots(1,1,figsize=(12.7*cm,12.7*cm))
 plt.hist(celldata['rf_r2_Fneu'],color='gray',bins=np.arange(0,1,step=0.025))
 
 #%% ## remove any double cells (for example recorded in both GR and RF)
@@ -140,7 +140,7 @@ alphaval    = 0.2
 areas   = ['V1','PM']
 spat_dims = ['az','el','rf']
 clrs_areas = get_clr_areas(areas)
-fig,axes   = plt.subplots(2,3,figsize=(10,7))
+fig,axes   = plt.subplots(2,3,figsize=(25.4*cm,17.8*cm))
 thrs = [25,50]
 for iarea,area in enumerate(areas):
     
@@ -171,7 +171,7 @@ plt.tight_layout()
 fig.savefig(os.path.join(figdir,'RF_quantification','RF_scatter_vs_pval' + '.png'), format = 'png')
 
 #%% ##################### How far are individual cells from neuropil #####################
-fig,axes = plt.subplots(1,4,figsize=(8,2))
+fig,axes = plt.subplots(1,4,figsize=(20.3*cm,5.1*cm))
 
 axes[0].hist(celldata['rf_az_F'][celldata['roi_name']=='V1'] - celldata['rf_az_Fneu'][celldata['roi_name']=='V1'],
              bins=np.arange(-200,200,step=5),density=True,color='green')
@@ -191,7 +191,7 @@ plt.tight_layout()
 plt.savefig(os.path.join(figdir,'RF_jitter_hist' + '.png'), format = 'png')
 
 #%% 
-fig,axes = plt.subplots(1,2,figsize=(8,3))
+fig,axes = plt.subplots(1,2,figsize=(20.3*cm,7.6*cm))
 pvals = [0.05,0.01,0.005,0.001,0.0005,0.0001,0.00005,0.00001]
 pvals = 0.1**np.arange(10)    
 jitterdata = np.empty((2,2,len(pvals)))
@@ -260,7 +260,7 @@ pairs = [(0,1)]
 
 order = ['V1','PM'] #for statistical testing purposes
 pairs = [('V1','PM')]
-fig,ax   = plt.subplots(1,1,figsize=(3,4))
+fig,ax   = plt.subplots(1,1,figsize=(7.6*cm,10.2*cm))
 
 sns.violinplot(data=celldata,y="rf_sz_F",x="roi_name",palette=['blue','red'],ax=ax)
 
@@ -282,7 +282,7 @@ for ises in range(nSessions):
         idx = filter_nearlabeled(sessions[ises],radius=radius)
         fracincl[ises,radius] = np.sum(idx) / len(sessions[ises].celldata)
 
-fig = plt.figure(figsize=(4,3))
+fig = plt.figure(figsize=(10.2*cm,7.6*cm))
 plt.plot(rads,fracincl.T,linewidth=2,alpha=0.5)
 plt.plot(rads,np.median(fracincl,axis=0),linewidth=3,color='black')
 plt.xlabel(u"Dist. from labeled neuron \u03bcm")
@@ -298,7 +298,7 @@ celldata    = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=Tru
 #%% Make a figure with boxplots with the 'rf_sx_Fgauss' and 'rf_sy_Fgauss' in celldata where only neurons with rf_r2_Fgauss is higher than a threshold, set at 0.2 and separate by area:
 areas = ['V1','PM']
 clrs_areas = get_clr_areas(areas)
-fig,ax   = plt.subplots(1,2,figsize=(6,3))
+fig,ax   = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
 sns.boxplot(data=celldata[celldata['rf_r2_Fgauss'] > 0.2],x="roi_name",y="rf_sx_Fgauss",palette=clrs_areas,
             ax=ax[0],order=areas,showfliers=False)
 sns.boxplot(data=celldata[celldata['rf_r2_Fgauss'] > 0.2],x="roi_name",y="rf_sy_Fgauss",palette=clrs_areas,
@@ -325,7 +325,7 @@ for area in areas:
 #%% Make a figure with boxplots with the 'rf_size' in celldata where only neurons with rf_r2_Fgauss is higher than a threshold, set at 0.2 and separate by area:
 areas = ['V1','PM']
 clrs_areas = get_clr_areas(areas)
-fig,ax   = plt.subplots(1,1,figsize=(3,3))
+fig,ax   = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 sns.boxplot(data=celldata[celldata['rf_r2_Fgauss'] > 0.2],x="roi_name",y="rf_size",palette=clrs_areas,
             ax=ax,order=areas,showfliers=False)
 ax.set_xlabel('area')

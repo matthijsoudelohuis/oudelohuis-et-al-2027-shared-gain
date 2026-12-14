@@ -113,7 +113,7 @@ ax.set_ylim([0,1])
 ax.set_xticks(np.arange(1,nActBins+1),np.arange(1,nActBins+1))
 ax.axhline(1/2400, color='grey', linewidth=0.8, linestyle='--')
 ax.text(1,1/2400+0.02,'Chance',color='k')
-sns.despine(fig=fig, top=True, right=True,offset=2)
+sns.despine(fig=fig, top=True, right=True,offset=3)
 fig.tight_layout()
 my_savefig(fig,figdir,'KNN_decoding_ActBins')
 
@@ -220,7 +220,7 @@ ax.legend(handles,['0-20%','20-40%','40-60%','60-80%','80-100%'],
 # ax.legend(['0-10%','10-20%','20-30%','30-40%','40-50%','50-60%','60-70%','70-80%','80-90%','90-100%'],
                     reverse=True,frameon=False,title='pop. coupling',bbox_to_anchor=(1.05,1), loc='upper left')
 
-sns.despine(fig=fig, top=True, right=True,offset=2)
+sns.despine(fig=fig, top=True, right=True,offset=3)
 fig.tight_layout()
 my_savefig(fig,figdir,'KNN_decoding_ActBins_CouplingBins')
 
@@ -343,7 +343,7 @@ def plot_knn_binnedvar(sessions,sesidx,varlabel,nbins=5):
         cc /= (sresp[1,:,idx_N]**2).sum()
 
         knnperf[ibin] = (cc.argmax(axis=1)==np.arange(0,nimg,1,int)).mean()
-    fig,ax = plt.subplots(1,1,figsize=(3,3))
+    fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
     ax.plot(bincenters,knnperf,color='k',linewidth=2)
     ax.set_xlabel(varlabel)
     # ax.set_xticks(binedges[:-1])

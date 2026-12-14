@@ -65,7 +65,7 @@ sns.regplot(x=alpha_rank,y=beta_rank,
 ax.set_xlabel('alpha rank')
 ax.set_ylabel('beta rank')
 ax.set_title(f'Spearman $\\rho$ = {rho:.2f}')
-sns.despine(ax=ax,top=True,right=True,offset=2)
+sns.despine(ax=ax,top=True,right=True,offset=3)
 
 #%% Show different affine fits
 sessions = [generate_affine_data(tuning_level=1,gain_level=.5,offset_level=0,noise_level=.1,poisson_level=0)]

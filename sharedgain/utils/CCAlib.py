@@ -5,6 +5,7 @@ Champalimaud 2023
 """
 
 import numpy as np
+from sharedgain.utils.plot_lib import cm #figure sizes in cm
 import matplotlib.pyplot as plt
 import numpy.matlib
 from sklearn.cross_decomposition import CCA
@@ -13,6 +14,47 @@ from sklearn.decomposition import PCA
 from sklearn.model_selection import KFold
 from scipy.stats import zscore
 
+
+def mcca(Xs,n_components=3,reg=0.5):
+    """Regularized multiset CCA (SUMCOR formulation, as in mvlearn.embed.MCCA).
+
+    Replaces mvlearn's MCCA, which is incompatible with scikit-learn >= 1.6.
+    Finds per-view weights w_i maximizing the summed covariance of the projections X_i w_i,
+    by solving the generalized eigenproblem  C w = lambda D w, with C the covariance of all
+    views concatenated and D block-diagonal with regularized within-view covariances
+    (1-reg)*C_ii + reg*I.
+
+    Xs: list of arrays, each n_samples x n_features_i (same samples / trials in every view).
+    Returns scores (n_views x n_samples x n_components), weights (list of n_features_i x
+    n_components), and canonical correlations per component (mean pairwise correlation of the
+    scores across all view pairs).
+    """
+    from scipy.linalg import eigh
+    Xs      = [np.asarray(X,dtype=float) - np.nanmean(X,axis=0) for X in Xs]
+    nsamples = Xs[0].shape[0]
+    assert all(X.shape[0]==nsamples for X in Xs), 'All views need the same samples'
+    edges   = np.cumsum([0] + [X.shape[1] for X in Xs])
+    Xall    = np.hstack(Xs)
+    C       = Xall.T @ Xall / (nsamples-1)
+    D       = np.zeros_like(C)
+    for i in range(len(Xs)):
+        sl          = slice(edges[i],edges[i+1])
+        D[sl,sl]    = (1-reg) * C[sl,sl] + reg * np.eye(edges[i+1]-edges[i])
+    evals,evecs = eigh(C,D)                          # ascending eigenvalues
+    order       = np.argsort(evals)[::-1][:n_components]
+    W           = evecs[:,order]
+    #fix the arbitrary sign of each component (reproducible across runs): the largest-magnitude
+    #weight of the first view is positive
+    W0          = W[edges[0]:edges[1],:]
+    W           = W * np.sign(W0[np.argmax(np.abs(W0),axis=0),np.arange(W.shape[1])])
+    weights     = [W[edges[i]:edges[i+1],:] for i in range(len(Xs))]
+    scores      = np.stack([X @ w for X,w in zip(Xs,weights)])
+
+    nviews      = len(Xs)
+    canon_corrs = np.array([np.mean([np.corrcoef(scores[i][:,k],scores[j][:,k])[0,1]
+                                     for i in range(nviews) for j in range(i+1,nviews)])
+                            for k in range(n_components)])
+    return scores, weights, canon_corrs
 
 def CCA_subsample(DATA1,DATA2,nN=None,nK=None,resamples=5,kFold=5,prePCA=None,n_components=1):
     # Data format: 
@@ -241,7 +283,7 @@ def CCA_validate_iterative(X,Y,prePCA=None,n_components=20):
         X -= X @ model_it.x_weights_ * model_it.x_weights_.T
         Y -= Y @ model_it.y_weights_ * model_it.y_weights_.T
 
-    fig,axes = plt.subplots(1,2,figsize=(4,2.5),sharex=True,sharey=True)
+    fig,axes = plt.subplots(1,2,figsize=(10.2*cm,6.3*cm),sharex=True,sharey=True)
     axes[0].imshow(np.corrcoef(weights_CCA_full),vmin=-1,vmax=1,cmap='bwr')
     axes[1].imshow(np.corrcoef(weights_CCA_it),vmin=-1,vmax=1,cmap='bwr')
 

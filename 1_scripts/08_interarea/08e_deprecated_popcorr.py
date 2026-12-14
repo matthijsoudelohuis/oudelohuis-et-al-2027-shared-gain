@@ -101,7 +101,7 @@ for iall,arealayerlabel in enumerate(arealayerlabels):
 
 clrs_arealayerlabels = sns.color_palette('tab10',nArealayerlabels)
 
-fig, axes = plt.subplots(1,1,figsize=(6,3))
+fig, axes = plt.subplots(1,1,figsize=(15.2*cm,7.6*cm))
 
 idx_T = np.arange(100,200) #take random stretch of timepoints
 # idx_T = np.arange(500,600) #take random stretch of timepoints
@@ -115,14 +115,14 @@ ax.set_xlabel('Time (sec)')
 ax.set_ylabel('Population rate (normalized)')
 
 sns.despine(top=True,right=True,offset=3)
-#my_savefig(fig,figdir,'Poprate_Excertp_%s_%s' % ('_'.join(protocols),sessions[ises].session_id),formats=['png'])
+#my_savefig(fig,figdir,'Poprate_Excertp_%s_%s' % ('_'.join(protocols),sessions[ises].session_id))
 
 #%% 
 datamat_diff = datamat / (poprate[np.newaxis,:]+1e-8) #look at fluctuations relative to the total population
 
 corrmat     = np.corrcoef(datamat_diff)
 
-fig, axes = plt.subplots(1,1,figsize=(3,3))
+fig, axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 ax = axes
 ax.imshow(corrmat,cmap='RdBu_r',vmin=-1,vmax=1)
 ax.set_xticks(range(nArealayerlabels),labels=arealayerlabels,rotation=90)
@@ -134,7 +134,7 @@ cbar.set_label('Correlation')
 #%% 
 def plot_crosscorr_poppairs(crosscorr_data,timelags,arealayerlabels,pop_pairs,titles):
     npop_pairs = len(pop_pairs)
-    fig,axes = plt.subplots(1,npop_pairs,figsize=(npop_pairs*3+1,3),sharey=True,sharex=True)
+    fig,axes = plt.subplots(1,npop_pairs,figsize=((npop_pairs*3+1)*2.54*cm,7.6*cm),sharey=True,sharex=True)
     clrs = sns.color_palette('tab10',n_colors=16)
 
     for i in range(npop_pairs):
@@ -311,7 +311,7 @@ crosscorrmat_diff   = np.nanmean(crosscorrmat_diff,axis=-1)
 VAR_raw             = np.nanmean(VAR_raw,axis=-1)
 
 #%% Plot the results:
-fig,axes = plt.subplots(1,2,figsize=(6,3))
+fig,axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
 
 vmin        = 0.1
 vmax        = 0.6
@@ -339,11 +339,11 @@ ax.set_title('Residual Pop. Rate Correlation')
 
 plt.tight_layout()
 
-my_savefig(fig,figdir,'Poprate_corr_%s_%s_%dsessions' % (popversion,'_'.join(protocols),nSessions),formats=['png'])
+my_savefig(fig,figdir,'Poprate_corr_%s_%s_%dsessions' % (popversion,'_'.join(protocols),nSessions))
 
 #%% 
 vrange = 0.3
-fig,axes = plt.subplots(1,nLags,figsize=(nLags*3,3))
+fig,axes = plt.subplots(1,nLags,figsize=(nLags*7.6*cm,7.6*cm))
 for i in range(nLags):
     ax = axes[i]
     im = ax.imshow(np.nanmean(crosscorrmat_raw[:,:,i,:],axis=-1),cmap='RdBu_r',vmin=-vrange,vmax=vrange)
@@ -356,11 +356,11 @@ for i in range(nLags):
 cbar = fig.colorbar(ax.imshow(np.nanmean(crosscorrmat_raw[:,:,i,:],axis=-1),cmap='RdBu_r',vmin=-vrange,vmax=vrange), ax=ax,shrink=0.5)
 cbar.set_label('Correlation')
 plt.tight_layout()
-my_savefig(fig,figdir,'Poprate_corr_lags_%s_%s_%dsessions' % (popversion,'_'.join(protocols),nSessions),formats=['png'])
+my_savefig(fig,figdir,'Poprate_corr_lags_%s_%s_%dsessions' % (popversion,'_'.join(protocols),nSessions))
 
 #%% 
 vrange = 0.1
-fig,axes = plt.subplots(1,nLags,figsize=(nLags*3,3))
+fig,axes = plt.subplots(1,nLags,figsize=(nLags*7.6*cm,7.6*cm))
 for i in range(nLags):
     ax = axes[i]
     datatoplot = np.nanmean(crosscorrmat_diff[:,:,i,:],axis=-1)
@@ -375,7 +375,7 @@ for i in range(nLags):
 cbar = fig.colorbar(ax.imshow(np.nanmean(crosscorrmat_diff[:,:,i,:],axis=-1),cmap='RdBu_r',vmin=-vrange,vmax=vrange), ax=ax,shrink=0.5)
 cbar.set_label('Correlation')
 plt.tight_layout()
-my_savefig(fig,figdir,'Poprate_diff_corr_lags_%s_%s_%dsessions' % (popversion,'_'.join(protocols),nSessions),formats=['png'])
+my_savefig(fig,figdir,'Poprate_diff_corr_lags_%s_%s_%dsessions' % (popversion,'_'.join(protocols),nSessions))
 
 #%% Show temporal cross-correlation:
 titles = np.array(['Within V1','Within PM','V1-PM'])
@@ -407,12 +407,12 @@ pop_pairs =[np.array([[0,1]]),
 
 #%% Compute average rate for different populations: 
 fig = plot_crosscorr_poppairs(crosscorrmat_raw,timelags,arealayerlabels,pop_pairs,titles)
-# my_savefig(fig,figdir,'Poprate_corr_Xlags_V1PM_%s_%dsessions' % ('_'.join(protocols),nSessions),formats=['png'])
-#my_savefig(fig,figdir,'Poprate_corr_Xlags_%s_%s_%dsessions' % (popversion,'_'.join(protocols),nSessions),formats=['png'])
+# my_savefig(fig,figdir,'Poprate_corr_Xlags_V1PM_%s_%dsessions' % ('_'.join(protocols),nSessions))
+#my_savefig(fig,figdir,'Poprate_corr_Xlags_%s_%s_%dsessions' % (popversion,'_'.join(protocols),nSessions))
 
 #%% Compute average rate for different populations: 
 fig = plot_crosscorr_poppairs(crosscorrmat_diff,timelags,arealayerlabels,pop_pairs,titles)
-my_savefig(fig,figdir,'Poprate_corr_diff_Xlags_%s_%s_%dsessions' % (popversion,'_'.join(protocols),nSessions),formats=['png'])
+my_savefig(fig,figdir,'Poprate_corr_diff_Xlags_%s_%s_%dsessions' % (popversion,'_'.join(protocols),nSessions))
 
 #%% Compute an asymmetry score of the crosscorrelation:
 
@@ -423,7 +423,7 @@ asymm_score_raw = (np.sum(crosscorrmat_norm[:,:,lags<0,:],axis=2) - np.sum(cross
 # asymm_score_raw = (np.sum(crosscorrmat_raw[:,:,lags<0,:],axis=2) - np.sum(crosscorrmat_raw[:,:,lags>0,:],axis=2)) / np.sum(crosscorrmat_raw[:,:,lags!=0,:],axis=2)
 asymm_score_diff = (np.sum(crosscorrmat_diff[:,:,lags<0,:],axis=2) - np.sum(crosscorrmat_diff[:,:,lags>0,:],axis=2)) / np.sum(crosscorrmat_diff[:,:,lags!=0,:],axis=2)
 
-fig,axes = plt.subplots(1,2,figsize=(6,3))
+fig,axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
 
 vmin        = -0.5
 vmax        = 0.5
@@ -473,10 +473,10 @@ ax.set_yticks(range(nArealayerlabels),labels=arealayerlabels)
 cbar = fig.colorbar(ax.imshow(datatoplot,cmap='RdBu_r',vmin=vmin,vmax=vmax), ax=ax,shrink=0.5)
 ax.set_title('Asymmetry Score Diff')
 plt.tight_layout()
-my_savefig(fig,figdir,'Poprate_asymm_score_%s_%s_%dsessions' % (popversion,'_'.join(protocols),nSessions),formats=['png'])
+my_savefig(fig,figdir,'Poprate_asymm_score_%s_%s_%dsessions' % (popversion,'_'.join(protocols),nSessions))
 
 #%% 
-fig, axes = plt.subplots(1, gc_lagorder, figsize=(gc_lagorder*4, 4), sharey=True)
+fig, axes = plt.subplots(1, gc_lagorder, figsize=(gc_lagorder*10.2*cm,10.2*cm), sharey=True)
 
 vmin = -0.2
 vmax = 0.2
@@ -495,7 +495,7 @@ for i in range(gc_lagorder):
     if i == 0:
         ax.set_ylabel('Source Pop')
 
-my_savefig(fig,figdir,'VAR_%s_%s_%dsessions' % (popversion,'_'.join(protocols),nSessions),formats=['png'])
+my_savefig(fig,figdir,'VAR_%s_%s_%dsessions' % (popversion,'_'.join(protocols),nSessions))
 
 # fig.colorbar(ax.imshow(coefficients[0], cmap='hot', interpolation='nearest'), ax=axes, orientation='vertical', fraction=0.02, pad=0.04)
 # fig.suptitle('VAR Model Coefficients for Each Lag')
@@ -518,7 +518,7 @@ coefficients = results.coefs
 
 # covariance_matrix = results.cov_params
 # coefficients = results.tvalues
-fig, axes = plt.subplots(1, nLags, figsize=(nLags*4, 4), sharey=True)
+fig, axes = plt.subplots(1, nLags, figsize=(nLags*10.2*cm,10.2*cm), sharey=True)
 
 for i in range(nLags):
     ax = axes[i]

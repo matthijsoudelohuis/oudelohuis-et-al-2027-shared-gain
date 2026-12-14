@@ -4,7 +4,6 @@ from operator import itemgetter
 
 # figure out the paths depending on which machine you are on
 
-
 def get_data_folder():
     user = os.environ['USERDOMAIN']
 
@@ -24,10 +23,9 @@ def get_data_folder():
         DATA_FOLDER = 'C:\\Users\\asimo\\Documents\\BCCN\\Lab Rotations\\Petreanu Lab\\molanalysis\\data'
 
     elif user == 'HERSENINSTITUUT':
-        DATA_FOLDER = 'D:/Procdata'
+        DATA_FOLDER = 'C:/Procdata'
 
     return DATA_FOLDER
-
 
 def get_rawdata_drive(animal_id, protocols):
     if isinstance(animal_id, str):

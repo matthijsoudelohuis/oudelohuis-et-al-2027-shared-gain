@@ -81,7 +81,7 @@ celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 #%%  Scatter plot of average noise correlations versus skew:
 def plot_corr_NC_var(sessions,vartoplot):
     cdata = []
-    plt.figure(figsize=(4,4))
+    plt.figure(figsize=(10.2*cm,10.2*cm))
     for ses in sessions:
         plt.scatter(ses.celldata[vartoplot],ses.celldata['noise_corr_avg'],s=6,marker='.',alpha=0.5)
         cdata.append(np.corrcoef(ses.celldata[vartoplot],ses.celldata['noise_corr_avg'])[0,1])

@@ -132,7 +132,7 @@ for ises in range(nSessions):
 #%% Show correlation between weights and pop. coupling
 #Test whether lower dimensional components are more correlated with higher pop. coupling. 
 dimthr = 4
-fig,ax = plt.subplots(1,1,figsize=(3.5,3.5))
+fig,ax = plt.subplots(1,1,figsize=(8.9*cm,8.9*cm))
 ax.errorbar(range(n_components),np.nanmean(weight_popcouple_corr,axis=(0,2,3)),
             np.nanstd(weight_popcouple_corr,axis=(0,2,3)) / np.sqrt(nSessions),
             fmt='o',color='k')
@@ -149,8 +149,8 @@ add_stat_annotation(ax, 0, dimthr, 0.8, pval, h=0.0, color='red')
 add_stat_annotation(ax, dimthr, n_components, -0.15, pval, h=0.0, color='blue')
 
 ax.axhline(y=0, color='k', linestyle='--', linewidth=1)
-sns.despine(fig=fig, top=True, right=True, offset = 3)
-# my_savefig(fig,figdir,'Corr_PopCoupling_PCA_weights_%dsessions' % nSessions,formats=['png'])
+sns.despine(fig=fig, top=True, right=True, offset=3)
+# my_savefig(fig,figdir,'Corr_PopCoupling_PCA_weights_%dsessions' % nSessions)
 
 #%% Is dimensionality different for soloists and choristers
 n_components        = 50
@@ -226,7 +226,7 @@ for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting PCA model
 #%% 
 clrs_popcoupling    = sns.color_palette('magma',nbins_popcoupling)
 
-fig,axes = plt.subplots(1,2,figsize=(6,2.5),sharey=True,sharex=True)
+fig,axes = plt.subplots(1,2,figsize=(15.2*cm,6.3*cm),sharey=True,sharex=True)
 for iarea,area in enumerate(areas):
     ax = axes[iarea]
     handles = []
@@ -240,11 +240,11 @@ ax_nticks(ax,5)
 ax.set_xticks(np.arange(0,n_components+5,5),np.arange(0,n_components+5,5)+1)
 ax.set_xlabel('PCA Dimension')
 axes[0].set_ylabel('Explained Variance')
-sns.despine(fig=fig, top=True, right=True, offset = 3)
-my_savefig(fig,figdir,'PCA_ev_PopCoupling_%dsessions' % nSessions,formats=['png'])
+sns.despine(fig=fig, top=True, right=True, offset=3)
+my_savefig(fig,figdir,'PCA_ev_PopCoupling_%dsessions' % nSessions)
 
 #%% 
-fig,axes = plt.subplots(1,2,figsize=(6,2.5),sharey=True,sharex=True)
+fig,axes = plt.subplots(1,2,figsize=(15.2*cm,6.3*cm),sharey=True,sharex=True)
 for iarea,area in enumerate(areas):
     ax = axes[iarea]
     ax.plot(np.arange(nbins_popcoupling),np.nanmean(PCA_dim[iarea,:,:,:],axis=(1,2)),color='k',
@@ -258,8 +258,8 @@ for iarea,area in enumerate(areas):
     ax.set_title(area,fontsize=12)
     if iarea==0:
         ax.set_ylabel('Dimensionality (%s)' % dim_metric)
-sns.despine(fig=fig, top=True, right=True, offset = 3)
-my_savefig(fig,figdir,'PCA_dim_PopCoupling_%dsessions' % nSessions,formats=['png'])
+sns.despine(fig=fig, top=True, right=True, offset=3)
+my_savefig(fig,figdir,'PCA_dim_PopCoupling_%dsessions' % nSessions)
 
 
 #%% 
@@ -328,7 +328,7 @@ for ises,ses in enumerate(sessions):    # iterate over sessions
 
 #%% 
 n_components_toplot = 5
-fig,axes = plt.subplots(1,n_components_toplot,figsize=(n_components_toplot*2,2),sharey=True,sharex=True)
+fig,axes = plt.subplots(1,n_components_toplot,figsize=(n_components_toplot*5.1*cm,5.1*cm),sharey=True,sharex=True)
 for icomponent in range(n_components_toplot):
     ax = axes[icomponent]
     for iarea in range(len(areas)):
@@ -340,8 +340,8 @@ for icomponent in range(n_components_toplot):
     ax.set_xlabel('Pop coupling')
     if icomponent==0: 
         ax.set_ylabel('CCA Weight')
-sns.despine(fig=fig, top=True, right=True, offset = 3)
-my_savefig(fig,figdir,'Corr_PopCoupling_CCA_weights_Scatter_%dsessions' % nSessions,formats=['png'])
+sns.despine(fig=fig, top=True, right=True, offset=3)
+my_savefig(fig,figdir,'Corr_PopCoupling_CCA_weights_Scatter_%dsessions' % nSessions)
 
 #%% 
 corrmat = np.full((len(areas),n_components,nSessions,nStim,nmodelfits),np.nan)
@@ -354,7 +354,7 @@ for icomp in range(n_components):
                             weights_CCA[iarea,:,icomp,ises,istim,imf])[0,1]
 
 #%% 
-fig,axes = plt.subplots(1,1,figsize=(3,3),sharey=True,sharex=True)
+fig,axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm),sharey=True,sharex=True)
 clrs_areas = get_clr_areas(areas)
 ax = axes
 handles = []
@@ -371,8 +371,8 @@ for iarea in range(len(areas)):
 ax.legend(handles,areas,loc='upper right',fontsize=12)
 my_legend_strip(ax)
 ax.set_title('Correlation between \npop. coupling and CCA weights',fontsize=11)
-sns.despine(fig=fig, top=True, right=True, offset = 3)
-my_savefig(fig,figdir,'Corr_PopCoupling_CCA_weights_%dsessions' % nSessions,formats=['png'])
+sns.despine(fig=fig, top=True, right=True, offset=3)
+my_savefig(fig,figdir,'Corr_PopCoupling_CCA_weights_%dsessions' % nSessions)
 
 
 #%% 
@@ -436,7 +436,7 @@ for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting CCA model
 
 #%%
 clrs_couplingbins = sns.color_palette('magma',nbins_popcoupling)
-fig, axes = plt.subplots(1,1,figsize=(3,3))
+fig, axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 
 ax = axes
 handles = []
@@ -456,8 +456,8 @@ ax.set_yticks([0,ax.get_ylim()[1]/2,ax.get_ylim()[1]])
 ax.set_xlabel('CCA Dimension')
 ax.set_ylabel('Correlation')
 ax.legend(handles,couplinglabels,loc='upper right',reverse=True,fontsize=7,frameon=True,title='pop. coupling')
-sns.despine(top=True,right=True,offset=1,trim=True)
-my_savefig(fig,figdir,'CCA_V1PM_PopCoupling_BothAreas_testcorr_%dsessions' % (nSessions),formats=['png'])
+sns.despine(top=True,right=True,offset=3,trim=True)
+my_savefig(fig,figdir,'CCA_V1PM_PopCoupling_BothAreas_testcorr_%dsessions' % (nSessions))
 
 
 #%% Are the CCA correlations higher for choristers or soloists to random population of neurons in the other area?
@@ -508,7 +508,7 @@ for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting CCA model
 
 #%%
 clrs_couplingbins = sns.color_palette('magma',nbins_popcoupling)
-fig, axes = plt.subplots(1,2,figsize=(6,3))
+fig, axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
 
 handles = []
 for iarea in range(nareas):
@@ -531,8 +531,8 @@ for iarea in range(nareas):
     ax.set_title('%s-%s' % (areas[iarea],areas[1-iarea]))
     ax.legend(handles,couplinglabels,loc='upper right',reverse=True,fontsize=7,frameon=True,title='Pop. coupling in %s' % areas[iarea])
 plt.tight_layout()
-sns.despine(top=True,right=True,offset=1,trim=True)
-my_savefig(fig,figdir,'CCA_V1PM_PopCoupling_OneArea_testcorr_%dsessions' % (nSessions),formats=['png'])
+sns.despine(top=True,right=True,offset=3,trim=True)
+my_savefig(fig,figdir,'CCA_V1PM_PopCoupling_OneArea_testcorr_%dsessions' % (nSessions))
 
 
 
@@ -597,7 +597,7 @@ for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Fitting CCA model
                 
 #%% Make the figure: 
 clrs_couplingbins = sns.color_palette('magma',nbins_popcoupling)
-fig, axes = plt.subplots(1,3,figsize=(9,3))
+fig, axes = plt.subplots(1,3,figsize=(22.9*cm,7.6*cm))
 for iorder,order in enumerate(orders):
     ax = axes[iorder]
     handles = []
@@ -617,7 +617,7 @@ for iorder,order in enumerate(orders):
     ax.set_title(order)
     ax.legend(handles,couplinglabels,loc='upper right',reverse=True,fontsize=7,frameon=True,title='pop. coupling')
 plt.tight_layout()
-sns.despine(top=True,right=True,offset=1,trim=True)
-my_savefig(fig,figdir,'CCA_V1PM_PopCoupling_BothAreas_rateordered_%dsessions' % (nSessions),formats=['png'])
+sns.despine(top=True,right=True,offset=3,trim=True)
+my_savefig(fig,figdir,'CCA_V1PM_PopCoupling_BothAreas_rateordered_%dsessions' % (nSessions))
 
 

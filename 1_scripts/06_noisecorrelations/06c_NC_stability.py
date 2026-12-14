@@ -1,5 +1,6 @@
 #%% ###################################################
 import os
+from sharedgain.utils.plot_lib import cm #figure sizes in cm
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -47,7 +48,7 @@ for ichunk in range(nchunks):
     NCdata[:,:,ichunk] = sessions[ises].noise_corr
 
 #%% heatmap of signal correlations split half
-fig,axes = plt.subplots(1,2,figsize=(8,5))
+fig,axes = plt.subplots(1,2,figsize=(20.3*cm,12.7*cm))
 for ichunk in range(nchunks):
 
     plt.subplot(1,2,ichunk+1)
@@ -64,7 +65,7 @@ plt.tight_layout()
 fig.savefig(os.path.join(figdir,'SC_stability_%s.png' % sessions[ises].sessiondata['session_id'][0]), format = 'png')
 
 #%% heatmap of noise correlations per session
-fig,axes = plt.subplots(1,2,figsize=(8,5))
+fig,axes = plt.subplots(1,2,figsize=(20.3*cm,12.7*cm))
 for ichunk in range(nchunks):
 
     plt.subplot(1,2,ichunk+1)
@@ -127,7 +128,7 @@ for ix in range(M):
         crosscorr[ix,iy] = np.corrcoef(data1[nanfilter].flatten(),data2[nanfilter].flatten())[0,1]
 
 #%% heatmap of cross correlations
-fig,axes = plt.subplots(1,M,figsize=(10,6))
+fig,axes = plt.subplots(1,M,figsize=(25.4*cm,15.2*cm))
 for iM in range(M):
     ax = axes[iM]
     ax.imshow(corrmats[iM,:,:] , cmap='coolwarm',
@@ -140,7 +141,7 @@ plt.tight_layout()
 fig.savefig(os.path.join(figdir,'Corr_types_%s.png' % sessions[ises].sessiondata['session_id'][0]), format = 'png')
 
 #%%
-fig,ax = plt.subplots(figsize=(6,4.5))
+fig,ax = plt.subplots(figsize=(15.2*cm,11.4*cm))
 sns.heatmap(crosscorr,vmin=-1,vmax=1,cmap="vlag",xticklabels=labels,yticklabels=labels,ax=ax)
 plt.tight_layout()
 fig.savefig(os.path.join(figdir,'Crosscorr_corrtypes_%s.png' % sessions[ises].sessiondata['session_id'][0]), format = 'png')
