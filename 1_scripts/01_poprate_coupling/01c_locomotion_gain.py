@@ -1,7 +1,9 @@
 """
 Compares gain modulation by locomotion with modulation by the population rate:
 population rate in still vs running trials, and grating tuning curves of tuned neurons for
-still vs running and for low vs high population rate (still trials only).
+still vs running and for low vs high population rate (still trials only). Also: population rate
+vs behavioral variables (running, video ME, pupil) in an example session, and tuning curves per
+population-rate quantile split by coupling and tuning quantile.
 """
 
 #%% ###################################################
@@ -182,6 +184,101 @@ ax.set_title('Still trials only',fontsize=7)
 sns.despine(fig=fig,top=True,right=True,offset=3)
 plt.tight_layout()
 my_savefig(fig,figdir,'PopulationRateTuningStill_%dneurons_%dsessions' % (np.sum(idx_neurons),nSessions))
+
+#%% Population rate and behavior across trials (example session):
+from scipy.stats import zscore as zscore_scipy
+ises        = 0
+ses         = sessions[ises]
+clrs_areas  = get_clr_areas(['V1','PM'])
+behav_vars  = {'pop. rate V1':  np.nanmean(ses.respmat[ses.celldata['roi_name']=='V1',:],axis=0),
+               'pop. rate PM':  np.nanmean(ses.respmat[ses.celldata['roi_name']=='PM',:],axis=0),
+               'video ME':      ses.respmat_videome,
+               'runspeed':      ses.respmat_runspeed,
+               'pupil area':    ses.respmat_pupilarea}
+behav_clrs  = [clrs_areas[0],clrs_areas[1],'k','#E69F00','#56B4E9']
+
+fig,axes = plt.subplots(2,1,figsize=(22.9*cm,12*cm))
+for ax,lw,xlim in zip(axes,[0.25,1],[[0,len(ses.trialdata)],[500,650]]):
+    for (label,var),clr in zip(behav_vars.items(),behav_clrs):
+        ax.plot(zscore_scipy(var,nan_policy='omit'),color=clr,linewidth=lw,label=label)
+    ax.set_xlim(xlim)
+    ax.set_ylim([-1.5,5])
+    ax.set_xlabel('Trials')
+    ax.set_ylabel('Z-score')
+axes[0].legend(frameon=False,loc='upper right',fontsize=7,ncol=5)
+sns.despine(fig=fig,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'Rate_behavior_across_trials_%s' % ses.session_id)
+
+#%% Correlations between population rate and behavioral variables (example session):
+df = pd.DataFrame({k:zscore_scipy(v,nan_policy='omit') for k,v in behav_vars.items()})
+
+fig,ax = plt.subplots(1,1,figsize=(8.9*cm,7.6*cm))
+sns.heatmap(df.corr(),ax=ax,cmap='RdBu_r',center=0,vmin=-1,vmax=1,
+            cbar_kws={'shrink': 0.5, 'ticks': [-1,0,1]})
+plt.xticks(rotation=45,fontsize=8)
+plt.yticks(rotation=0,fontsize=8)
+plt.tight_layout()
+my_savefig(fig,figdir,'Corrmat_rate_behavior_%s' % ses.session_id)
+
+#%% Tuning curves (aligned to preferred direction) per quantile of population rate,
+# split by quantile of population coupling (columns) and of tuning strength (rows):
+npopratequantiles       = 5
+npopcouplingquantiles   = 5
+ntuningquantiles        = 5
+oris                    = np.arange(0,360,22.5)
+noris                   = len(oris)
+data                    = np.full((nSessions,npopratequantiles,npopcouplingquantiles,ntuningquantiles,noris),np.nan)
+tuning_metric           = 'tuning_var'
+for ises,ses in enumerate(sessions):
+    resp                    = zscore_scipy(ses.respmat.T,axis=0)
+    N                       = np.shape(resp)[1]
+    poprate                 = np.mean(resp, axis=1)
+    popcoupling             = np.array([np.corrcoef(resp[:,i],poprate)[0,1] for i in range(N)])
+    pref_ori                = np.array(ses.celldata['pref_ori']/22.5).astype(int)
+
+    popratequantiles        = np.percentile(poprate,range(0,101,100//npopratequantiles))
+    popcouplingquantiles    = np.percentile(popcoupling,range(0,101,100//npopcouplingquantiles))
+    tuningquantiles         = np.percentile(ses.celldata[tuning_metric],range(0,101,100//ntuningquantiles))
+
+    for iqrpopcoupling in range(npopcouplingquantiles):
+        for iqrtuning in range(ntuningquantiles):
+            idx_N     = np.where(np.all((popcoupling>popcouplingquantiles[iqrpopcoupling],
+                                popcoupling<=popcouplingquantiles[iqrpopcoupling+1],
+                                ses.celldata[tuning_metric]>tuningquantiles[iqrtuning],
+                                ses.celldata[tuning_metric]<=tuningquantiles[iqrtuning+1]),axis=0))[0]
+            for iqrpoprate in range(npopratequantiles):
+                tunedresp = np.empty((noris,len(idx_N)))
+                for iori,ori in enumerate(oris):
+                    idx_T = np.all((poprate>popratequantiles[iqrpoprate],
+                                    poprate<=popratequantiles[iqrpoprate+1],
+                                    ses.trialdata['Orientation']==ori),axis=0)
+                    tunedresp[iori,:] = np.nanmean(resp[np.ix_(idx_T,idx_N)],axis=0)
+
+                for iN,iNeuron in enumerate(idx_N): #align to preferred direction
+                    tunedresp[:,iN] = np.roll(tunedresp[:,iN],-pref_ori[iNeuron])
+
+                data[ises,iqrpoprate,iqrpopcoupling,iqrtuning,:] = np.nanmean(tunedresp,axis=1)
+
+#%% Plot the tuning curves per population rate quantile:
+clrs_poprate = get_clr_poprate_bins(npopratequantiles)
+fig, axes = plt.subplots(ntuningquantiles,npopcouplingquantiles,figsize=(npopcouplingquantiles*6.3*cm,ntuningquantiles*6.3*cm),sharey=True,sharex=True)
+for iqrpopcoupling in range(npopcouplingquantiles):
+    for iqrtuning in range(ntuningquantiles):
+        ax = axes[iqrtuning,iqrpopcoupling]
+        for iqrpoprate in range(npopratequantiles):
+            ax.plot(oris,np.nanmean(data[:,iqrpoprate,iqrpopcoupling,iqrtuning,:],axis=0),color=clrs_poprate[iqrpoprate],lw=2)
+        ax.axhline(0,color='k',ls='--',lw=1)
+        if iqrtuning==0:
+            ax.set_title('Coupling quantile %d' % (iqrpopcoupling+1),fontsize=10)
+        if iqrpopcoupling==0:
+            ax.set_ylabel('Tuning quantile %d\nZ-scored response' % (iqrtuning+1))
+        if iqrtuning==ntuningquantiles-1:
+            ax.set_xlabel(u'Δ Pref. ori. (deg)')
+            ax.set_xticks(oris[::4])
+sns.despine(top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig, figdir, 'GainResponse_prefOri_coupling_tuning_quantiles_%dsessions' % nSessions)
 
 
 #%%

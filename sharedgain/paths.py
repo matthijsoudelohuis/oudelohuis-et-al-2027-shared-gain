@@ -11,7 +11,7 @@ Publication figures (1_scripts/99_figures/fig_*.py) write to 3_output/ instead.
 
 Usage in a script:
     from sharedgain.paths import pipeline_dir
-    figdir = pipeline_dir('06a_GR_noisecorr', 'out')
+    figdir = pipeline_dir('06a_NC_tuning_dependence', 'out')
     savedir = pipeline_dir('03a_run_fit_nonlin', 'store')
 
 The script name is passed as a string rather than derived from __file__, because __file__ is not

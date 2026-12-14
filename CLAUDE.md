@@ -108,7 +108,7 @@ Every script writes **only** into its own folder, named exactly like the script,
 
 ```python
 from sharedgain.paths import pipeline_dir
-figdir    = pipeline_dir('06a_GR_noisecorr', 'out')     # figures, small tables (png/csv are committed)
+figdir    = pipeline_dir('06a_NC_tuning_dependence', 'out')     # figures, small tables (png/csv are committed)
 resultdir = pipeline_dir('03a_run_fit_nonlin', 'store') # model fits, datasets, caches (gitignored)
 ```
 
