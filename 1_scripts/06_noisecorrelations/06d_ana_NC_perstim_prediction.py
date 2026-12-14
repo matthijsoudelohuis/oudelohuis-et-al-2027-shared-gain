@@ -21,9 +21,10 @@ from sharedgain.paths import pipeline_dir
 figdir      = pipeline_dir('06d_ana_NC_perstim_prediction','out')
 resultdir   = pipeline_dir('06c_run_NC_perstim_prediction','store') #output of 06c_run_NC_perstim_prediction.py
 
-#%% Load the example session (dataset A_1) and its per-stimulus noise correlations from 06c:
-data        = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_A_1_exampleses.npz'),allow_pickle=True)
-ses         = data['sessions'][0]
+#%% Load the example session (V1 neurons only, dataset A_2) and its per-stimulus noise correlations from 06c:
+example_session_id = 'LPE12223_2024_06_10'
+data        = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_A_2_V1only.npz'),allow_pickle=True)
+ses         = [s for s in data['sessions'] if s.session_id==example_session_id][0]
 
 resultfile  = os.path.join(resultdir,'NC_perstim_%s.npz' % ses.session_id)
 if not os.path.exists(resultfile):
@@ -169,7 +170,7 @@ def plot_noise_pair(ses,sourcecell,targetcell,noise_corr):
     plt.tight_layout()
     return fig
 
-prctile         = 90
+prctile         = 75 #top quarter of tuned neurons (top 10% has no ortho-tuned pair with NC < -0.05 in V1-only data)
 idx_tuned       = ses.celldata['tuning_var'].to_numpy()>np.percentile(ses.celldata['tuning_var'],prctile)
 signal_filter   = np.outer(idx_tuned,idx_tuned)
 
@@ -209,7 +210,7 @@ else:
 # example sigmoid pairs where noise covariance peaks at intermediate rather than preferred orientations.
 
 #%% TODO (analysis plan 9.2.3, Fig. 5): cross-area version
-# Same DT*PC prediction for V1-PM pairs (and AL/RSP pairs in dataset A3), using the roi_name saved in 06c.
+# Same DT*PC prediction for V1-PM pairs (and AL/RSP pairs); needs 06c run on dataset A_3_all instead of A_2_V1only.
 
 #%% TODO: all sessions
 # Loop over the NC_perstim_<session_id>.npz files in the 06c store to aggregate the analyses above.

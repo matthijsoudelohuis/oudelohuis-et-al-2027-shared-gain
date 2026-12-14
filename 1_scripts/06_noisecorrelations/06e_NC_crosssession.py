@@ -1,7 +1,7 @@
 """
 Cross-session noise correlations: neurons from two different sessions (no possible synaptic
 interaction) are paired trial by trial after sorting the trials by orientation and, within
-orientation, by population rate. Tuning-dependent noise correlations between V1 and PM of different
+orientation, by population rate. Tuning-dependent noise correlations between V1 neurons of different
 sessions show that shared gain alone can produce them. Session-pair aggregate and shuffle are TODO.
 """
 
@@ -18,8 +18,8 @@ from sharedgain.paths import pipeline_dir
 
 figdir = pipeline_dir('06e_NC_crosssession','out')
 
-#%% Load dataset A (all grating sessions):
-data        = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_A_3_all.npz'),allow_pickle=True)
+#%% Load dataset A (grating sessions, V1 neurons only):
+data        = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_A_2_V1only.npz'),allow_pickle=True)
 sessions    = data['sessions']
 nSessions   = len(sessions)
 
@@ -62,7 +62,7 @@ twoses_noise_corr   = np.corrcoef(respmat_res)
 
 #%% Noise correlation as a function of the difference in preferred direction, per area pair,
 # only for pairs of neurons from different sessions:
-areapairs   = ['V1-V1','PM-PM','V1-PM']
+areapairs   = ['V1-V1']
 binedges    = np.arange(0,360+22.5,22.5)-22.5/2
 data        = np.full((len(areapairs),len(alloris)),np.nan)
 
@@ -81,20 +81,20 @@ for iap,areapair in enumerate(areapairs):
     data[iap,:]     = binned_statistic(x=delta_pref[cellfilter].flatten(),
                                        values=twoses_noise_corr[cellfilter].flatten(),statistic='mean',bins=binedges)[0]
 
-#%% Noise correlations across V1-PM from different sessions:
-clrs_areapairs = get_clr_area_pairs(areapairs)
-iap = 2
+#%% Noise correlations between V1 neurons from different sessions:
+clrs_areapairs = [get_clr_area_pairs(areapairs)] if len(areapairs)==1 else get_clr_area_pairs(areapairs)
+iap = 0
 fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
 ax.plot(alloris,data[iap,:],color=clrs_areapairs[iap],lw=2)
 ax.set_xlabel(r'$\Delta$ Pref. Ori')
 ax.set_ylabel('Noise Correlation')
 ax.set_ylim([0.02,my_ceil(np.nanmax(data),2)])
-ax.set_title('Noise correlations across V1 and PM from different \nsessions when sorted along population rate',fontsize=8)
+ax.set_title('Noise correlations between V1 neurons from different \nsessions when sorted along population rate',fontsize=8)
 ax_nticks(ax,3)
 sns.despine(top=True,right=True,offset=3)
 ax.set_xticks(alloris[::2],alloris[::2].astype(int),rotation=45)
 plt.tight_layout()
-my_savefig(fig, figdir, 'NC_deltaOri_V1-PM_diffses_%s_%s' % (ses1.session_id,ses2.session_id))
+my_savefig(fig, figdir, 'NC_deltaOri_V1-V1_diffses_%s_%s' % (ses1.session_id,ses2.session_id))
 
 #%% TODO: all session pairs
 # Repeat for all pairs of sessions with the same number of trials and average the curves per area pair.

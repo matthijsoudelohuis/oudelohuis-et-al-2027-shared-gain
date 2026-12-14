@@ -1,6 +1,6 @@
 """
 Long-running computation for the per-stimulus noise-correlation prediction (analysis plan 6.2):
-per grating session, the per-orientation noise correlation matrices (N x N x S), split-half signal
+per grating session (V1 neurons only), the per-orientation noise correlation matrices (N x N x S), split-half signal
 correlations, difference in preferred orientation and the coupling product PC (gamma_i * gamma_j).
 Saves one .npz per session to 2_pipeline/06c_run_NC_perstim_prediction/store; analyzed in 06d.
 """
@@ -17,7 +17,7 @@ from sharedgain.paths import pipeline_dir
 resultdir = pipeline_dir('06c_run_NC_perstim_prediction','store')
 
 #%% Load dataset A (grating sessions; tuning metrics and population coupling already in celldata):
-dataset_name = 'dataset_A_3_all'
+dataset_name = 'dataset_A_2_V1only'
 # dataset_name = 'dataset_A_1_exampleses'
 data        = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),dataset_name + '.npz'),allow_pickle=True)
 sessions    = data['sessions']

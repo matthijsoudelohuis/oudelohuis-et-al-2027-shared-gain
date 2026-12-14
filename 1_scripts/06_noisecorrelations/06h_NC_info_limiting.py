@@ -13,8 +13,8 @@ from sharedgain.paths import pipeline_dir
 
 figdir = pipeline_dir('06h_NC_info_limiting','out')
 
-#%% TODO: load dataset A (all grating sessions)
-# data      = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_A_3_all.npz'),allow_pickle=True)
+#%% TODO: load dataset A (grating sessions, V1 neurons only)
+# data      = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_A_2_V1only.npz'),allow_pickle=True)
 # sessions  = data['sessions']
 
 #%% TODO: differential correlations
