@@ -25,6 +25,13 @@ def panel_figsize(ncols=1,nrows=1):
     from sharedgain.utils.params import params
     return (ncols*params['panel_width']*cm, nrows*params['panel_height']*cm)
 
+def set_ylim_percentile(ax,data,q=(1,99)):
+    """Set the y-limits of ax to the q-th percentiles of the plotted data (ignoring NaNs), so outliers
+    (e.g. bins with few pairs) do not dominate the axis."""
+    lo,hi = np.nanpercentile(np.asarray(data,dtype=float),q)
+    if np.isfinite(lo) and np.isfinite(hi) and hi>lo:
+        ax.set_ylim([lo,hi])
+
 plt.rcParams.update({'font.size': 6, 
                     'font.family': 'sans-serif', 
                     'font.sans-serif': 'Arial',

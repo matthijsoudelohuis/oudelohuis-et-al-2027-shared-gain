@@ -712,8 +712,12 @@ def bin_corr_deltaxy(sessions,method='mean',areapairs=' ',layerpairs=' ',projpai
     return bincenters_2d,bin_2d,bin_2d_count,bin_dist,bin_dist_count,binsdRF,bin_angle_cent,bin_angle_cent_count,bin_angle_surr,bin_angle_surr_count,bincenters_angle
 
 
-def bin_corr_distance(sessions,areapairs,corr_type='trace_corr',normalize=False,absolute=False):
-    binedges = np.arange(0,1000,20) 
+def bin_corr_distance(sessions,areapairs,corr_type='trace_corr',normalize=False,absolute=False,binwidth=20,min_pairs=0):
+    """Mean pairwise correlation per anatomical distance bin, per session and area pair.
+    Bins with fewer than min_pairs unique pairs are replaced by linear interpolation between the
+    neighbouring well-sampled bins of that session (bins outside the first/last valid bin stay NaN)."""
+    binedges = np.arange(0,1000,binwidth)   #anatomical distance bins (um)
+    bincenters = binedges[:-1] + binwidth/2
     nbins= len(binedges)-1
     binmean = np.full((len(sessions),len(areapairs),nbins),np.nan)
     for ises in tqdm(range(len(sessions)),desc= 'Computing pairwise correlations across antom. distance: '):
@@ -723,14 +727,21 @@ def bin_corr_distance(sessions,areapairs,corr_type='trace_corr',normalize=False,
             if absolute:
                 corrdata = np.abs(corrdata)
             # corrdata[corrdata<0] = np.nan
+            triufilter = np.triu(np.ones(corrdata.shape,dtype=bool),k=1)   #count each pair once
             for iap,areapair in enumerate(areapairs):
                 areafilter      = filter_2d_areapair(sessions[ises],areapair)
                 nanfilter       = ~np.isnan(corrdata)
-                cellfilter      = np.all((areafilter,nanfilter),axis=0)
-                # binmean[ises,iap,:] = binned_statistic(x=sessions[ises].distmat_xy[cellfilter].flatten(),
-                binmean[ises,iap,:] = binned_statistic(x=sessions[ises].distmat_xyz[cellfilter].flatten(),
-                                                    values=corrdata[cellfilter].flatten(),
+                cellfilter      = np.all((areafilter,nanfilter,triufilter),axis=0)
+                dist            = sessions[ises].distmat_xyz[cellfilter].flatten()
+                binmean[ises,iap,:] = binned_statistic(x=dist,values=corrdata[cellfilter].flatten(),
                                                     statistic='mean', bins=binedges)[0]
+                if min_pairs>0:
+                    npairs  = np.histogram(dist,bins=binedges)[0]
+                    valid   = (npairs>=min_pairs) & ~np.isnan(binmean[ises,iap,:])
+                    binmean[ises,iap,~valid] = np.nan
+                    if np.sum(valid)>=2:
+                        interior = (bincenters>bincenters[valid][0]) & (bincenters<bincenters[valid][-1]) & ~valid
+                        binmean[ises,iap,interior] = np.interp(bincenters[interior],bincenters[valid],binmean[ises,iap,valid])
             
     if normalize: # subtract mean NC from every session:
         binmean = binmean - np.nanmean(binmean[:,:,binedges[:-1]<600],axis=2,keepdims=True)
@@ -745,24 +756,24 @@ def plot_bin_corr_distance(sessions,binmean,binedges,areapairs,corr_type):
     fig,axes = plt.subplots(1,1,figsize=panel_figsize())
     handles = []
     ax = axes
+    xlim    = [20,600]
+    bincenters = binedges[:-1] + np.diff(binedges)/2
+    idx_x   = (bincenters>=xlim[0]) & (bincenters<=xlim[1])  #plot only shown bins
     for iap,areapair in enumerate(areapairs):
         for ises in range(len(sessions)):
-            ax.plot(binedges[:-1],binmean[ises,iap,:].squeeze(),linewidth=0.15,color=clrs_areapairs[iap])
-        handles.append(shaded_error(ax=ax,x=binedges[:-1],y=binmean[:,iap,:].squeeze(),
-                                    error='sem',color=clrs_areapairs[iap],linewidth=3))
+            ax.plot(bincenters[idx_x],binmean[ises,iap,idx_x].squeeze(),color=clrs_areapairs[iap],alpha=0.2)
+        handles.append(shaded_error(ax=ax,x=bincenters[idx_x],y=binmean[:,iap,idx_x].squeeze(),
+                                    error='sem',color=clrs_areapairs[iap]))
         # plt.savefig(os.path.join(figdir,'NoiseCorr_distRF_RegressOut_' + areapair + '_' + sessions[sesidx].sessiondata['session_id'][0] + '.png'), format = 'png')
 
-    ax.legend(handles,areapairs,loc='upper right',frameon=False,fontsize=9)	
+    ax.legend(handles,areapairs,loc='upper right',frameon=False)
     ax.set_xlabel('Anatomical distance ($\mu$m)')
     ax.set_ylabel('Correlation')
-    ax.set_xlim([20,600])
+    ax.set_xlim(xlim)
+    set_ylim_percentile(ax,binmean[:,:,idx_x])
     ax_nticks(ax,3)
     # ax.set_title('%s (%s)' % (corr_type,protocol))
-    # ax.set_ylim([-0.01,0.04])
-    # ax.set_ylim([0,ax.get_ylim()[1]])
-    ax.set_ylim([0,0.04])
     ax.set_aspect('auto')
-    ax.tick_params(axis='both', which='major', labelsize=8)
     sns.despine(top=True,right=True,offset=3)
     plt.tight_layout()
     return fig
@@ -2007,8 +2018,9 @@ def plot_mean_frac_corr_areas(bincenters_2d,bin_2d_count,bin_2d_mean,bin_2d_posf
                     ax = ax2,color='b',label='neg')
         ax.legend(frameon=False)
         ax.set_xlim([xy_min,xylim])
-        ax.set_ylim(np.percentile(bin_dist_mean[binsdRF>xy_min,iap,ilp,ipp],[0,100]))
-        ax2.set_ylim([0,np.percentile(bin_dist_posf[binsdRF>xy_min,iap,ilp,ipp],100)])
+        idx_xy = (binsdRF>xy_min) & (binsdRF<=xylim)
+        set_ylim_percentile(ax,bin_dist_mean[idx_xy,iap,ilp,ipp])
+        set_ylim_percentile(ax2,np.concatenate((bin_dist_posf[idx_xy,iap,ilp,ipp],bin_dist_negf[idx_xy,iap,ilp,ipp])))
         # ax.set_xlim([0,xylim])
         ax.set_xlabel(u'Δ %s' % dim12label)   
         ax.set_title('%s\n Joint' % (areapair),c=clrs_areapairs[iap])

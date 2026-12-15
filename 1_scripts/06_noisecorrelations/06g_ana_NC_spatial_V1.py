@@ -35,6 +35,8 @@ def load_pickles(prefix):
     return out
 
 areapairs       = ['V1-V1']
+dist_binwidth   = 40    #anatomical distance bin width (um)
+dist_minpairs   = 50    #distance bins with fewer pairs are interpolated from neighbouring bins
 calciumversion  = 'dF'
 
 #%% #####################################################################################################
@@ -48,7 +50,7 @@ print('%d GR/GN sessions loaded from %s' % (nSessions,resultdir))
 
 #%% Pairwise correlations as a function of pairwise anatomical distance:
 for corr_type in ['noise_corr','noise_cov']:
-    [binmean,binedges] = bin_corr_distance(sessions,areapairs,corr_type=corr_type,absolute=False)
+    [binmean,binedges] = bin_corr_distance(sessions,areapairs,corr_type=corr_type,absolute=False,binwidth=dist_binwidth,min_pairs=dist_minpairs)
     fig = plot_bin_corr_distance(sessions,binmean,binedges,areapairs,corr_type=corr_type)
     my_savefig(fig,figdir,'Corr_anatomicaldist_GRGN_V1_%s' % corr_type)
 
@@ -87,7 +89,7 @@ print('%d SP sessions loaded from %s' % (nSessions,resultdir))
 
 #%% Pairwise correlations as a function of pairwise anatomical distance:
 for corr_type in ['trace_corr','noise_cov']:
-    [binmean,binedges] = bin_corr_distance(sessions,areapairs,corr_type=corr_type,absolute=False)
+    [binmean,binedges] = bin_corr_distance(sessions,areapairs,corr_type=corr_type,absolute=False,binwidth=dist_binwidth,min_pairs=dist_minpairs)
     fig = plot_bin_corr_distance(sessions,binmean,binedges,areapairs,corr_type=corr_type)
     my_savefig(fig,figdir,'Corr_anatomicaldist_SP_V1_%s' % (corr_type))
 
@@ -96,24 +98,24 @@ corrtypes       = ['noise_cov_B','noise_cov_noB']
 corrtypelabels  = ['Beh. related','Beh. unrelated']
 clrs            = ['#7F7F7F','#D55E00']
 
-[binmean_B,binedges]    = bin_corr_distance(sessions,areapairs=' ',corr_type='noise_cov_B',absolute=False)
-[binmean_noB,binedges]  = bin_corr_distance(sessions,areapairs=' ',corr_type='noise_cov_noB',absolute=False)
+[binmean_B,binedges]    = bin_corr_distance(sessions,areapairs=' ',corr_type='noise_cov_B',absolute=False,binwidth=dist_binwidth,min_pairs=dist_minpairs)
+[binmean_noB,binedges]  = bin_corr_distance(sessions,areapairs=' ',corr_type='noise_cov_noB',absolute=False,binwidth=dist_binwidth,min_pairs=dist_minpairs)
 binmean                 = np.concatenate((binmean_B,binmean_noB),axis=1)
+bincenters              = binedges[:-1] + np.diff(binedges)/2
 
 fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 handles = []
 for ict,corr_type in enumerate(corrtypes):
     for ises in range(nSessions):
-        ax.plot(binedges[:-1],binmean[ises,ict,:].squeeze(),linewidth=0.15,color=clrs[ict])
-    handles.append(shaded_error(ax=ax,x=binedges[:-1],y=binmean[:,ict,:].squeeze(),
-                                error='sem',color=clrs[ict],linewidth=3))
-ax.legend(handles,corrtypelabels,loc='upper right',frameon=False,fontsize=9)
+        ax.plot(bincenters,binmean[ises,ict,:].squeeze(),color=clrs[ict],alpha=0.2)
+    handles.append(shaded_error(ax=ax,x=bincenters,y=binmean[:,ict,:].squeeze(),
+                                error='sem',color=clrs[ict]))
+ax.legend(handles,corrtypelabels,loc='upper right',frameon=False)
 ax.set_xlabel(r'Anatomical distance ($\mu$m)')
 ax.set_ylabel('Correlation')
 ax.set_xlim([20,600])
+set_ylim_percentile(ax,binmean[:,:,(bincenters>=20) & (bincenters<=600)])
 ax_nticks(ax,3)
-ax.set_ylim([0,0.03])
-ax.tick_params(axis='both', which='major', labelsize=8)
 sns.despine(top=True,right=True,offset=3)
 plt.tight_layout()
 my_savefig(fig,figdir,'RadialTuning_BehaviorRelated_SP_V1_%dsessions' % nSessions)
@@ -157,7 +159,7 @@ for ict,ct in enumerate(corrtypes_ll):
     handles.append(shaded_error(ax=ax,x=sc_bins,y=y,center='mean',error='sem',color=clrs_ct[ict]))
 ax.set_xlabel('Signal correlation (GR)')
 ax.set_ylabel('Correlation')
-ax.legend(handles,list(corrtypes_ll.values()),frameon=False,fontsize=6)
+ax.legend(handles,list(corrtypes_ll.values()),frameon=False)
 sns.despine(fig=fig,top=True,right=True,offset=3)
 plt.tight_layout()
 my_savefig(fig,figdir,'SPcorr_vs_GRsigcorr_V1_%dsessions' % nBoth)
@@ -188,10 +190,10 @@ for ict,ct in enumerate(corrtypes_ll):
         if len(vals)>=5:
             print('V1-V1 %s, distance %s um: like-to-like modulation %.4f +- %.4f (n=%d sessions), Wilcoxon p=%.2g' % (
                   corrtypes_ll[ct],dist_labels[idist],np.mean(vals),np.std(vals)/np.sqrt(len(vals)),len(vals),stats.wilcoxon(vals)[1]))
-ax.axhline(0,color='k',ls=':',lw=0.5)
+ax.axhline(0,color='k',ls=':')
 ax.set_xlabel(r'Anatomical distance ($\mu$m)')
 ax.set_ylabel('Corr(co-tuned) - corr(orth.)')
-ax.legend(handles,list(corrtypes_ll.values()),frameon=False,fontsize=6)
+ax.legend(handles,list(corrtypes_ll.values()),frameon=False)
 sns.despine(fig=fig,top=True,right=True,offset=3)
 plt.tight_layout()
 my_savefig(fig,figdir,'LikeToLike_SP_vs_GR_distance_V1_%dsessions' % nBoth)

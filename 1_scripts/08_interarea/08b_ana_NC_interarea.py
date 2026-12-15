@@ -4,7 +4,8 @@ across areas are also tuning dependent (noise correlation vs difference in prefe
 and tuned neurons, per area pair); (2) they depend jointly on signal correlation and population coupling
 (2D maps and a per-session regression on signal correlation, joint coupling and their product); (3) noise
 covariance as a function of receptive-field distance (delta RF) in grating (GR/GN) and spontaneous (SP)
-sessions, incl. co-tuned vs orthogonally tuned pairs and behavior-related vs unrelated SP covariance.
+sessions, split by difference in preferred orientation (for SP taken from GR) with a near - far delta RF
+test per group, and behavior-related vs unrelated SP covariance.
 """
 
 #%% ###################################################
@@ -44,6 +45,85 @@ def areapair_filter(ses,areapair):
     np.fill_diagonal(filt,False)
     return filt
 
+def set_delta_pref(ses,cd_gr=None):
+    """Difference in preferred orientation (0-90 deg, direction ignored) for all pairs, stored in ses.delta_pref.
+    cd_gr: GR celldata of the same neurons (for SP sessions); pref_ori and tuning_var are copied over by
+    cell_id (with gOSI and tuning_var, for the tuned-neuron selection), neurons without a GR match get NaN."""
+    if cd_gr is not None:
+        cols = ['pref_ori','tuning_var','gOSI']
+        m = ses.celldata[['cell_id']].merge(cd_gr[['cell_id']+cols],on='cell_id',how='left')
+        for c in cols:
+            ses.celldata[c] = m[c].to_numpy()
+    pref            = ses.celldata['pref_ori'].to_numpy()
+    ses.delta_pref  = np.abs(np.mod(np.abs(np.subtract.outer(pref,pref))+90,180)-90)
+    return ses
+
+def bin_deltarf_by_deltaori(sessions,deltaorigroups,corr_type,rf_type,binresolution,min_counts,tuned_thr,r2_thr):
+    """Mean correlation vs delta RF per difference-in-preferred-orientation group (tuned pairs only).
+    Returns binsdRF and an array (groups x sessions x dRF bins x areapairs); bins with < min_counts pairs are NaN."""
+    out = []
+    for deltaori in deltaorigroups:
+        [_,_,_,bm_ses,bc_ses,binsdRF,_,_,_,_,_] = bin_corr_deltarf_ses(sessions,rf_type=rf_type,
+                        areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
+                        method='mean',filtersign=None,corr_type=corr_type,binresolution=binresolution,
+                        normalize=False,absolute=False,r2_thr=r2_thr,tuned_thr=tuned_thr,deltaori=deltaori)
+        bm_ses[bc_ses<min_counts] = np.nan
+        out.append(bm_ses[:,:,:,0,0])
+    return binsdRF,np.stack(out)
+
+def plot_and_test_deltarf_by_deltaori(data,binsdRF,label,ylabel):
+    """Two figures: (1) correlation vs delta RF per delta ori group (mean +- sem across sessions) per area pair,
+    (2) near - far delta RF per delta ori group with per-group Wilcoxon test and a test of the
+    dependence on delta ori (per-session Spearman rho of near-far vs delta ori, Wilcoxon across sessions)."""
+    ngroups,nses    = data.shape[:2]
+    neardiff        = np.nanmean(data[:,:,near_rf,:],axis=2) - np.nanmean(data[:,:,far_rf,:],axis=2) #groups x ses x areapairs
+    fig,axes        = plt.subplots(1,len(areapairs),figsize=panel_figsize(len(areapairs),1),sharex=True,sharey=True)
+    for iap,areapair in enumerate(areapairs):
+        ax = axes[iap]
+        handles = []
+        for ig in range(ngroups):
+            handles.append(shaded_error(ax=ax,x=binsdRF,y=data[ig,:,:,iap],center='mean',error='sem',color=clrs_deltaori[ig]))
+        ax.set_title('%s %s' % (label,areapair))
+        ax.set_xlabel(u'Δ RF (\N{DEGREE SIGN})')
+        ax.set_xlim([0,60])
+    axes[0].set_ylabel(ylabel)
+    axes[-1].legend(handles,deltaorilabels,frameon=False,title=u'Δ pref. ori.',loc='upper left',bbox_to_anchor=(1,1))
+    sns.despine(fig=fig,top=True,right=True,offset=3)
+    plt.tight_layout()
+    my_savefig(fig,figdir,'RadialTuning_%s_%s_deltaori' % (label,corr_type))
+
+    fig,axes        = plt.subplots(1,len(areapairs),figsize=panel_figsize(len(areapairs),1),sharex=True,sharey=True)
+    for iap,areapair in enumerate(areapairs):
+        ax  = axes[iap]
+        d   = neardiff[:,:,iap]
+        mu  = np.nanmean(d,axis=1)
+        se  = np.nanstd(d,axis=1)/np.sqrt(np.sum(~np.isnan(d),axis=1))
+        ax.errorbar(deltaoricenters,mu,yerr=se,color='k',marker=None,zorder=1)
+        ax.scatter(deltaoricenters,mu,color=clrs_deltaori,zorder=2)
+        ax.axhline(0,color='grey',linestyle=':')
+        for ig in range(ngroups):
+            dg = d[ig][~np.isnan(d[ig])]
+            p  = stats.wilcoxon(dg)[1] if len(dg)>=5 else np.nan
+            print('%s %s, delta ori %s: near - far = %.4f +- %.4f (n=%d), Wilcoxon p=%.2g' % (
+                  label,areapair,deltaorilabels[ig],np.mean(dg),np.std(dg)/np.sqrt(max(len(dg),1)),len(dg),p))
+            if p<0.05:
+                ax.text(deltaoricenters[ig],mu[ig]+se[ig],get_sig_asterisks(p),ha='center',va='bottom')
+        #dependence on delta ori: per session Spearman correlation of near-far with delta ori
+        rhos = np.array([stats.spearmanr(deltaoricenters[~np.isnan(d[:,i])],d[~np.isnan(d[:,i]),i])[0]
+                         if np.sum(~np.isnan(d[:,i]))>=3 else np.nan for i in range(nses)])
+        rhos = rhos[~np.isnan(rhos)]
+        p    = stats.wilcoxon(rhos)[1] if len(rhos)>=5 else np.nan
+        print('%s %s: near-far vs delta ori, mean Spearman rho = %.2f (n=%d sessions), Wilcoxon p=%.2g' % (
+              label,areapair,np.mean(rhos),len(rhos),p))
+        ax.set_title('%s %s\nrho=%.2f, p=%.2g' % (label,areapair,np.mean(rhos),p))
+        ax.set_xticks(deltaoricenters)
+        ax.set_xlabel(u'Δ pref. ori. (\N{DEGREE SIGN})')
+    axes[0].set_ylabel('%s near - far Δ RF' % ylabel)
+    sns.despine(fig=fig,top=True,right=True,offset=3)
+    plt.tight_layout()
+    my_savefig(fig,figdir,'RadialTuning_%s_%s_deltaori_nearfar' % (label,corr_type))
+    return neardiff
+
 areapairs       = ['V1-V1','PM-PM','V1-PM']
 clrs_areapairs  = get_clr_area_pairs(areapairs)
 layerpairs      = ' '
@@ -61,7 +141,7 @@ print('%d A_3 sessions loaded from %s' % (nSessions,resultdir))
 
 #%% Noise correlation vs difference in preferred direction, for the bottom and top tuned neurons per area
 # (tuning_var percentiles within area), per area pair:
-extremefrac = 15
+extremefrac = 25
 binedges    = np.arange(0,360+22.5,22.5)-22.5/2
 tunelabels  = ['All','Untuned','Tuned']
 data        = np.full((nSessions,len(areapairs),len(oris),len(tunelabels)),np.nan)
@@ -127,7 +207,8 @@ for iap,areapair in enumerate(areapairs):
 # #######################################################################################################
 
 #%% 2D binned map: mean noise correlation per (signal correlation, joint coupling) bin, per area pair:
-tunethr     = 0.5   #OSI threshold, as in 06a
+# tunethr     = 0.5   #OSI threshold, as in 06a
+tunethr     = 0.3   #OSI threshold, as in 06a
 x,y         = [np.linspace(-1,1,20),np.linspace(-0.15,0.5,20)] #x: signal correlation, y: joint coupling
 data2d      = np.full((nSessions,len(areapairs),len(x)-1,len(y)-1),np.nan)
 for ises,ses in enumerate(sessions):
@@ -142,7 +223,7 @@ for ises,ses in enumerate(sessions):
                                                    ses.noise_corr[cellfilter],statistic='mean',bins=[x,y])[0]
 
 X,Y     = np.meshgrid(y,x)
-cmaplim = 0.3
+cmaplim = 0.5
 fig,axes = plt.subplots(1,len(areapairs),figsize=panel_figsize(len(areapairs),1),sharex=True,sharey=True)
 for iap,areapair in enumerate(areapairs):
     ax  = axes[iap]
@@ -192,8 +273,8 @@ for icoef,coefname in enumerate(coefnames):
                   areapair,coefname,np.mean(vals),np.std(vals)/np.sqrt(len(vals)),len(vals),p))
     ax.axhline(0,color='k',ls=':',lw=0.5)
     ax.set_xticks(range(len(areapairs)))
-    ax.set_xticklabels(areapairs,fontsize=6)
-    ax.set_title(coefname,fontsize=7)
+    ax.set_xticklabels(areapairs)
+    ax.set_title(coefname)
 axes[0].set_ylabel(r'Regression weight ($\beta$)')
 sns.despine(fig=fig,top=True,right=True,offset=3)
 plt.tight_layout()
@@ -210,10 +291,10 @@ print('%d GR/GN sessions loaded from %s' % (nSessions,resultdir))
 
 #%% Correlations as a function of delta RF, per session and area pair:
 rf_type             = 'F'
-corr_type           = 'noise_cov'
-corr_thr            = 0.01 #thr in percentile of total corr for significant pos or neg
+# corr_type           = 'noise_cov'
+corr_type           = 'noise_corr'
 binresolution       = 10
-min_counts          = 50
+min_counts          = 100
 
 [bins2d,bin_2d_mean_ses,bin_2d_count_ses,bin_dist_mean_ses,bin_dist_count_ses,binsdRF,
 bin_angle_cent_mean_ses,bin_angle_cent_count_ses,bin_angle_surr_mean_ses,
@@ -221,100 +302,60 @@ bin_angle_surr_count_ses,binsangle] = bin_corr_deltarf_ses(sessions,rf_type=rf_t
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
                         method='mean',filtersign=None,corr_type=corr_type,
                         binresolution=binresolution,normalize=False,absolute=False,
-                        shufflefield=None,r2_thr=0.1)
+                        shufflefield=None,r2_thr=0)
 
-[_,_,_,bin_dist_posf_ses,_,_,_,_,_,_,_] = bin_corr_deltarf_ses(sessions,
-                        areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,rf_type=rf_type,
-                        method='frac',filtersign='pos',corr_type=corr_type,corr_thr=corr_thr,
-                        binresolution=binresolution,r2_thr=0.1)
-
-[_,_,_,bin_dist_negf_ses,_,_,_,_,_,_,_] = bin_corr_deltarf_ses(sessions,
-                        areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,rf_type=rf_type,
-                        method='frac',filtersign='neg',corr_type=corr_type,corr_thr=corr_thr,
-                        binresolution=binresolution,r2_thr=0.1)
-
-#%% Plot radial tuning (mean across sessions), fraction positive/negative, exponential fits, weighted mean:
+#%% Plot radial tuning (mean across sessions), exponential fits:
 filestring = 'RadialTuning_areas_GRGN_%s_' % (corr_type)
 fig = plot_corr_radial_tuning_areas_sessions(binsdRF,bin_dist_count_ses,bin_dist_mean_ses,
-                                             areapairs,layerpairs,projpairs,min_counts=100)
+                                             areapairs,layerpairs,projpairs,min_counts=min_counts)
 my_savefig(fig,figdir,filestring + 'mean_sessions')
-
-fig = plot_corr_radial_tuning_areas_sessions(binsdRF,bin_dist_count_ses,bin_dist_posf_ses,
-                                             areapairs,layerpairs,projpairs,datatype='Fraction Pos.')
-my_savefig(fig,figdir,filestring + 'posf_sessions')
-
-fig = plot_corr_radial_tuning_areas_sessions(binsdRF,bin_dist_count_ses,bin_dist_negf_ses,
-                                             areapairs,layerpairs,projpairs,datatype='Fraction Neg.')
-my_savefig(fig,figdir,filestring + 'negf_sessions')
 
 fig = plot_corr_radial_tuning_areas(binsdRF,bin_dist_count_ses,bin_dist_mean_ses,areapairs,layerpairs,projpairs)
 my_savefig(fig,figdir,'RadialTuning_ExponentialFits_areas_GRGN_%s_mean' % (corr_type))
 
-bin_dist_mean   = nanweightedaverage(bin_dist_mean_ses,weights=bin_dist_count_ses,axis=0)
-bin_dist_count  = np.nansum(bin_dist_count_ses,axis=0)
-fig = plot_corr_radial_tuning_areas_mean(binsdRF,bin_dist_count,bin_dist_mean,areapairs,layerpairs,projpairs)
-my_savefig(fig,figdir,filestring + 'weightedmean')
 
-#%% Delta RF, individual sessions:
-bin_dist_data_ses = bin_dist_mean_ses.copy()
-bin_dist_data_ses[bin_dist_count_ses<min_counts] = np.nan
+#%% Delta RF, individual sessions (not used):
+# bin_dist_data_ses = bin_dist_mean_ses.copy()
+# bin_dist_data_ses[bin_dist_count_ses<min_counts] = np.nan
 
-fig,axes    = plt.subplots(nSessions,len(areapairs),figsize=panel_figsize(len(areapairs),nSessions),
-                           sharex=True,sharey=True,squeeze=False)
-for ises,ses in enumerate(sessions):
-    for iap,areapair in enumerate(areapairs):
-        ax = axes[ises,iap]
-        ax.set_title(ses.session_id,fontsize=8)
-        ax.plot(binsdRF,bin_dist_data_ses[ises,:,iap,0,0],color=clrs_areapairs[iap],alpha=0.5,linewidth=2)
-ax.set_xlim([0,65])
-ax.set_ylim([0,0.04])
-for ax in axes[-1,:]:
-    ax.set_xlabel(u'Δ RF (\N{DEGREE SIGN})')
-sns.despine(fig,top=True,right=True,offset=3)
-plt.tight_layout()
-my_savefig(fig,figdir,filestring + 'indiv_sessions')
+# fig,axes    = plt.subplots(nSessions,len(areapairs),figsize=panel_figsize(len(areapairs),nSessions),
+#                            sharex=True,sharey=True,squeeze=False)
+# for ises,ses in enumerate(sessions):
+#     for iap,areapair in enumerate(areapairs):
+#         ax = axes[ises,iap]
+#         ax.set_title(ses.session_id,fontsize=8)
+#         ax.plot(binsdRF,bin_dist_data_ses[ises,:,iap,0,0],color=clrs_areapairs[iap],alpha=0.5,linewidth=2)
+# ax.set_xlim([0,65])
+# ax.set_ylim([0,0.04])
+# for ax in axes[-1,:]:
+#     ax.set_xlabel(u'Δ RF (\N{DEGREE SIGN})')
+# sns.despine(fig,top=True,right=True,offset=3)
+# plt.tight_layout()
+# my_savefig(fig,figdir,filestring + 'indiv_sessions')
 
-#%% RF distance among co-tuned vs orthogonally tuned pairs
-# Noise covariance vs delta RF for pairs of tuned neurons (tuning_var > 0.05) with similar preferred
-# orientation (difference <= 22.5 deg) or orthogonal preference (>= 67.5 deg). Manuscript claim: RF distance
-# remains a factor even among similarly tuned neurons (retinotopically local connectivity contribution).
-for ses in sessions: #orientation difference folded to 0-90 deg (direction ignored)
-    dpref           = np.abs(np.subtract.outer(ses.celldata['pref_ori'].values,ses.celldata['pref_ori'].values))
-    ses.delta_pref  = np.abs(np.mod(dpref+90,180)-90)
+#%% Delta RF dependence per difference in preferred orientation (like-to-like), tuned pairs only, GR sessions only
+# (GN shows only 3 orientations, 30/90/150 deg, so its pairs can only differ by 0 or 60 deg).
+# Noise covariance vs delta RF for pairs of tuned neurons (tuning_var > 0.05), split by the difference in
+# preferred orientation (0-90 deg). If the delta RF dependence reflects retinotopically local connectivity
+# among like-tuned neurons, the near - far difference should be largest for co-tuned pairs.
+tuned_thr       = 0.025
+# tuned_thr       = 25
+deltaorigroups  = [[0,11.25],[11.26,33.75],[33.76,56.25],[56.26,78.75],[78.76,90]]
+deltaoricenters = np.array([0,22.5,45,67.5,90])
+deltaorilabels  = [u'%d\N{DEGREE SIGN}' % d for d in deltaoricenters]
+clrs_deltaori   = plt.cm.plasma(np.linspace(0,0.85,len(deltaorigroups)))
 
-tunegroups      = {'Co-tuned':[0,22.5],'Orthogonal':[67.5,90]}
-clrs_tunegroups = ['#D55E00','#0072B2']
-bin_dist_tunegroups = {}
-for group,deltaori in tunegroups.items():
-    [_,_,_,bm_ses,bc_ses,binsdRF,_,_,_,_,_] = bin_corr_deltarf_ses(sessions,rf_type=rf_type,
-                        areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
-                        method='mean',filtersign=None,corr_type=corr_type,binresolution=binresolution,
-                        normalize=False,absolute=False,r2_thr=0.1,tuned_thr=0.05,deltaori=deltaori)
-    bm_ses[bc_ses<min_counts] = np.nan
-    bin_dist_tunegroups[group] = bm_ses
+sessions_GR     = [ses for ses in sessions if ses.sessiondata['protocol'][0]=='GR']
+print('%d of %d grating sessions are GR' % (len(sessions_GR),nSessions))
+gr_celldata     = {ses.session_id:ses.celldata for ses in sessions_GR} #pref ori from GR, used for SP below
+sessions_GR     = [set_delta_pref(ses) for ses in sessions_GR]
+binsdRF,bin_dist_deltaori_GR = bin_deltarf_by_deltaori(sessions_GR,deltaorigroups,corr_type,rf_type,
+                                                       binresolution,min_counts,tuned_thr,r2_thr=0)
+near_rf,far_rf  = binsdRF<20,(binsdRF>=30) & (binsdRF<50)
 
-#%% Plot and test: covariance near (delta RF < 15 deg) vs far (30-50 deg) per session:
-near,far    = binsdRF<15,(binsdRF>=30) & (binsdRF<50)
-fig,axes    = plt.subplots(1,len(areapairs),figsize=panel_figsize(len(areapairs),1),sharex=True,sharey=True)
-for iap,areapair in enumerate(areapairs):
-    ax = axes[iap]
-    handles = []
-    for igroup,group in enumerate(tunegroups):
-        yv = bin_dist_tunegroups[group][:,:,iap,0,0]
-        handles.append(shaded_error(ax=ax,x=binsdRF,y=yv,center='mean',error='sem',color=clrs_tunegroups[igroup]))
-        diff = np.nanmean(yv[:,near],axis=1) - np.nanmean(yv[:,far],axis=1)
-        diff = diff[~np.isnan(diff)]
-        if len(diff)>=5:
-            print('GR/GN %s %s: covariance near - far delta RF = %.4f +- %.4f (n=%d sessions), Wilcoxon p=%.2g' % (
-                  areapair,group,np.mean(diff),np.std(diff)/np.sqrt(len(diff)),len(diff),stats.wilcoxon(diff)[1]))
-    ax.set_title(areapair,fontsize=8)
-    ax.set_xlabel(u'Δ RF (\N{DEGREE SIGN})')
-    ax.set_xlim([0,60])
-axes[0].set_ylabel('Noise covariance')
-axes[0].legend(handles,list(tunegroups.keys()),frameon=False,fontsize=6)
-sns.despine(fig=fig,top=True,right=True,offset=3)
-plt.tight_layout()
-my_savefig(fig,figdir,'RadialTuning_GRGN_%s_cotuned_vs_orthogonal' % corr_type)
+#%% Plot and test: GR
+neardiff_GR = plot_and_test_deltarf_by_deltaori(bin_dist_deltaori_GR,binsdRF,'GR',
+                                                {'noise_corr':'Noise correlation','noise_cov':'Noise covariance'}[corr_type])
 
 #%% #####################################################################################################
 # (3b) COVARIANCE VS DELTA RF IN SPONTANEOUS ACTIVITY (SP)
@@ -327,23 +368,25 @@ print('%d SP sessions loaded from %s' % (nSessions,resultdir))
 
 #%% Covariance (first FA mode removed per area) as a function of delta RF, per area pair:
 corr_type   = 'noise_cov'
+# corr_type   = 'noise_corr'
 [_,_,_,bin_dist_mean_ses,bin_dist_count_ses,binsdRF,_,_,_,_,_] = bin_corr_deltarf_ses(sessions,rf_type=rf_type,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
                         method='mean',filtersign=None,corr_type=corr_type,
                         binresolution=binresolution,normalize=False,absolute=False,
-                        shufflefield=None,r2_thr=0.1)
+                        shufflefield=None,r2_thr=0)
+                        # ,tuned_thr=tuned_thr
 
 fig = plot_corr_radial_tuning_areas_sessions(binsdRF,bin_dist_count_ses,bin_dist_mean_ses,
-                                             areapairs,layerpairs,projpairs,min_counts=100)
+                                             areapairs,layerpairs,projpairs,min_counts=min_counts)
 my_savefig(fig,figdir,'RadialTuning_areas_SP_%s_mean_sessions' % (corr_type))
 
 fig = plot_corr_radial_tuning_areas(binsdRF,bin_dist_count_ses,bin_dist_mean_ses,areapairs,layerpairs,projpairs)
 my_savefig(fig,figdir,'RadialTuning_ExponentialFits_areas_SP_%s_mean' % (corr_type))
 
-#%% Test per area pair: covariance near (delta RF < 15 deg) vs far (30-50 deg):
+#%% Test per area pair: covariance near (delta RF < 20 deg) vs far (30-50 deg):
 bin_dist_data_ses = bin_dist_mean_ses.copy()
 bin_dist_data_ses[bin_dist_count_ses<min_counts] = np.nan
-near,far    = binsdRF<15,(binsdRF>=30) & (binsdRF<50)
+near,far    = binsdRF<20,(binsdRF>=30) & (binsdRF<50)
 for iap,areapair in enumerate(areapairs):
     yv   = bin_dist_data_ses[:,:,iap,0,0]
     diff = np.nanmean(yv[:,near],axis=1) - np.nanmean(yv[:,far],axis=1)
@@ -351,6 +394,16 @@ for iap,areapair in enumerate(areapairs):
     if len(diff)>=5:
         print('SP %s: covariance near - far delta RF = %.4f +- %.4f (n=%d sessions), Wilcoxon p=%.2g' % (
               areapair,np.mean(diff),np.std(diff)/np.sqrt(len(diff)),len(diff),stats.wilcoxon(diff)[1]))
+
+#%% Delta RF dependence per difference in preferred orientation, preferred orientation taken from GR
+# (SP sessions with a GR session (not GN) of the same neurons, matched on cell_id):
+sessions_GRmatch = [set_delta_pref(ses,gr_celldata[ses.session_id]) for ses in sessions if ses.session_id in gr_celldata]
+print('%d of %d SP sessions have GR preferred orientations' % (len(sessions_GRmatch),nSessions))
+binsdRF,bin_dist_deltaori_SP = bin_deltarf_by_deltaori(sessions_GRmatch,deltaorigroups,corr_type,rf_type,
+                                                       binresolution,min_counts,tuned_thr,r2_thr=0)
+
+#%% Plot and test: SP
+neardiff_SP = plot_and_test_deltarf_by_deltaori(bin_dist_deltaori_SP,binsdRF,'SP','Covariance (SP)')
 
 #%% Behavior-related vs unrelated covariance as a function of delta RF, per area pair:
 corrtypes       = ['noise_cov_B','noise_cov_noB']
