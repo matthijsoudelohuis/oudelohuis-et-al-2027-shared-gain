@@ -1,8 +1,3 @@
-"""
-Population geometry (3D PCA) and explained variance of synthetic grating data generated
-with different nonlinear transfer functions and a shared population-rate input.
-"""
-
 #%% 
 import os
 import seaborn as sns
@@ -66,7 +61,3 @@ ax.set_xlabel('PCA component')
 ax.set_ylabel('Variance')
 sns.despine(fig=fig,top=True,offset=3)
 my_savefig(fig,figdir,filename='PCA_EV_TransferFunctions')
-
-#%% 
-
-

@@ -1,6 +1,8 @@
+# -*- coding: utf-8 -*-
 """
-Multiset CCA of primate V1 and V2 (dataset B, example session), with the gain axis of each
-area (uniform gain) in MCCA space and a 3D view with the gain axis pointing upward.
+This script analyzes noise correlations in a multi-area calcium imaging
+dataset with labeled projection neurons. The visual stimuli are oriented gratings.
+Matthijs Oude Lohuis, 2023, Champalimaud Center
 """
 
 #%% ###################################################
@@ -114,6 +116,38 @@ gain_axis   = gain_axis * comp_signs
 lims        = np.percentile(np.concatenate(cca_scores,axis=0),[1,99],axis=0).T #3 x 2
 
 #%% 3D plot of the MCCA projections, rotated so that the gain axis (rate increasing) points upward
+from mpl_toolkits.mplot3d import proj3d
+
+def screen_angle(ax,vec):
+    """Angle (deg) on screen of 3D data vector `vec` drawn from the center of the axes box."""
+    c   = np.mean(lims,axis=1)
+    x,y,_ = proj3d.proj_transform(*np.stack([c,c+vec]).T,ax.get_proj())
+    return np.degrees(np.arctan2(y[1]-y[0],x[1]-x[0]))
+
+def view_gain_up(ax,vec,tilt=25,elev0=25,azim0=55):
+    """Set elev/azim/roll so that `vec` points straight up on screen (cone opening upward, rate
+    increasing upward). The camera looks down onto the cone opening from `tilt` degrees (default 25)
+    above the plane perpendicular to `vec`; the direction around `vec` is chosen as close as possible
+    to the default view (elev0,azim0)."""
+    aspect  = np.array(ax.get_box_aspect())
+    g       = vec / np.diff(lims,axis=1).squeeze() * aspect #direction in (normalized) box coordinates
+    g       /= np.linalg.norm(g)
+    e0,a0   = np.radians([elev0,azim0])
+    c0      = np.array([np.cos(e0)*np.cos(a0),np.cos(e0)*np.sin(a0),np.sin(e0)])
+    u       = c0 - (c0 @ g) * g          #default camera direction, made perpendicular to the gain axis
+    u       /= np.linalg.norm(u)
+    cam     = np.cos(np.radians(tilt))*u + np.sin(np.radians(tilt))*g
+    elev    = np.degrees(np.arcsin(cam[2]))
+    azim    = np.degrees(np.arctan2(cam[1],cam[0]))
+    #roll: rotate the image so the projected gain axis is vertical (try both signs, keep the right one)
+    ax.view_init(elev=elev,azim=azim,roll=0)
+    a       = screen_angle(ax,vec)
+    for roll in [a-90,90-a]:
+        ax.view_init(elev=elev,azim=azim,roll=roll)
+        if abs(screen_angle(ax,vec)-90) < 1:
+            break
+    return elev,azim,roll
+
 #%% 
 ori         = ses.trialdata['Orientation']
 oris        = np.sort(pd.Series.unique(ori))
@@ -146,7 +180,7 @@ for iarea,area in enumerate(areas):
     ax.set_ylabel('CCA 2')
     ax.set_zlabel('CCA 3')
 
-    ax.set_title(area,fontsize=15)
+    ax.set_title(area,fontsize=10)
     nticks = 5
     ax.grid(True)
     ax.set_facecolor('white')
