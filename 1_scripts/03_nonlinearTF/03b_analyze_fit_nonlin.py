@@ -48,7 +48,7 @@ clrs_nl  = sns.color_palette('tab10', nNL)
 #%% Plot R² distributions across models and neurons
 celldata = pd.concat([ses.celldata for ses in sessions])
 bw_adjust = 0.25
-fig, axes = plt.subplots(1, 2, figsize=(30.5*cm,10.2*cm))
+fig, axes = plt.subplots(1, 2, figsize=panel_figsize(2,1))
 idx_N = np.all((
                 celldata['roi_name']=='V1',
                 # celldata['session_id'].isin([sessions[11].session_id]),
@@ -90,7 +90,7 @@ idx_N = np.all((np.ones(len(celldata),dtype=bool),
                 # celldata['pop_coupling']>np.percentile(celldata['pop_coupling'],50),
                 ),axis=0)
 ncols = nNL
-fig, axes = plt.subplots(1, ncols, figsize=(ncols*7.6*cm,7.6*cm), sharex=True, sharey=False)
+fig, axes = plt.subplots(1, ncols, figsize=panel_figsize(ncols,1), sharex=True, sharey=False)
 
 for i, name in enumerate(nl_names):
     ax     = axes[i]
@@ -123,7 +123,7 @@ plt.tight_layout()
 # my_savefig(fig, figdir, f'PopCoupling_vs_gamma_{nSessions}sessions')
 
 #%% Scatter of linear vs. best model R2
-fig, axes = plt.subplots(1, len(nl_names)-1, figsize=((len(nl_names)-1)*5.1*cm,5.1*cm),
+fig, axes = plt.subplots(1, len(nl_names)-1, figsize=panel_figsize(len(nl_names)-1,1),
                          sharex=True, sharey=True)
 for i, name in enumerate(nl_names[1:]):
     ax = axes[i]

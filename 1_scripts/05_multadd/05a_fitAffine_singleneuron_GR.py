@@ -56,7 +56,7 @@ sessions = fitAffine_GR_singleneuron_full(sessions,modelversion='allfast')
 idx_N = ses.celldata['tuning_var'] > 0.01
 # idx_N = ses.celldata['OSI'] > 0.5
 
-fig,axes = plt.subplots(1,2+nmodels,figsize=((10+5*nmodels)*2.54*cm,12.7*cm))
+fig,axes = plt.subplots(1,2+nmodels,figsize=panel_figsize(2+nmodels,1))
 axes[0].imshow(Y[idx_N,:],aspect='auto',vmin=-0.5,vmax=0.5)
 axes[1].imshow(T[idx_N,:],aspect='auto',vmin=-0.5,vmax=0.5)
 axes[0].set_title('Raw')
@@ -71,7 +71,7 @@ for i in range(nmodels):
 idx_N = ses.celldata['tuning_var'] > 0.025
 
 clrs = sns.color_palette('colorblind',nmodels)
-fig,ax = plt.subplots(1,1,figsize=(nmodels*2*cm,7.6*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 sns.violinplot(data=model_R2[:,idx_N].T,ax=ax,palette=clrs,inner="box",scale='width',linewidth=1,cut=0)
 for r2 in np.linspace(0,1,6):
     ax.axhline(r2,color='black',linestyle='--',alpha=0.5,zorder=-1)
@@ -96,13 +96,13 @@ sessions = fitAffine_GR_singleneuron_split(sessions,modelversion='allfast',perc=
 
 #%% 
 ises = 0
-fig,axes = plt.subplots(1,1,figsize=(4*cm,4*cm))
+fig,axes = plt.subplots(1,1,figsize=panel_figsize())
 ax = axes
 scatter_alphabeta(ax,sessions[ises].celldata)
 
 #%% 
 ises = 0
-fig,axes = plt.subplots(1,2,figsize=(20.3*cm,10.2*cm))
+fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1))
 sns.histplot(data=sessions[ises].celldata,x='aff_alpha_grsplit',color='green',element="step",
              common_norm=False,ax=axes[0],stat="density",hue='arealabel')
 sns.histplot(data=sessions[ises].celldata,x='aff_beta_grsplit',color='blue',element="step",
@@ -119,7 +119,7 @@ celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 #%% Show histograms of the coefficients for each area
 arealabels      = ['V1','PM']
 bins            = np.linspace(-1,10,100)
-fig,axes        = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
+fig,axes        = plt.subplots(1,2,figsize=panel_figsize(2,1))
 # arealabelpairs = [['V1','PM']]
 
 for imod,mod in enumerate(['alpha','beta']):
@@ -156,7 +156,7 @@ sns.despine(fig=fig, top=True, right=True, offset=3,trim=True)
 arealabels      = ['V1unl','V1lab','PMunl','PMlab']
 bins            = np.linspace(-1,10,100)
 
-fig,axes        = plt.subplots(2,2,figsize=(15.2*cm,15.2*cm))
+fig,axes        = plt.subplots(2,2,figsize=panel_figsize(2,2))
 arealabelpairs = [['V1unl','V1lab'],['PMunl','PMlab']]
 
 for ialp,alp in enumerate(arealabelpairs):
@@ -192,7 +192,7 @@ my_savefig(fig,figdir,'AffineModel_Labeled_CoefHist_SingleNeuron_GR_%d' % nSessi
 
 
 #%% 
-fig,ax = plt.subplots(1,1,figsize=(10.2*cm,10.2*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 sns.regplot(data=celldata,x='Affine_Mult',y='Affine_Add',ax=ax,color='green',
             scatter_kws={'s': 1, 'alpha':0.1,'facecolor': 'w'})
 
@@ -202,7 +202,7 @@ yvars = ['Affine_Mult','Affine_Add']
 # xvars = ['depth','noise_level','OSI','tuning_var','gOSI','pop_coupling','pref_ori','event_rate']
 xvars = ['depth','noise_level','OSI','pop_coupling','pref_ori','event_rate']
 celldata['noise_level'] = np.clip(celldata['noise_level'],0,100)
-fig,axes = plt.subplots(len(yvars),len(xvars),figsize=(len(xvars)*7.6*cm,len(yvars)*7.6*cm))
+fig,axes = plt.subplots(len(yvars),len(xvars),figsize=panel_figsize(len(xvars),len(yvars)))
 for iy,yvar in enumerate(yvars):
     for ix,xvar in enumerate(xvars):
         # sns.regplot(data=celldata,x=xvar,y=yvar,ax=axes[iy,ix],color='black', ci=None,
@@ -249,7 +249,7 @@ result_beta     = model_beta.fit(reml=False)
 print(result_beta.summary())
 
 
-fig, axes = plt.subplots(2,2,figsize=(38.1*cm,12.7*cm))
+fig, axes = plt.subplots(2,2,figsize=panel_figsize(2,2))
 for itab in range(2):
     ax = axes[itab,0]
     ax.axis('off')
@@ -276,7 +276,7 @@ fig.tight_layout()
 
 
 #%% 
-fig, axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
+fig, axes = plt.subplots(1,2,figsize=panel_figsize(2,1))
 depth_bins = np.linspace(0, 500, 500//50)
 aff_alpha_mean = np.full_like(depth_bins,np.nan)
 aff_alpha_err = np.full_like(depth_bins,np.nan)
@@ -315,7 +315,7 @@ my_savefig(fig,figdir,'AffineModel_depth_GR_%dsessions' % (nSessions))
 #%% Show histograms of the coefficients for each area
 
 bins            = np.linspace(-0.1,0.6,1000)
-fig,axes        = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
+fig,axes        = plt.subplots(1,2,figsize=panel_figsize(2,1))
 arealabelpairs = [['V1unl','V1lab'],['PMunl','PMlab']]
 
 for ialp,alp in enumerate(arealabelpairs):
@@ -361,7 +361,7 @@ model     = smf.mixedlm("pop_coupling ~ depth + noise_level + C(labeled, Treatme
 result    = model.fit(reml=False)
 print(result.summary())
 
-fig, axes = plt.subplots(2,1,figsize=(15.2*cm,10.2*cm))
+fig, axes = plt.subplots(2,1,figsize=panel_figsize(1,2))
 for itab in range(2):
     ax = axes[itab]
     ax.axis('off')

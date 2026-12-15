@@ -61,7 +61,7 @@ for dname,d in res.items():
     print('  GLM dispersion relative to stimulus-only: +P %.3f, +drift %.3f, +%s shared dims %.3f' % (rel['disp_P'],rel['disp_P_drift'],'5',rel['disp_P_drift_shared']))
 
 #%% Figure: unconditional vs conditional Fano factor (spiking datasets), colored by coupling
-fig,axes = plt.subplots(1,3,figsize=(14*cm,4.6*cm))
+fig,axes = plt.subplots(1,3,figsize=panel_figsize(3,1))
 for ax,dname in zip(axes,[k for k in datasets if spiking[k]]):
     d   = res[dname].sort_values('pop_coupling')
     sc  = ax.scatter(d['fano'],d['fano_cond'],c=d['pop_coupling'],s=2,cmap='viridis',linewidth=0,
@@ -81,7 +81,7 @@ my_savefig(fig,figdir,'Fano_vs_conditionalFano_spiking')
 
 #%% Figure: reduction of the Fano factor by conditioning on P vs coupling (and shuffled control), and per
 # coupling x response tercile
-fig,axes = plt.subplots(1,1+len(datasets),figsize=(4.4*(1+len(datasets))*cm,4.4*cm))
+fig,axes = plt.subplots(1,1+len(datasets),figsize=panel_figsize(1+len(datasets),1))
 ax = axes[0]
 for dname,d in res.items():
     q   = pd.qcut(d['pop_coupling'].rank(method='first'),8,labels=False)
@@ -103,7 +103,7 @@ plt.tight_layout()
 my_savefig(fig,figdir,'FanoReduction_conditionalP_coupling')
 
 #%% Figure: Fano factor per P decile (relative to the neuron's unconditional Fano factor), per coupling tercile
-fig,axes = plt.subplots(1,len(datasets),figsize=(4.4*len(datasets)*cm,4.4*cm),sharey=True)
+fig,axes = plt.subplots(1,len(datasets),figsize=panel_figsize(len(datasets),1),sharey=True)
 clrs_t = ['#56B4E9','#7F7F7F','#D55E00']
 for ax,(dname,d) in zip(axes,res.items()):
     rel = ffbin[dname] / d['fano'].to_numpy()[:,None]
@@ -125,7 +125,7 @@ my_savefig(fig,figdir,'Fano_per_Pdecile_couplingtercile')
 # Fano factor, using n up to the smallest session in each dataset.
 def ff_n_model(n,ffinf,a):
     return ffinf + a/n
-fig,ax = plt.subplots(1,1,figsize=(5.5*cm,4.6*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 for dname,d in res.items():
     ncols   = sorted([c for c in d if c.startswith('fano_cond_n')],key=lambda c: int(c[11:]))
     ns      = np.array([int(c[11:]) for c in ncols])
@@ -150,7 +150,7 @@ my_savefig(fig,figdir,'ConditionalFano_vs_nNeuronsP')
 # coupling tercile (relative to the stimulus-only model; for spiking data the stimulus-only dispersion ~ FF)
 steps       = ['disp_stim','disp_P','disp_P_drift','disp_P_drift_shared']
 steplabels  = ['Stim.','+P','+drift','+5 shared']
-fig,axes = plt.subplots(1,len(datasets),figsize=(4.4*len(datasets)*cm,4.4*cm))
+fig,axes = plt.subplots(1,len(datasets),figsize=panel_figsize(len(datasets),1))
 for ax,(dname,d) in zip(axes,res.items()):
     for t,lab in enumerate(['Low PC','Mid PC','High PC']):
         sel = d['pc_t']==t

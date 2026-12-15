@@ -19,6 +19,12 @@ from statannotations.Annotator import Annotator
 
 cm = 1/2.54  # centimeters in inches
 
+def panel_figsize(ncols=1,nrows=1):
+    """Figure size (inches) for a grid of nrows x ncols standard panels of params['panel_width'] x
+    params['panel_height'] cm. Use for every new figure: plt.subplots(nrows,ncols,figsize=panel_figsize(ncols,nrows))."""
+    from sharedgain.utils.params import params
+    return (ncols*params['panel_width']*cm, nrows*params['panel_height']*cm)
+
 plt.rcParams.update({'font.size': 6, 
                     'font.family': 'sans-serif', 
                     'font.sans-serif': 'Arial',
@@ -60,6 +66,7 @@ plt.rcParams.update({'font.size': 6,
                     #axes.titlecolor:    auto    # color of the axes title, auto falls back to
                                                 # text.color as default value
                     })
+plt.rcParams['figure.figsize'] = panel_figsize()   #figures created without figsize also get one standard panel
 
 def my_savefig(fig,figdir,filename,formats=['png','pdf']):
     for fmt in formats:
@@ -384,7 +391,7 @@ def plot_mean_stim_spatial(ses, sbins, labeled= ['unl','lab'], areas= ['V1','PM'
     nareas      = len(areas)
     clrs_areas  = get_clr_areas(areas)
 
-    fig,axes = plt.subplots(nlabels,nareas,figsize=(nareas*7.6*cm,nlabels*6.3*cm),sharex=True,sharey=True)
+    fig,axes = plt.subplots(nlabels,nareas,figsize=panel_figsize(nareas,nlabels),sharex=True,sharey=True)
     S = len(sbins)
     for ilab,label in enumerate(labeled):
         for iarea, area in enumerate(areas):
@@ -488,7 +495,7 @@ def plot_stim_dec_spatial_proj(X, celldata, trialdata, W, sbins, labeled= ['unl'
     D               = 2
     linestyles      = [':','-']
 
-    fig,axes = plt.subplots(nlabels,nareas,figsize=(nareas*7.6*cm,nlabels*6.3*cm),sharex=True,sharey=True)
+    fig,axes = plt.subplots(nlabels,nareas,figsize=panel_figsize(nareas,nlabels),sharex=True,sharey=True)
     S = len(sbins)
     for ilab,label in enumerate(labeled):
         for iarea, area in enumerate(areas):
@@ -562,7 +569,7 @@ def plot_RRR_R2_arealabels(R2_cv,optim_rank,R2_ranks,arealabelpairs,clrs_arealab
         R2_ranks    = np.diff(R2_ranks,axis=2,prepend=0)
         R2_ranks    = R2_ranks/R2_ranks[0,:,:,:,:][np.newaxis,:,:,:,:]
 
-    fig, axes = plt.subplots(1,3,figsize=(22.9*cm,6.3*cm))
+    fig, axes = plt.subplots(1,3,figsize=panel_figsize(3,1))
     nSessions = R2_cv.shape[1]
     arealabelpairs2     = [al.replace('-','-\n') for al in arealabelpairs]
     narealabelpairs     = len(arealabelpairs)
@@ -671,7 +678,7 @@ def plot_RRR_R2_arealabels_paired(R2_cv,optim_rank,R2_ranks,arealabelpairs,clrs_
 
     axlim               = my_ceil(np.nanmax(np.nanmean(meanrankdata,axis=1))*1.1,2)
 
-    fig, axes = plt.subplots(1,3,figsize=(19.1*cm,6.3*cm))
+    fig, axes = plt.subplots(1,3,figsize=panel_figsize(3,1))
 
     ax = axes[0]
     handles = []

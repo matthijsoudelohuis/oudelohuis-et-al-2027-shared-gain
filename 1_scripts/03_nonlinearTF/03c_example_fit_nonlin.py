@@ -36,7 +36,7 @@ sessions = data['sessions']
 
 #%% Show nonlinearities at p0 initialization
 x = np.linspace(-0.5, 1.25, 300)
-fig, axes = plt.subplots(1, nNL, figsize=(nNL * 2.5*cm, 3.7*cm), sharey=True)
+fig, axes = plt.subplots(1, nNL, figsize=panel_figsize(nNL,1), sharey=True)
 for i, (name, nl_func, n_shape, p0_shape, _) in enumerate(NL_CONFIGS):
     ax = axes[i]
     y  = nl_func(x, *p0_shape) if n_shape else nl_func(x)
@@ -106,7 +106,7 @@ fig = diagnostic_nonlinfit(results_ex)
 
 #%% Plot R² distributions across models and neurons
 celldata = pd.concat([ses.celldata for ses in sessions])
-fig, axes = plt.subplots(1, 2, figsize=(30.5*cm,10.2*cm))
+fig, axes = plt.subplots(1, 2, figsize=panel_figsize(2,1))
 ax = axes[0]
 hist_perf_nonlinfits(ax,celldata)
 ax = axes[1]
@@ -163,7 +163,7 @@ idx_N = np.all((
                 # celldata['pop_coupling']>np.percentile(celldata['pop_coupling'],50),
                 ),axis=0)
 ncols = nNL
-fig, axes = plt.subplots(1, ncols, figsize=(ncols*7.6*cm,7.6*cm), sharex=True, sharey=False)
+fig, axes = plt.subplots(1, ncols, figsize=panel_figsize(ncols,1), sharex=True, sharey=False)
 
 for i, name in enumerate(nl_names):
     ax     = axes[i]
@@ -195,7 +195,7 @@ plt.tight_layout()
 # my_savefig(fig, figdir, f'PopCoupling_vs_gamma_{nSessions}sessions')
 
 #%% Scatter of linear vs. best model R2
-fig, axes = plt.subplots(1, len(nl_names)-1, figsize=((len(nl_names)-1)*5.1*cm,5.1*cm),
+fig, axes = plt.subplots(1, len(nl_names)-1, figsize=panel_figsize(len(nl_names)-1,1),
                          sharex=True, sharey=True)
 for i, name in enumerate(nl_names[1:]):
     ax = axes[i]
@@ -258,7 +258,7 @@ fig = diagnostic_nonlinfit(results_ex)
 
 #%% Plot R² distributions across models and neurons
 celldata = pd.concat([ses.celldata for ses in sessions])
-fig, axes = plt.subplots(1, 3, figsize=(12*cm, 4*cm))
+fig, axes = plt.subplots(1, 3, figsize=panel_figsize(3,1))
 ax = axes[0]
 hist_perf_nonlinfits(ax,celldata)
 ax = axes[1]

@@ -80,7 +80,7 @@ idx_ses_1,idx_ses_2 = 3,6
 ses1,ses2   = sessions[idx_ses_1],sessions[idx_ses_2]
 binedges    = np.arange(0,360+22.5,22.5)-22.5/2
 
-fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 for order,clr,label in [('poprate','#D55E00','sorted by pop. rate'),('shuffle','grey','shuffled')]:
     nc,dpref    = crosssession_nc(preps[idx_ses_1],preps[idx_ses_2],order=order)
     curve       = binned_statistic(dpref.flatten(),nc.flatten(),statistic='mean',bins=binedges)[0]
@@ -120,7 +120,7 @@ print('Sorted vs shuffled tuning modulation: Wilcoxon signed-rank p=%.2g' % stat
 #%% Plot all session pairs:
 clrs_orders = ['#D55E00','grey']
 labels      = ['Sorted by pop. rate','Shuffled within ori.']
-fig,axes = plt.subplots(1,2,figsize=(11*cm,5*cm),gridspec_kw={'width_ratios':[1.4,1]})
+fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1),gridspec_kw={'width_ratios':[1.4,1]})
 ax = axes[0]
 handles = []
 for io in range(len(orders)):

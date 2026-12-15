@@ -78,7 +78,7 @@ operating_range = np.array([[0,1],
                             [-.5,3],
                             [-.5,2]])
 
-fig, axes = plt.subplots(3,3,figsize=(15.2*cm,15.2*cm))
+fig, axes = plt.subplots(3,3,figsize=panel_figsize(3,3))
 axes = axes.flatten()
 x = np.linspace(-10, 10, 100)
 x = np.linspace(-5, 5, 100)
@@ -109,7 +109,7 @@ nnonlinearities = len(nonlinearities)
 tuninglevels = np.linspace(0.1, 1.0, 5)
 ntuninglevels = len(tuninglevels)
 
-fig, axes = plt.subplots(ntuninglevels, nnonlinearities, figsize=(45.7*cm,25.4*cm), 
+fig, axes = plt.subplots(ntuninglevels, nnonlinearities, figsize=panel_figsize(nnonlinearities,ntuninglevels), 
                          sharex=True, sharey='col')
 for i, nonlinearity in enumerate(nonlinearities):
     for j, gain in enumerate(tuninglevels):
@@ -149,7 +149,7 @@ npopmodulations = 5
 # popmodulation = np.linspace(0,1,npopmodulations) #simulate different levels of population modulation
 popmodulations = np.linspace(0,0.5,npopmodulations) #simulate different levels of population modulation
 
-fig, axes = plt.subplots(ntuninglevels, npopmodulations, figsize=(45.7*cm,25.4*cm), sharex=True, sharey=True)
+fig, axes = plt.subplots(ntuninglevels, npopmodulations, figsize=panel_figsize(npopmodulations,ntuninglevels), sharex=True, sharey=True)
 for ip, popmod in enumerate(popmodulations):
     for ituning, tuning in enumerate(tuninglevels):
         ax = axes[ituning, ip]
@@ -186,7 +186,7 @@ poprates = np.linspace(0,1,npoprates) #simulate different levels of population m
 clrs_poprate    = get_clr_poprate_bins(npoprates)
 
 for inonlin, nonlinearity in enumerate(nonlinearities):
-    fig, axes = plt.subplots(ntuninglevels, npopcouplings, figsize=(25.4*cm,20.3*cm), sharex=True, sharey=True)
+    fig, axes = plt.subplots(ntuninglevels, npopcouplings, figsize=panel_figsize(npopcouplings,ntuninglevels), sharex=True, sharey=True)
 
     for ipc, popcoupling in enumerate(popcouplings):
         for ituning, tuning in enumerate(tuninglevels):
@@ -227,7 +227,7 @@ def visualize_tuning_curve_with_popcoupling(tuning=1.0, offset=0.0, popmod = 0.3
     x_stim = np.linspace(xmin, xmax-0.5, nstim)
     x_stim_input = tuning_input(x_stim, pref=0.0, width=1.0, gain=tuning) + offset
 
-    fig, axes = plt.subplots(1, 4, figsize=(30.5*cm,7.6*cm))
+    fig, axes = plt.subplots(1, 4, figsize=panel_figsize(4,1))
     ax = axes[0]
     ax.plot(x,x_input,color='black',lw=1.5,linestyle='-')
     ax.plot(x,x_input+popmod,color='black',lw=0.5,linestyle='--')

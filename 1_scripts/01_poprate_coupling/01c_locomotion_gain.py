@@ -49,7 +49,7 @@ poprate_moving  = np.concatenate(poprate_moving)
 
 bins = np.linspace(np.nanpercentile(np.concatenate((poprate_still,poprate_moving)),0.5),
                    np.nanpercentile(np.concatenate((poprate_still,poprate_moving)),99.5),40)
-fig,ax = plt.subplots(1,1,figsize=(4*cm,3.5*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 ax.hist(poprate_still,bins=bins,density=True,histtype='stepfilled',color='black',alpha=0.4,edgecolor='none',
         label='Still (n=%d)' % len(poprate_still))
 ax.hist(poprate_moving,bins=bins,density=True,histtype='stepfilled',color='red',alpha=0.4,edgecolor='none',
@@ -107,7 +107,7 @@ for ises in range(nSessions):
 #%% ########### Make the figure: still vs running, all tuned neurons pooled ######################
 idx_neurons = celldata['tuning_var']>0.05
 
-fig,ax = plt.subplots(1,1,figsize=(4*cm,4*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 handles = []
 handles.append(shaded_error(ax=ax,x=oris,y=mean_resp_speedsplit[idx_neurons,:,0],center='mean',error='sem',color='black',linewidth=0.5))
 handles.append(shaded_error(ax=ax,x=oris,y=mean_resp_speedsplit[idx_neurons,:,1],center='mean',error='sem',color='red',linewidth=0.5))
@@ -170,7 +170,7 @@ for ises in range(nSessions):
 #%% Make the figure: low vs high pop. rate (still trials only), all tuned neurons pooled
 idx_neurons = celldata['tuning_var']>0.05
 
-fig,ax = plt.subplots(1,1,figsize=(4*cm,4*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 handles = []
 handles.append(shaded_error(ax=ax,x=oris,y=mean_resp_popsplit_still[idx_neurons,:,0],center='mean',error='sem',color='black',linewidth=0.5))
 handles.append(shaded_error(ax=ax,x=oris,y=mean_resp_popsplit_still[idx_neurons,:,1],center='mean',error='sem',color='red',linewidth=0.5))
@@ -197,7 +197,7 @@ behav_vars  = {'pop. rate V1':  np.nanmean(ses.respmat[ses.celldata['roi_name']=
                'pupil area':    ses.respmat_pupilarea}
 behav_clrs  = [clrs_areas[0],clrs_areas[1],'k','#E69F00','#56B4E9']
 
-fig,axes = plt.subplots(2,1,figsize=(22.9*cm,12*cm))
+fig,axes = plt.subplots(2,1,figsize=panel_figsize(1,2))
 for ax,lw,xlim in zip(axes,[0.25,1],[[0,len(ses.trialdata)],[500,650]]):
     for (label,var),clr in zip(behav_vars.items(),behav_clrs):
         ax.plot(zscore_scipy(var,nan_policy='omit'),color=clr,linewidth=lw,label=label)
@@ -213,7 +213,7 @@ my_savefig(fig,figdir,'Rate_behavior_across_trials_%s' % ses.session_id)
 #%% Correlations between population rate and behavioral variables (example session):
 df = pd.DataFrame({k:zscore_scipy(v,nan_policy='omit') for k,v in behav_vars.items()})
 
-fig,ax = plt.subplots(1,1,figsize=(8.9*cm,7.6*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 sns.heatmap(df.corr(),ax=ax,cmap='RdBu_r',center=0,vmin=-1,vmax=1,
             cbar_kws={'shrink': 0.5, 'ticks': [-1,0,1]})
 plt.xticks(rotation=45,fontsize=8)
@@ -262,7 +262,7 @@ for ises,ses in enumerate(sessions):
 
 #%% Plot the tuning curves per population rate quantile:
 clrs_poprate = get_clr_poprate_bins(npopratequantiles)
-fig, axes = plt.subplots(ntuningquantiles,npopcouplingquantiles,figsize=(npopcouplingquantiles*6.3*cm,ntuningquantiles*6.3*cm),sharey=True,sharex=True)
+fig, axes = plt.subplots(ntuningquantiles,npopcouplingquantiles,figsize=panel_figsize(npopcouplingquantiles,ntuningquantiles),sharey=True,sharex=True)
 for iqrpopcoupling in range(npopcouplingquantiles):
     for iqrtuning in range(ntuningquantiles):
         ax = axes[iqrtuning,iqrpopcoupling]

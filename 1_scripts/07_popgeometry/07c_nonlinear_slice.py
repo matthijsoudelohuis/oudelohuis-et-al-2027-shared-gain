@@ -62,7 +62,7 @@ W_ori = Q[:, 1] * R[1, 1]
 X_gain = G @ respmat[:,oris==ex_ori]
 Y_ori = W_ori @ respmat[:,oris==ex_ori]
 
-fig,axes = plt.subplots(1,1,figsize=[4*cm, 4*cm])
+fig,axes = plt.subplots(1,1,figsize=panel_figsize())
 ax = axes
 ax.scatter(X_gain,Y_ori,s=1,alpha=0.5,color='k')
 ax.set_xlabel('projection onto\npop. rate axis')
@@ -118,7 +118,7 @@ sns.despine(fig=fig,top=True,right=True,offset=3)
 pal         = np.tile(sns.color_palette('husl', 8), (2, 1))
 fit_version = 'log'
 
-fig,axes = plt.subplots(1,noris,figsize=[3*noris*cm, 3*cm],sharex=True,sharey=True)
+fig,axes = plt.subplots(1,noris,figsize=panel_figsize(noris,1),sharex=True,sharey=True)
 for iori,ori in enumerate(uoris):
     ax = axes[iori]
     #Get the population vector for a specific orientation:
@@ -245,7 +245,7 @@ stat,pval = wilcoxon(r2_lin, r2_exp)
 print('Wilcoxon signed-rank test (linear vs exponential R2): W = %.1f, p = %.3e (n = %d session-orientation pairs)'
       % (stat, pval, npairs))
 
-fig,ax = plt.subplots(1,1,figsize=[3.5*cm, 3.5*cm])
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 ax.scatter(r2_lin, r2_exp, s=6, alpha=0.6, color='r',edgecolor=None,marker='.')
 
 # Show the equality line: points above it favor the exponential fit.
@@ -319,7 +319,7 @@ def compute_group_r2(percentile,top=False):
 
 r2_bottom = compute_group_r2(20,top=False)
 r2_top = compute_group_r2(80,top=True)
-fig,ax = plt.subplots(1,1,figsize=[3.5*cm,3.5*cm])
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 for group,color,label in ((r2_bottom,'b','bottom 20%'),(r2_top,'r','top 20%')):
     x,y = group[0].flatten(),group[1].flatten()
     # x,y = group[0].flatten(),group[2].flatten()

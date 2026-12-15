@@ -98,7 +98,7 @@ for ises,ses in enumerate(sessions):
         knn_dec[iap,ises] = acc
 
 #%% Plot the accuracy as a function of the population activity
-fig,ax = plt.subplots(1,1,figsize=(3.7*cm,3.7*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 for i in range(nSessions):
     ax.plot(np.arange(1,nActBins+1),knn_dec[:,i],c='k',linewidth=0.25,alpha=0.5)
 
@@ -201,7 +201,7 @@ for ises,ses in enumerate(sessions):
             knn_dec[iap,icp,ises] = acc
 
 #%% Plot the accuracy as a function of the population activity
-fig,ax = plt.subplots(1,1,figsize=(4.9*cm,3.7*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 handles = []
 for icp in range(ncouplingbins):
     handles.append(shaded_error(np.arange(1,nActBins+1),knn_dec[:,icp,:].T,error='sem',ax=ax,
@@ -341,7 +341,7 @@ def plot_knn_binnedvar(sessions,sesidx,varlabel,nbins=5):
         cc /= (sresp[1,:,idx_N]**2).sum()
 
         knnperf[ibin] = (cc.argmax(axis=1)==np.arange(0,nimg,1,int)).mean()
-    fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
+    fig,ax = plt.subplots(1,1,figsize=panel_figsize())
     ax.plot(bincenters,knnperf,color='k',linewidth=2)
     ax.set_xlabel(varlabel)
     # ax.set_xticks(binedges[:-1])

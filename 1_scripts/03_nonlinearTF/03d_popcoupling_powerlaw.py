@@ -97,7 +97,7 @@ for iPopRateBin in range(nPopRateBins):
 #%% 
 clrs_poprate    = get_clr_poprate_bins(nPopRateBins)
 
-fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(38.1*cm,6.3*cm),sharey=True,sharex=True)
+fig,axes = plt.subplots(1,nPopCouplingBins,figsize=panel_figsize(nPopCouplingBins,1),sharey=True,sharex=True)
 for iPopCouplingBin in range(nPopCouplingBins):
     ax = axes[iPopCouplingBin]
     idx_popcoupling = np.all((
@@ -122,7 +122,7 @@ sns.despine(fig=fig, top=True, right=True, offset=3,trim=True)
 clrs_poprate    = get_clr_poprate_bins(nPopRateBins)
 ngOSIbins           = 5
 binedges_gOSI       = np.percentile(sessions[ises].celldata['gOSI'],np.linspace(0,100,ngOSIbins+1))
-fig,axes = plt.subplots(ngOSIbins,nPopCouplingBins,figsize=(25.4*cm,25.4*cm),sharey=True,sharex=True)
+fig,axes = plt.subplots(ngOSIbins,nPopCouplingBins,figsize=panel_figsize(nPopCouplingBins,ngOSIbins),sharey=True,sharex=True)
 for igOSIbin in range(ngOSIbins):
     for iPopCouplingBin in range(nPopCouplingBins):
         # ax = axes[igOSIbin,iPopCouplingBin]
@@ -160,7 +160,7 @@ percspacing     = 2 #bins chosen to have approx equal number of points
 # bins            = bins[bins>0] #remove duplicate bins at 0
 # bincenters      = (bins[:-1]+bins[1:])/2 #get bin centers
 
-fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(nPopCouplingBins*7.6*cm,7.6*cm),sharex=True,sharey=True)
+fig,axes = plt.subplots(1,nPopCouplingBins,figsize=panel_figsize(nPopCouplingBins,1),sharex=True,sharey=True)
 
 for iPopCouplingBin in range(nPopCouplingBins):
     ax = axes[iPopCouplingBin]
@@ -235,7 +235,7 @@ percspacing     = 5 #bins chosen to have approx equal number of points
 ngOSIbins           = 5
 binedges_gOSI       = np.percentile(sessions[ises].celldata['gOSI'],np.linspace(0,100,ngOSIbins+1))
 
-fig,axes = plt.subplots(ngOSIbins,nPopCouplingBins,figsize=(nPopCouplingBins*7.6*cm,7.6*ngOSIbins*cm),sharex=True,sharey=True)
+fig,axes = plt.subplots(ngOSIbins,nPopCouplingBins,figsize=panel_figsize(nPopCouplingBins,ngOSIbins),sharex=True,sharey=True)
 
 for iPopCouplingBin in range(nPopCouplingBins):
     for igOSIbin in range(ngOSIbins):
@@ -419,7 +419,7 @@ for modelversion in modelversions:
 idx_N = ses.celldata['tuning_var'] > 0.01
 # idx_N = ses.celldata['OSI'] > 0.5
 
-fig,axes = plt.subplots(1,2+nmodels,figsize=((10+5*nmodels)*2.54*cm,12.7*cm))
+fig,axes = plt.subplots(1,2+nmodels,figsize=panel_figsize(2+nmodels,1))
 axes[0].imshow(Y[idx_N,:],aspect='auto',vmin=-0.5,vmax=0.5)
 axes[1].imshow(T[idx_N,:],aspect='auto',vmin=-0.5,vmax=0.5)
 axes[0].set_title('Raw')
@@ -434,7 +434,7 @@ my_savefig(fig,figdir,'Heatmap_AffineModel_SingleNeuron_GR_%ssession' % ses.sess
 idx_N = ses.celldata['tuning_var'] > 0.01
 
 clrs = sns.color_palette('colorblind',nmodels)
-fig,ax = plt.subplots(1,1,figsize=(nmodels*2*cm,7.6*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 sns.violinplot(data=model_R2[:,idx_N].T,ax=ax,palette=clrs,inner="box",scale='width',linewidth=1,cut=0)
 for r2 in np.linspace(0,1,6):
     ax.axhline(r2,color='black',linestyle='--',alpha=0.5,zorder=-1)
@@ -574,7 +574,7 @@ sessions = fitAffine_GR_singleneuron_split(sessions,radius=500,perc=50)
 
 
 #%% 
-fig,axes = plt.subplots(1,2,figsize=(20.3*cm,10.2*cm))
+fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1))
 sns.histplot(data=sessions[ises].celldata,x='aff_alpha_grsplit',color='green',element="step",
              common_norm=False,ax=axes[0],stat="density",hue='arealabel')
 sns.histplot(data=sessions[ises].celldata,x='aff_beta_grsplit',color='blue',element="step",

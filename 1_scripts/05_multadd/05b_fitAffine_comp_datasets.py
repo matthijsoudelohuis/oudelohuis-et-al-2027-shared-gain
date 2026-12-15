@@ -50,14 +50,14 @@ sessions = fitAffine_GR_singleneuron_split(sessions,modelversion='allfast',perc=
 celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 
 ises = 0
-fig,axes = plt.subplots(1,1,figsize=(4*cm,4*cm))
+fig,axes = plt.subplots(1,1,figsize=panel_figsize())
 ax = axes
 scatter_alphabeta(ax,celldata,hue=None)
 my_savefig(fig=fig,figdir=figdir,filename='scatter_alpha_beta_%s' % (dataset_name))
 
 #%%
 ises = 0
-fig,axes = plt.subplots(1,1,figsize=(4*cm,4*cm))
+fig,axes = plt.subplots(1,1,figsize=panel_figsize())
 ax = axes
 # alpha_rank = rankdata(celldata['aff_alpha_grfull'])
 # beta_rank = rankdata(celldata['aff_beta_grfull'])
@@ -88,7 +88,7 @@ sessions = compute_pop_coupling(sessions,version='allfast')
 sessions = compute_tuning_wrapper(sessions)
 celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 
-fig,ax = plt.subplots(1,1,figsize=(4*cm,4*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 scatter_alphabeta(ax,celldata,hue=None)
 # scatter_alphabeta(ax,celldata,hue='pop_coupling')
 # scatter_alphabeta(ax,celldata,hue='gOSI')
@@ -103,5 +103,5 @@ sessions = compute_pop_coupling(sessions,version='allfast')
 sessions = compute_tuning_wrapper(sessions)
 celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 
-fig,ax = plt.subplots(1,1,figsize=(4*cm,4*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 scatter_alphabeta(ax,celldata,hue='pop_coupling')

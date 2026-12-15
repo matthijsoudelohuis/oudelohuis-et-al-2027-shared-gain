@@ -88,7 +88,7 @@ fig.savefig(os.path.join(figdir,'Heatmap_respmat_modelversions_%s' % sessions[is
 
 
 #%% 
-fig,ax = plt.subplots(1,1,figsize=(10.2*cm,10.2*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 ax.scatter(sessions[idx_SP].celldata['popcoupling'],sessions[idx_GR].celldata['popcoupling'],
            s=5,marker='.',c='k',alpha=0.5)
 ax.set_xlabel('SP coupling')
@@ -143,7 +143,7 @@ for iPopRateBin in range(nPopRateBins):
 #%% 
 clrs_popcoupling    = get_clr_popcoupling_bins(nPopCouplingBins)
 
-fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(38.1*cm,6.3*cm),sharey=True,sharex=True)
+fig,axes = plt.subplots(1,nPopCouplingBins,figsize=panel_figsize(nPopCouplingBins,1),sharey=True,sharex=True)
 for iPopCouplingBin in range(nPopCouplingBins):
     ax = axes[iPopCouplingBin]
     idx_popcoupling = np.all((sessions[idx_GR].celldata['OSI']>0,
@@ -169,7 +169,7 @@ my_savefig(fig,figdir,'SP_coupling_vs_GR_tunedresp_%s' % (sessions[idx_GR].sessi
 #%% 
 clrs_popcoupling    = get_clr_popcoupling_bins(nPopCouplingBins)
 
-fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(38.1*cm,8.9*cm),sharey=True,sharex=True)
+fig,axes = plt.subplots(1,nPopCouplingBins,figsize=panel_figsize(nPopCouplingBins,1),sharey=True,sharex=True)
 for iPopCouplingBin in range(nPopCouplingBins):
     ax = axes[iPopCouplingBin]
     idx_popcoupling = np.all((sessions[idx_GR].celldata['tuning_var']>0.025,
@@ -243,7 +243,7 @@ for ises in range(nSessions):
         corrdata[ises,ipopsize]  = np.corrcoef(poprate_1,poprate_2)[0,1]
 
 #%% 
-fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 # ax.plot(popsizes,corrdata,linewidth=2)
 shaded_error(popsizes,corrdata,linewidth=2,center='mean',error='std',color='k',ax=ax)
 ax.set_xlabel('Population size',fontsize=9)

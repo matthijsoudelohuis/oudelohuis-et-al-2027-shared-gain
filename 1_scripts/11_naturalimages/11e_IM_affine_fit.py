@@ -78,7 +78,7 @@ im_repeats = np.random.choice(im_repeats,20,replace=False)
 poprate     -= np.min(poprate)
 poprate     /= np.max(poprate)
 
-fig,axes = plt.subplots(2,4,figsize=(38.1*cm,12.7*cm))
+fig,axes = plt.subplots(2,4,figsize=panel_figsize(4,2))
 for iN,N in enumerate(idx_N):
     ax = axes.flatten()[iN]
 
@@ -201,7 +201,7 @@ ydata   = sameIM_response[:,1]
 
 b       = linregress(xdata,ydata)
 
-fig,axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm),sharey='row')
+fig,axes = plt.subplots(1,1,figsize=panel_figsize(),sharey='row')
 ax = axes
 sns.regplot(x=xdata,y=ydata,color='b',
             ax=ax,scatter=True,marker='o',
@@ -223,7 +223,7 @@ celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 # percthr = 50
 # bins = np.logspace(np.log10(0.1),np.log10(50),50)
 bins = np.linspace(0,4,50)
-fig,axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
+fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1))
 ax = axes[0]
 idx_N = np.all((
                     # celldata['roi_name']=='V1',
@@ -254,7 +254,7 @@ my_savefig(fig,figdir,'IM_affine_imreps_naturalimages_%d_sessions' % (nSessions)
 #%% 
 idx_N = np.all((np.ones(len(celldata),dtype=bool),
                     ),axis=0)
-fig,axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
+fig,axes = plt.subplots(1,1,figsize=panel_figsize())
 ax = axes
 # sns.scatterplot(data=celldata,x='pop_coupling',y='aff_alpha_imreps',ax=ax,marker='.',color='black',alpha=0.1)
 sns.histplot(data=celldata[idx_N],x='pop_coupling',ax=ax,color='green')
@@ -269,7 +269,7 @@ idx_N = np.all((
                     # celldata['roi_name']=='V1',
                     celldata['aff_r2_imreps']>0.5,
                     ),axis=0)
-fig,axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
+fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1))
 ax = axes[0]
 # sns.scatterplot(data=celldata,x='pop_coupling',y='aff_alpha_imreps',ax=ax,marker='.',color='black',alpha=0.1)
 sns.regplot(data=celldata[idx_N],x='pop_coupling',y='aff_alpha_imreps',ax=ax,marker='.',
@@ -439,7 +439,7 @@ celldata = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 # bins = np.logspace(np.log10(0.1),np.log10(50),50)
 r2_thr = 0.3
 bins = np.linspace(0,4,50)
-fig,axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
+fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1))
 ax = axes[0]
 idx_N = np.all((
                     # celldata['roi_name']=='V1',
@@ -468,7 +468,7 @@ my_savefig(fig,figdir,'IM_affine_imsplit_naturalimages_%d_sessions' % (nSessions
 
 #%%
 r2_thr = 0
-fig,axes = plt.subplots(1,3,figsize=(22.9*cm,7.6*cm))
+fig,axes = plt.subplots(1,3,figsize=panel_figsize(3,1))
 idx_N = np.all((
                     celldata['roi_name']=='V1',
                     celldata['aff_r2_rfsplit']>r2_thr,
@@ -489,7 +489,7 @@ my_savefig(fig,figdir,'IM_affine_consistency_models_%d_sessions' % (nSessions))
 
 #%% Show which model has the best R2 - not comparable though, because R2 of RFFull is explainging trial to trial variability,
 # not the response during high activiy
-fig,axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
+fig,axes = plt.subplots(1,1,figsize=panel_figsize())
 ax = axes
 sns.histplot(data=celldata,x='aff_r2_rfsplit',ax=ax,color='green',element="step",stat="probability",alpha=0.2)
 sns.histplot(data=celldata,x='aff_r2_rffull',ax=ax,color='blue',element="step",stat="probability",alpha=0.2)
@@ -501,7 +501,7 @@ ax.legend(['RFSPLIT','RFFULL','IMREPS'],loc='best',frameon=False)
 # bins = np.logspace(np.log10(0.1),np.log10(50),50)
 r2_thr = 0.2
 bins = np.linspace(0,4,50)
-fig,axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
+fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1))
 ax = axes[0]
 idx_N = np.all((
                     # celldata['roi_name']=='V1',

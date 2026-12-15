@@ -184,7 +184,7 @@ def fitAffine(R, stims, estimate_additive=True):
     for istim,stim in enumerate(u_stims):
         sm[stims==stim,:] = R_mean[istim,:]
 
-    fig,(ax1,ax2) = plt.subplots(1,2,figsize=(20.3*cm,10.2*cm))
+    fig,(ax1,ax2) = plt.subplots(1,2,figsize=panel_figsize(2,1))
     ax1.imshow(R,vmin=np.percentile(R,5),vmax=np.percentile(R,95))
     ax2.imshow(sm,vmin=np.percentile(R,5),vmax=np.percentile(R,95))
 

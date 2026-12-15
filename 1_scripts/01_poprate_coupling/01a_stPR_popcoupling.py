@@ -96,7 +96,7 @@ for iN in tqdm(range(N),total=N,desc='Computing activity triggered population ra
     stPR[iN,:] = signal_chunks.mean(axis=0)
 
 #%% 
-fig,ax = plt.subplots(1,1,figsize=(4*cm,4*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 
 for i in range(10):
     ax.plot(t_axis,stPR[i,:],linewidth=0.5,alpha=0.5)
@@ -112,7 +112,7 @@ my_savefig(fig,figdir,'stPR_examples_%s' % sessions[0].session_id)
 # sessions[ises].celldata['stPR'] = stPR[:,np.where(t_axis>=0)[0][0]]
 sessions[ises].celldata['stPR'] = np.nanmean(stPR[:,np.where((t_axis>=-.25) & (t_axis<=.25))[0]],axis=1)
 
-fig,ax = plt.subplots(1,1,figsize=(4*cm,4*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 ax.scatter(sessions[ises].celldata['stPR'],sessions[ises].celldata['pop_coupling'],c='k',s=.5)
 sns.despine(fig=fig,top=True,right=True,offset=3)
 ax.set_xlabel('Activity triggered pop rate')
@@ -154,7 +154,7 @@ idx_win     = np.arange(idx_end-nwin+1,idx_end+1)
 t_win       = ts_F[idx_win] - ts_F[idx_win[0]]
 print('Excerpt starts at %.1f s into the session (trial period %.2f s)' % (ts_F[idx_win[0]]-ts_F[0],t_trial))
 
-fig,ax = plt.subplots(1,1,figsize=(8*cm,3*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 ax.plot(t_win,poprate_np[idx_win],color='grey',linewidth=0.5,alpha=0.6)    #raw
 ax.plot(t_win,poprate_smooth[idx_win],color='k',linewidth=1)                #smoothed over one trial period
 ax.axis('off')
@@ -173,7 +173,7 @@ ax.text(x0-0.3,y0+ybar/2,'%g a.u.' % ybar,ha='right',va='center',fontsize=7)
 my_savefig(fig,figdir,'Poprate_excerpt_%ds_%s' % (t_window,sessions[0].session_id))
 
 #%% Histogram of the population rate (100 bins)
-fig,ax = plt.subplots(1,1,figsize=(4*cm,3.5*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 ax.hist(poprate_np,bins=100,range=poprate_lim,color='k',edgecolor='none')
 ax.set_xlabel(poprate_label)
 ax.set_ylabel('Count')
@@ -184,7 +184,7 @@ my_savefig(fig,figdir,'Poprate_histogram_%s' % sessions[0].session_id)
 clrs_popcoupling = get_clr_popcoupling_bins(params['npopcoupling_bins'])
 binwidth = (poprate_lim[1]-poprate_lim[0])/100
 
-fig,ax = plt.subplots(1,1,figsize=(10.2*cm,6.3*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 for iqrpopcoupling in range(len(clrs_popcoupling)):
     # sns.histplot(poprate[(poprate>popratequantiles[iqrpopcoupling]],edgecolor='none',color=clrs_popcoupling[iqrpopcoupling],
     #              bins=np.arange(-0.5,1,binwidth),ax=ax,fill=True)
@@ -213,7 +213,7 @@ bins_pc     = np.linspace(-0.2,0.7,46) #covers >99% of cells in dataset A3 (0.5-
 bincenters  = (bins_pc[:-1] + bins_pc[1:])/2
 clrs_ses    = sns.color_palette('viridis',len(sessions_A3))
 
-fig,ax = plt.subplots(1,1,figsize=(4*cm,3.5*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 for ises,ses in enumerate(sessions_A3):
     counts,_ = np.histogram(ses.celldata['pop_coupling'].dropna(),bins=bins_pc,density=True)
     ax.plot(bincenters,counts,color=clrs_ses[ises],linewidth=0.5)

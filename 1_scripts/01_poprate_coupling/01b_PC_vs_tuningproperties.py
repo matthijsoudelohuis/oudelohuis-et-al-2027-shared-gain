@@ -21,6 +21,7 @@ from sharedgain.utils.tuning import *
 from sharedgain.utils.pair_lib import compute_pairwise_anatomical_distance
 from sharedgain.utils.params import params
 from sharedgain.paths import pipeline_dir
+from sharedgain.utils.plot_lib import panel_figsize
 
 figdir = pipeline_dir('02b_popcoupling_tuning','out')
 
@@ -62,7 +63,7 @@ uoris = np.unique(celldata['pref_ori'])
 binedges_popcoupling   = np.percentile(celldata['pop_coupling'],np.linspace(0,100,nbins+1))
 clrs_popcoupling = get_clr_popcoupling_bins(nbins)
 
-fig, ax = plt.subplots(1,1,figsize=(4*cm,3.5*cm))
+fig, ax = plt.subplots(1,1,figsize=panel_figsize())
 for i in range(len(binedges_popcoupling)-1):
     idx_N = np.all((celldata['pop_coupling']>binedges_popcoupling[i],
                   celldata['pop_coupling']<binedges_popcoupling[i+1]),axis=0)
@@ -82,7 +83,7 @@ sns.despine(fig=fig,trim=True,top=True,right=True,offset=3)
 # my_savefig(fig,figdir,'Popcoupling_tuning_%dGRsessions' % nSessions)
 
 #%% 
-fig, ax = plt.subplots(1,1,figsize=(4*cm,4*cm),subplot_kw={'projection': 'polar'})
+fig, ax = plt.subplots(1,1,figsize=panel_figsize(),subplot_kw={'projection': 'polar'})
 
 #repeat 0 to 360
 uoris = np.unique(celldata['pref_ori'])
@@ -132,7 +133,7 @@ rf_lim = 500
 idx_N = np.all((celldata['rf_r2_F'] > 0.2,
                 celldata['roi_name'] == 'V1'), axis=0)
 
-fig, axs = plt.subplots(1, len(tuning_metrics), figsize=(4*cm*len(tuning_metrics), 4*cm),
+fig, axs = plt.subplots(1, len(tuning_metrics), figsize=panel_figsize(len(tuning_metrics),1),
                         sharey=True)
 
 for xvar, ax in zip(tuning_metrics, axs):
@@ -177,7 +178,7 @@ for ises,ses in enumerate(sessions):
         #             ses.celldata['pop_coupling']<binedges_popcoupling[ibin+1]),axis=0)
         data[ibin,ises] = np.mean(ses.celldata[tuning_metric][idx_N])
 
-fig, ax = plt.subplots(1,1,figsize=(4*cm,3.5*cm))
+fig, ax = plt.subplots(1,1,figsize=panel_figsize())
 
 meandata = np.nanmean(data,axis=1)
 errordata = np.nanstd(data,axis=1) /  np.sqrt(nSessions)
@@ -203,7 +204,7 @@ rf_lim = 500
 idx_N = np.all((celldata['rf_r2_F'] > 0.2,
                 celldata['roi_name'] == 'V1'), axis=0)
 
-fig, axs = plt.subplots(1, len(rffields), figsize=(4*cm*len(rffields), 4*cm),
+fig, axs = plt.subplots(1, len(rffields), figsize=panel_figsize(len(rffields),1),
                         sharey=True)
 
 for xvar, ax in zip(rffields, axs):
@@ -265,7 +266,7 @@ print("Fitted parameters:")
 print("amp1=%.3f, amp2=%.3f, loc=%.3f, kappa=%.3f" % tuple(params))
 
 # plot results
-plt.figure(figsize=(15.2*cm,10.2*cm))
+plt.figure(figsize=panel_figsize())
 plt.scatter(x_data, y_data, s=10, alpha=0.6, label="data")
 plt.plot(x_data, y_true, 'k--', lw=2, label="ground truth")
 plt.plot(x_data, vonmises_double(x_data, *params), 'r-', lw=2, label="fit")
@@ -430,7 +431,7 @@ percthr     = 50
 histres1d   = 1 #binsize for 1d histogrram of PO change
 histres2d   = 10 #binsize for 2d plot
 r2_thr      = 0.3
-fig,axes = plt.subplots(1,4,figsize=(30.5*cm,7.6*cm))
+fig,axes = plt.subplots(1,4,figsize=panel_figsize(4,1))
 
 ax = axes[0]
 idx_N_low = np.all((
@@ -546,7 +547,7 @@ idx_N_high = np.all((
 #%%
 histres = 0.5
 bins = np.logspace(np.log10(0.1),np.log10(50),50)
-fig,axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
+fig,axes = plt.subplots(1,1,figsize=panel_figsize())
 ax = axes
 sns.histplot(celldata['VM_kappa_low'][idx_N_low],color='green',element="step",stat="density", 
              common_norm=False,alpha=0.2,ax=ax,bins=bins)
@@ -630,7 +631,7 @@ for n in range(N):
     data[n,:,:] = np.roll(data[n,:,:],-prefori[n],axis=0)
 
 #%% 
-fig, axes = plt.subplots(nbins,Nstimuli,figsize=(Nstimuli*5.1*cm,nbins*5.1*cm),sharex=True,sharey=True)
+fig, axes = plt.subplots(nbins,Nstimuli,figsize=panel_figsize(Nstimuli,nbins),sharex=True,sharey=True)
 # ylims = [-0.1,0.6]
 for icbin in range(len(binedges_popcoupling)-1):
     idx_N   = np.all((celldata['pop_coupling']>binedges_popcoupling[icbin],
@@ -653,7 +654,7 @@ sns.despine(fig=fig,trim=True,top=True,right=True,offset=3)
 my_savefig(fig,figdir,'Popcoupling_tensor_resp_tuning_%dGRsessions' % nSessions)
 
 #%% 
-fig, ax = plt.subplots(1,1,figsize=(7.6*cm,5.1*cm),sharex=True,sharey=True)
+fig, ax = plt.subplots(1,1,figsize=panel_figsize(),sharex=True,sharey=True)
 
 ylims = [-0.1,0.6]
 for icbin in range(len(binedges_popcoupling)-1):
@@ -741,7 +742,7 @@ for iPopRateBin in range(nPopRateBins):
 #%% 
 clrs_popcoupling    = get_clr_popcoupling_bins(nPopCouplingBins)
 
-fig,axes = plt.subplots(1,nPopCouplingBins,figsize=(38.1*cm,6.3*cm),sharey=True,sharex=True)
+fig,axes = plt.subplots(1,nPopCouplingBins,figsize=panel_figsize(nPopCouplingBins,1),sharey=True,sharex=True)
 for iPopCouplingBin in range(nPopCouplingBins):
     ax = axes[iPopCouplingBin]
     idx_popcoupling = np.all((sessions[ises].celldata['OSI']>0,
@@ -849,7 +850,7 @@ example_cell = 'LPE10919_2023_11_06_0_0058'
 pal = np.tile(sns.color_palette('husl', 8), (2, 1))
 
 # clrs_stimuli    = sns.color_palette('viridis',8)
-fig,ax = plt.subplots(1,1,figsize=(8.9*cm,7.6*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 idx_N = np.where(sessions[ises].celldata['cell_id']==example_cell)[0][0]
 
 for istim,stim in enumerate(ustim[:8]):
@@ -880,7 +881,7 @@ idx_N = np.where(sessions[ises].celldata['cell_id']==example_cell)[0][0]
 
 nPopRateBins = 5
 binedges_poprate = np.percentile(sessions[ises].poprate,np.linspace(0,99,nPopRateBins+1))
-fig = plt.figure(figsize=(12.7*cm,12.7*cm))
+fig = plt.figure(figsize=panel_figsize())
 ax = fig.add_subplot(111, projection='3d')
 x = np.mod(sessions[ises].trialdata['Orientation'],180)
 y = sessions[ises].poprate
@@ -1020,7 +1021,7 @@ print('Example neuron: %s' % ex_cellid)
 ori_dist = np.minimum(np.arange(nstim), nstim - np.arange(nstim))  # 0..8 steps
 clrs_ori = sns.color_palette('coolwarm', ori_dist.max() + 1)
 
-fig, ax = plt.subplots(1, 1, figsize=(10.2*cm,8.9*cm))
+fig, ax = plt.subplots(1, 1, figsize=panel_figsize())
 
 x = mean_resp_all[ex_global, :]
 y = modulation_all[ex_global, :]
@@ -1050,7 +1051,7 @@ plt.tight_layout()
 celldata = pd.concat([sessions[ises].celldata for ises in range(nSessions)]).reset_index(drop=True)
 
 #%%
-fig,ax = plt.subplots(1,1,figsize=(11.4*cm,10.2*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 
 idx_N = np.all((np.ones(len(celldata),dtype=bool),
                 # celldata['gOSI']>0.3,
@@ -1080,7 +1081,7 @@ sns.despine(fig=fig, top=True, right=True, offset=3,trim=True)
                 # hue='pop_coupling',palette='rocket' ,alpha=0.5,s=8,color='k')
                 
 #%%
-fig,ax = plt.subplots(1,1,figsize=(11.4*cm,10.2*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 # sns.scatterplot(data=celldata[idx_N],x='tuning_var',y= 'aff_alpha_grsplit',alpha=0.5,s=8,ax=ax,color='k')
 # sns.scatterplot(data=celldata[idx_N],x='gOSI',y= 'aff_alpha_grsplit',alpha=0.5,s=8,ax=ax,color='k')
 # sns.scatterplot(data=celldata[idx_N],x='OSI',y= 'aff_alpha_grsplit',alpha=0.5,s=8,ax=ax,color='k')
@@ -1100,7 +1101,7 @@ sns.scatterplot(data=celldata[idx_N],x='tuning_var',y= 'aff_beta_grsplit',
 
 #%% Show split by low and high population rate: 
 # clrs_stimuli    = sns.color_palette('viridis',8)
-fig,ax = plt.subplots(1,1,figsize=(8.9*cm,7.6*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 idx_N = np.where(sessions[ises].celldata['cell_id']==example_cell)[0][0]
 
 ustim,_,stims  = np.unique(sessions[ises].trialdata['Orientation'],return_index=True,return_inverse=True)

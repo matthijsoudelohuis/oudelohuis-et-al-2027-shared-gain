@@ -13,6 +13,7 @@ from sklearn.decomposition import PCA
 
 from sklearn.model_selection import KFold
 from scipy.stats import zscore
+from sharedgain.utils.plot_lib import panel_figsize
 
 
 def mcca(Xs,n_components=3,reg=0.5):
@@ -283,7 +284,7 @@ def CCA_validate_iterative(X,Y,prePCA=None,n_components=20):
         X -= X @ model_it.x_weights_ * model_it.x_weights_.T
         Y -= Y @ model_it.y_weights_ * model_it.y_weights_.T
 
-    fig,axes = plt.subplots(1,2,figsize=(10.2*cm,6.3*cm),sharex=True,sharey=True)
+    fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1),sharex=True,sharey=True)
     axes[0].imshow(np.corrcoef(weights_CCA_full),vmin=-1,vmax=1,cmap='bwr')
     axes[1].imshow(np.corrcoef(weights_CCA_it),vmin=-1,vmax=1,cmap='bwr')
 

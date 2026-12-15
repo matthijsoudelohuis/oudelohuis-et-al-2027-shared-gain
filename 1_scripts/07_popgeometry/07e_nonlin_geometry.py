@@ -43,7 +43,7 @@ for inonlin, (name, nl_func, n_shape, p0_shape, bounds_shape) in enumerate(NL_CO
 #%%  
 ncomps = 15
 
-fig, axes = plt.subplots(1, 1, figsize=[4*cm,4*cm])
+fig, axes = plt.subplots(1, 1, figsize=panel_figsize())
 ax = axes
 for inonlin, (name, nl_func, n_shape, p0_shape, bounds_shape) in enumerate(NL_CONFIGS):
     model_ses =  generate_nonlin_data(nonlin=name,tuning_level=1,popmodulation_level=1,noise_std=0.5,

@@ -202,7 +202,7 @@ def diagnostic_nonlinfit(results_ex):
     resp_norm_ex = best_res['resp_norm']
     residuals    = resp_norm_ex - best_res['pred']
 
-    fig, axes = plt.subplots(3, 3, figsize=(22*cm, 17*cm))
+    fig, axes = plt.subplots(3, 3, figsize=panel_figsize(3,3))
 
     # (0,0) Fitted nonlinearity shapes over the actual input range seen by each model
     ax = axes[0, 0]

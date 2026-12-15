@@ -117,7 +117,7 @@ for dname in datasets:
         print('  rho(FF,PC) per session: %.2f +- %.2f, Wilcoxon p=%.2g (n=%d sessions)' % (np.mean(sesr),np.std(sesr)/np.sqrt(len(sesr)),stats.wilcoxon(sesr)[1],len(sesr)))
 
 #%% Figure: variance vs mean (neuron x stimulus, colored by PC) with pooled power-law fit, per dataset
-fig,axes = plt.subplots(1,len(datasets),figsize=(4.5*len(datasets)*cm,4.2*cm))
+fig,axes = plt.subplots(1,len(datasets),figsize=panel_figsize(len(datasets),1))
 for ax,dname in zip(axes,datasets):
     mu,va,pc = meanvar_all[dname]
     ok      = (mu>0) & (va>0) & np.isfinite(pc)
@@ -149,7 +149,7 @@ my_savefig(fig,figdir,'MeanVariance_scatter_datasets')
 metrics         = {'fano':'Fano factor','exponent':'Mean-var. exponent','sigmaG2':r'Gain var. $\sigma_G^2$'}
 clrs_ds         = sns.color_palette('colorblind',len(datasets))
 nbins           = 8
-fig,axes = plt.subplots(1,len(metrics),figsize=(5*len(metrics)*cm,4.5*cm))
+fig,axes = plt.subplots(1,len(metrics),figsize=panel_figsize(len(metrics),1))
 for ax,(metric,label) in zip(axes,metrics.items()):
     for ids,dname in enumerate(datasets):
         cd      = celldata[celldata['dataset']==dname].dropna(subset=[metric,'pop_coupling'])
@@ -172,7 +172,7 @@ my_savefig(fig,figdir,'Overdispersion_vs_coupling_datasets')
 
 #%% Figure: Fano factor (spiking) / relative Fano factor (calcium) by coupling tercile x response tercile
 # Prediction: overdispersion concentrated in choristers (high coupling and high response level)
-fig,axes = plt.subplots(1,len(datasets),figsize=(4.3*len(datasets)*cm,4.2*cm))
+fig,axes = plt.subplots(1,len(datasets),figsize=panel_figsize(len(datasets),1))
 for ax,dname in zip(axes,datasets):
     cd      = celldata[celldata['dataset']==dname].dropna(subset=['fano','pop_coupling','maxresp']).copy()
     # terciles within session (response levels and coupling differ between sessions)
@@ -190,7 +190,7 @@ plt.tight_layout()
 my_savefig(fig,figdir,'Fano_coupling_x_response_datasets')
 
 #%% Goris check (spiking data): moment-based vs negative-binomial maximum-likelihood gain variance
-fig,axes = plt.subplots(1,3,figsize=(13*cm,4.2*cm))
+fig,axes = plt.subplots(1,3,figsize=panel_figsize(3,1))
 for ax,dname in zip(axes,[d for d in datasets if datasets[d][1] is not None]):
     cd = celldata[celldata['dataset']==dname]
     ax.scatter(cd['sigmaG2_nb'],cd['sigmaG2'],s=2,color='k',linewidth=0)

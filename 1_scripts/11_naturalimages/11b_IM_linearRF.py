@@ -128,7 +128,7 @@ arealabels      = ['V1unl','V1lab','PMunl','PMlab']
 narealabels     = len(arealabels)
 nN              = 6 #number of example neurons to show
 
-fig,axes = plt.subplots(nN,narealabels,figsize=(7.6*narealabels*cm,2.5*nN*cm))
+fig,axes = plt.subplots(nN,narealabels,figsize=panel_figsize(narealabels,nN))
 for ial,arealabel in enumerate(arealabels):
     idx_neurons = np.where(np.all((sessions[sesidx].celldata['arealabel']==arealabel,
                                    ),axis=0))[0]
@@ -165,7 +165,7 @@ corrmat_triu[idx_neurons,:] = 0
 
 idx_corr = np.unravel_index(np.argsort(corrmat_triu, axis=None)[-5:], corrmat_triu.shape)
 
-fig,ax = plt.subplots(5,2,figsize=(12.7*cm,10.2*cm),sharex=True,sharey=True)
+fig,ax = plt.subplots(5,2,figsize=panel_figsize(2,5),sharex=True,sharey=True)
 # for i,idx in enumerate(idx_corr):
 for i,idx in enumerate(zip(idx_corr[0],idx_corr[1])):
     lim = np.max(np.abs(cRF[:,:,idx[0]]))*1.3
@@ -215,7 +215,7 @@ min_tuning_SNR  = 0.1
 min_RF_R2       = 0.0
 
 for datatype in ['sig_corr','resid_corr','resp_corr']:
-    fig,axes = plt.subplots(1,3,figsize=(22.9*cm,7.6*cm),sharex=True,sharey=True)
+    fig,axes = plt.subplots(1,3,figsize=panel_figsize(3,1),sharex=True,sharey=True)
 
     for iset,arealabelpair in enumerate(arealabelpairs):
         ax = axes[iset]
@@ -320,7 +320,7 @@ delta_rf        = np.sqrt(delta_az**2 + delta_el**2)
 nquantiles      = 5
 clrs_quantiles = sns.color_palette('magma',nquantiles)
 
-fig,axes = plt.subplots(4,3,figsize=(15.2*cm,19.1*cm),sharex=True,sharey=True)
+fig,axes = plt.subplots(4,3,figsize=panel_figsize(3,4),sharex=True,sharey=True)
 # ax = axes[iset]
 
 for ial,alpair in enumerate(arealabelpairs):
@@ -530,7 +530,7 @@ pairs = [('V1unl-V1unl', 'V1unl-V1lab'),
 
 clrs_area_labelpairs = get_clr_area_labelpairs(arealabelpairs)
 
-fig,axes = plt.subplots(1,len(datatypes),figsize=(len(datatypes)*7.6*cm,7.6*cm),sharey=True)
+fig,axes = plt.subplots(1,len(datatypes),figsize=panel_figsize(len(datatypes),1),sharey=True)
 for idt,datatype in enumerate(datatypes):
     ax = axes[idt]
     df              = pd.DataFrame(data=slopes[:,idt,:],columns=arealabelpairs)
@@ -559,7 +559,7 @@ my_savefig(fig,figdir,'LinearRF_PairwiseCorrelations_Arealabelpairs_Slopes_%d' %
 
 
 #%% 
-fig,axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm),sharey=True)
+fig,axes = plt.subplots(1,1,figsize=panel_figsize(),sharey=True)
 ax = axes
 
 df              = pd.DataFrame(data=RFcorr,columns=arealabelpairs)
@@ -708,7 +708,7 @@ arealabels      = ['V1unl','V1lab','PMunl','PMlab']
 narealabels     = len(arealabels)
 nN              = 6 #number of example neurons to show
 
-fig,axes = plt.subplots(nN,narealabels,figsize=(7.6*narealabels*cm,2.5*nN*cm))
+fig,axes = plt.subplots(nN,narealabels,figsize=panel_figsize(narealabels,nN))
 for ial,arealabel in enumerate(arealabels):
     idx_neurons = np.where(np.all((sessions[sesidx].celldata['arealabel']==arealabel,
                                    ),axis=0))[0]
@@ -774,7 +774,7 @@ print(np.mean(R2_IM))
 neximages = 8
 eximages = np.argsort(-R2_IM)[:neximages]
 # eximages = np.argsort(R2_IM)[:neximages]
-fig,axes = plt.subplots(neximages,2,figsize=(7.6*cm,neximages*2.54*cm))
+fig,axes = plt.subplots(neximages,2,figsize=panel_figsize(2,neximages))
 for iIM,IM in enumerate(eximages):
     ax = axes[iIM,0]
     ax.imshow(IMdata_mean[:,:,IM],cmap='gray',aspect=1)
@@ -795,7 +795,7 @@ IMdata_mean_hp = np.zeros(IMdata_mean.shape)
 for im in range(nUnImages):
     IMdata_mean_hp[:,:,im] = IMdata_mean[:,:,im]-ndimage.gaussian_filter(IMdata_mean[:,:,im],sigma=2.5)
 
-fig,axes = plt.subplots(neximages,2,figsize=(7.6*cm,neximages*2.54*cm))
+fig,axes = plt.subplots(neximages,2,figsize=panel_figsize(2,neximages))
 for iIM,IM in enumerate(eximages):
     ax = axes[iIM,0]
     ax.imshow(IMdata_mean[:,:,IM],cmap='gray',aspect=1)
@@ -838,7 +838,7 @@ plt.hist(R2_pertrial,bins=100)
 eximages = np.argsort(-R2_pertrial)[:neximages]
 
 #%% 
-fig,axes = plt.subplots(neximages,2,figsize=(7.6*cm,neximages*2.54*cm))
+fig,axes = plt.subplots(neximages,2,figsize=panel_figsize(2,neximages))
 for iIM,IM in enumerate(eximages):
     ax = axes[iIM,0]
     # ax.imshow(IMdata_mean_hp[:,:,IM],cmap='gray',aspect=1)
@@ -855,7 +855,7 @@ for iIM,IM in enumerate(eximages):
         ax.set_title('Reconstruction')
 
 #%% Plot the R2_pertrial over the courrse of the whole session, i.e. per trial:
-fig = plt.figure(figsize=(30.5*cm,7.6*cm))
+fig = plt.figure(figsize=panel_figsize())
 # plt.plot(R2_pertrial,color='k',linewidth=0.5)
 plt.plot(R2_pertrial,marker='.',markersize=1,color='k',linewidth=0.1)
 plt.xlabel('Trial #')
@@ -880,7 +880,7 @@ vardata = np.stack((sessions[sesidx].trialdata['TrialNumber'],
                         sessions[sesidx].respmat_pupilarea,
                         sessions[sesidx].respmat_videome,))
 
-fig,axes = plt.subplots(1,len(varlabels),figsize=(30.5*cm,7.6*cm),sharey=True)
+fig,axes = plt.subplots(1,len(varlabels),figsize=panel_figsize(len(varlabels),1),sharey=True)
 
 for ivar,var in enumerate(varlabels):
     xdata = vardata[ivar,:]
@@ -971,7 +971,7 @@ npopcouplingquantiles   = 5
 
 quantiles               =  np.percentile(ses.celldata['pop_coupling'],np.linspace(0,100,npopcouplingquantiles+1))
 
-fig,axes = plt.subplots(nexamplecells,npopcouplingquantiles,figsize=(npopcouplingquantiles*3.8*cm,nexamplecells*2*cm),sharey=True,sharex=True)
+fig,axes = plt.subplots(nexamplecells,npopcouplingquantiles,figsize=panel_figsize(npopcouplingquantiles,nexamplecells),sharey=True,sharex=True)
 for iqrpopcoupling in range(npopcouplingquantiles):
     
     idx_N = np.where(np.all((ses.celldata['pop_coupling'] > quantiles[iqrpopcoupling], 
@@ -1001,7 +1001,7 @@ nfields = len(fields)
 
 idx_N = ses.celldata['RF_R2'] > 0.025
 
-fig,axes = plt.subplots(2,nfields//2,figsize=((3*nfields/2)*2.54*cm,(2.5*nfields/3)*2.54*cm))
+fig,axes = plt.subplots(2,nfields//2,figsize=panel_figsize(nfields//2,2))
 axes = axes.flatten()
 for ifield in range(nfields):
     ax = axes[ifield]
@@ -1033,7 +1033,7 @@ idx_N = np.all((ses.celldata['RF_R2'] > 0.025,
 # idx_N = (ses.celldata['RF_R2'] > 0.025) & (y<25)
 # idx_N = (ses.celldata['rf_r2_RRR'] > 0.5) & (y<40)
 
-fig,axes = plt.subplots(1,1,figsize=(7.6*cm,6.3*cm))
+fig,axes = plt.subplots(1,1,figsize=panel_figsize())
 ax = axes
 x = x[idx_N]
 y = y[idx_N]
@@ -1128,7 +1128,7 @@ idx_N = np.where(np.nanmean(RF_R2_quantiles, axis=0) > 0.1)[0]
 
 excells = np.random.choice(idx_N,nexamplecells,replace=False)
 
-fig,axes = plt.subplots(nexamplecells,nquantiles,figsize=(nquantiles*3.8*cm,nexamplecells*2*cm),sharey=True,sharex=True)
+fig,axes = plt.subplots(nexamplecells,nquantiles,figsize=panel_figsize(nquantiles,nexamplecells),sharey=True,sharex=True)
 for iqr in range(nquantiles):
     for iN,N in enumerate(excells):
         # in range(nexamplecells):
@@ -1145,7 +1145,7 @@ plt.tight_layout()
 my_savefig(fig,figdir,'RFs_by_poprate_%s' % sessions[sesidx].session_id)
 
 #%% 
-fig,axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm),sharey=True,sharex=True)
+fig,axes = plt.subplots(1,1,figsize=panel_figsize(),sharey=True,sharex=True)
 ax = axes
 for iqr in range(nquantiles):
     ax.scatter(np.random.randn(len(RF_R2_quantiles[iqr,:]))*0.1+iqr,RF_R2_quantiles[iqr,:],
@@ -1241,7 +1241,7 @@ for ises,ses in tqdm(enumerate(sessions),desc='Computing population rate for eac
 
 #%% Show the reconstruction as a function of population rate: 
 
-fig,axes = plt.subplots(4,4,figsize=(25.4*cm,25.4*cm))
+fig,axes = plt.subplots(4,4,figsize=panel_figsize(4,4))
 axes = axes.flatten()
 for ises,ses in enumerate(sessions):
     ax = axes[ises]
@@ -1270,7 +1270,7 @@ coeflabels = ['slope','intercept','rvalue','pvalue']
 coefdata = np.full((nSessions,ncouplingbins,len(coeflabels)),np.nan)
 
 # fig,axes    = plt.subplots(4,4,figsize=(10,10),sharex=True,sharey=True)
-fig,axes    = plt.subplots(1,5,figsize=(33*cm,7.6*cm),sharex=True,sharey=True)
+fig,axes    = plt.subplots(1,5,figsize=panel_figsize(5,1),sharex=True,sharey=True)
 axes        = axes.flatten()
 idx_ses = np.where(np.any(~np.isnan(sameIM_reconR2),axis=(1,2)))[0]
 handles     = np.empty(ncouplingbins,dtype=object)
@@ -1326,7 +1326,7 @@ df = pd.DataFrame(coefdata.reshape((nSessions*ncouplingbins,len(coeflabels))),
                   columns=coeflabels)
 df['popcoupling'] = np.tile(np.arange(ncouplingbins),nSessions)
 
-fig,axes    = plt.subplots(1,4,figsize=(22.9*cm,7.6*cm),sharex=True)
+fig,axes    = plt.subplots(1,4,figsize=panel_figsize(4,1),sharex=True)
 ax = axes
 for icoef,coef in enumerate(coeflabels):
     ax = axes[icoef]
@@ -1402,7 +1402,7 @@ assert(len(idx_T) == 10), 'There should be 10 trials for this image'
 
 idx_T = idx_T[np.argsort(ses.poprate[idx_T])]
 
-fig,axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
+fig,axes = plt.subplots(1,1,figsize=panel_figsize())
 ax              = axes
 IMdata          = natimgdata[:,:,ses.trialdata['ImageNumber']]
 ax.imshow(IMdata[:,:,idx_T[0]],cmap='gray')
@@ -1411,7 +1411,7 @@ ax.set_xticks([])
 ax.set_yticks([])
 my_savefig(fig,figdir,'ExampleImage_%d' % (IM))
 
-fig,axes = plt.subplots(ncouplingbins,10,figsize=(25.4*cm,12.7*cm),sharex=True,sharey=True)
+fig,axes = plt.subplots(ncouplingbins,10,figsize=panel_figsize(10,ncouplingbins),sharex=True,sharey=True)
 for icp in range(ncouplingbins):
     idx_N = np.all((
                     ses.celldata['pop_coupling'] >= binedges_popcoupling[icp],

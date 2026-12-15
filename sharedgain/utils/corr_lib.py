@@ -56,7 +56,8 @@ def compute_trace_correlation(sessions,uppertriangular=True,binwidth=1):
         avg_nframes     = int(np.round(sessions[ises].sessiondata['fs'][0] * binwidth))
 
         if avg_nframes > 1:
-            arr_reduced     = block_reduce(sessions[ises].calciumdata.T, block_size=(1,avg_nframes), func=np.mean, cval=np.mean(sessions[ises].calciumdata.T))
+            arr             = np.asarray(sessions[ises].calciumdata).T  #neurons x frames (array: newer skimage rejects DataFrames)
+            arr_reduced     = block_reduce(arr, block_size=(1,avg_nframes), func=np.mean, cval=np.mean(arr))
         else:
             arr_reduced     = sessions[ises].calciumdata.T.to_numpy()
 
@@ -741,7 +742,7 @@ def plot_bin_corr_distance(sessions,binmean,binedges,areapairs,corr_type):
     clrs_areapairs = get_clr_area_pairs(areapairs)
     if len(areapairs)==1:
         clrs_areapairs = [clrs_areapairs]
-    fig,axes = plt.subplots(1,1,figsize=(8.9*cm,7.6*cm))
+    fig,axes = plt.subplots(1,1,figsize=panel_figsize())
     handles = []
     ax = axes
     for iap,areapair in enumerate(areapairs):
@@ -775,7 +776,7 @@ def plot_bin_corr_distance_projs(binsdRF,bin_dist,areapairs,layerpairs,projpairs
     nareapairs = len(areapairs)
 
     ilp = 0
-    fig,axes = plt.subplots(1,nareapairs,figsize=(16.5*cm,7.6*cm),sharey=True,sharex=True)
+    fig,axes = plt.subplots(1,nareapairs,figsize=panel_figsize(nareapairs,1),sharey=True,sharex=True)
     handles = []
     for iap,areapair in enumerate(areapairs):
         ax = axes[iap]
@@ -1322,7 +1323,7 @@ def plot_corr_radial_tuning_areas_sessions(binsdRF,bin_dist_count_ses,bin_dist_d
     data_mean   = np.nanmean(bin_dist_data_ses,axis=0)
     data_error  = np.nanstd(bin_dist_data_ses,axis=0) / np.sqrt(np.shape(bin_dist_data_ses)[0])
 
-    fig,axes    = plt.subplots(1,len(areapairs),figsize=(5.1*len(areapairs)*cm,7.6*cm),sharex=True,sharey=True)
+    fig,axes    = plt.subplots(1,len(areapairs),figsize=panel_figsize(len(areapairs),1),sharex=True,sharey=True)
     if len(areapairs)==1: 
         axes = [axes]
     ilp = 0
@@ -1418,7 +1419,7 @@ def plot_corr_radial_tuning_areas(binsdRF,bin_dist_count_ses,bin_dist_data_ses,
             except:
                 continue
 
-    fig,axes    = plt.subplots(1,4,figsize=(30.5*cm,7.6*cm))
+    fig,axes    = plt.subplots(1,4,figsize=panel_figsize(4,1))
     ilp = 0
     ipp = 0
     handles = []
@@ -1492,7 +1493,7 @@ def plot_corr_radial_tuning_areas_mean(binsdRF,bin_dist_count,bin_dist_mean,
     if len(areapairs)==1:
         clrs_areapairs =[clrs_areapairs]
 
-    fig,ax    = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
+    fig,ax    = plt.subplots(1,1,figsize=panel_figsize())
     ilp = 0
     ipp = 0
     handles = []
@@ -1571,7 +1572,7 @@ def plot_corr_radial_tuning_projs(binsdRF,bin_dist_count_ses,bin_dist_data_ses,
     # data_error  = np.nanstd(temp,axis=0) / np.sqrt(np.shape(temp)[0])
 
     #Make figure:
-    fig,axes    = plt.subplots(1,len(areapairs),figsize=(len(areapairs)*10.2*cm,7.6*cm),sharex=False,sharey=True)
+    fig,axes    = plt.subplots(1,len(areapairs),figsize=panel_figsize(len(areapairs),1),sharex=False,sharey=True)
 
     if len(areapairs)==1:
         axes = [axes]
@@ -1811,7 +1812,7 @@ def plot_corr_radial_tuning_dori(binsdRF,bin_dist_count,bin_dist_data,deltaoris,
         clrs_areapairs =[clrs_areapairs]
 
     # fig,axes    = plt.subplots(len(areapairs),ndeltaoris,figsize=(len(areapairs)*3,ndeltaoris*3))
-    fig,axes    = plt.subplots(1,len(areapairs),figsize=(len(areapairs)*7.6*cm,7.6*cm))
+    fig,axes    = plt.subplots(1,len(areapairs),figsize=panel_figsize(len(areapairs),1))
     if len(areapairs)==1:
         axes = [axes]
     ilp = 0
@@ -1859,7 +1860,7 @@ def plot_corr_radial_tuning_projs_dori(binsdRF,bin_dist_count,bin_dist_data,delt
         clrs_areapairs =[clrs_areapairs]
     clrs_projpairs      = get_clr_labelpairs(projpairs)
 
-    fig,axes    = plt.subplots(len(areapairs),ndeltaoris,figsize=(ndeltaoris*7.6*cm,len(areapairs)*7.6*cm))
+    fig,axes    = plt.subplots(len(areapairs),ndeltaoris,figsize=panel_figsize(ndeltaoris,len(areapairs)))
     if len(areapairs)==1:
         axes = axes[np.newaxis,:]
     ilp = 0
@@ -1915,7 +1916,7 @@ def plot_corr_center_tuning_projs_dori(binsdRF,bin_dist_count_oris,bin_dist_mean
         clrs_areapairs =[clrs_areapairs]
     clrs_projpairs      = get_clr_labelpairs(projpairs)
 
-    fig,axes    = plt.subplots(len(areapairs),3,figsize=((3*3)*2.54*cm,len(areapairs)*7.6*cm))
+    fig,axes    = plt.subplots(len(areapairs),3,figsize=panel_figsize(3,len(areapairs)))
     if len(areapairs)==1:
         axes = axes[np.newaxis,:]
     ilp = 0
@@ -1968,7 +1969,7 @@ def plot_mean_frac_corr_areas(bincenters_2d,bin_2d_count,bin_2d_mean,bin_2d_posf
     if len(areapairs)==1:
         clrs_areapairs =[clrs_areapairs]
 
-    fig,axes    = plt.subplots(len(areapairs),4,figsize=(30.5*cm,len(areapairs)*7.6*cm))
+    fig,axes    = plt.subplots(len(areapairs),4,figsize=panel_figsize(4,len(areapairs)),squeeze=False)
     ilp = 0
     ipp = 0
     for iap,areapair in enumerate(areapairs):
@@ -2044,7 +2045,7 @@ def plot_mean_frac_corr_projs(bincenters_2d,bin_2d_count,bin_2d_mean,bin_2d_posf
     idata_labels = ['Mean','Pos','Neg']
    
 
-    fig,axes    = plt.subplots(len(projpairs),4,figsize=(30.5*cm,len(projpairs)*7.6*cm))
+    fig,axes    = plt.subplots(len(projpairs),4,figsize=panel_figsize(4,len(projpairs)))
     ilp = 0
     iap = 0
     # for iap,areapair in enumerate(areapairs):

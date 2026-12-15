@@ -138,7 +138,7 @@ simdata = pd.concat([v[2] for v in sims.values()]).reset_index(drop=True)
 clrs_cond   = {'fano':'k','fano_condP10':'#E69F00','fano_condP50':'#56B4E9','fano_condP':'#009E73','disp_trueP_glm':'#CC79A7'}
 labels_cond = {'fano':'Unconditional','fano_condP10':'| P (10 neurons)','fano_condP50':'| P (50 neurons)','fano_condP':'| true P (deciles)',
                'disp_trueP_glm':'| true P (GLM)'}
-fig,axes = plt.subplots(len(TFs),3,figsize=(14*cm,4.2*len(TFs)*cm))
+fig,axes = plt.subplots(len(TFs),3,figsize=panel_figsize(3,len(TFs)))
 for itf,tf in enumerate(TFs):
     R,P,df = sims[(tf,0.0)]
     ax = axes[itf,0]
@@ -175,7 +175,7 @@ my_savefig(fig,figdir,'Model_overdispersion_TFfamilies')
 
 #%% Figure: private slow input fluctuations add a coupling-independent overdispersion that conditioning on P
 # cannot remove (Exp TF)
-fig,axes = plt.subplots(1,2,figsize=(10*cm,4.5*cm),sharey=True)
+fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1),sharey=True)
 for ax,priv_frac in zip(axes,[0.0,0.5]):
     df   = sims[('Exp',priv_frac)][2]
     bins = pd.qcut(df['gamma'],6)

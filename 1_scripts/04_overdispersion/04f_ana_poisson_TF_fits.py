@@ -56,7 +56,7 @@ for dname,d in res.items():
     print('  rho(Poisson Exp gamma, pop coupling) = %.2f' % stats.spearmanr(d['gamma_poisson_Exp'],d['pop_coupling'],nan_policy='omit')[0])
 
 #%% Figure: deviance reduction beyond stimulus per TF family (Gaussian vs Poisson fits), best family per neuron
-fig,axes = plt.subplots(2,len(datasets),figsize=(5.2*len(datasets)*cm,9*cm))
+fig,axes = plt.subplots(2,len(datasets),figsize=panel_figsize(len(datasets),2))
 width = 0.38
 for ids,(dname,d) in enumerate(res.items()):
     ax = axes[0,ids]
@@ -92,7 +92,7 @@ plt.tight_layout()
 my_savefig(fig,figdir,'PoissonTF_CVdeviance_bestTF')
 
 #%% Figure: Poisson-fitted input coupling (Exp TF) vs population coupling
-fig,axes = plt.subplots(1,len(datasets),figsize=(4.5*len(datasets)*cm,4.2*cm))
+fig,axes = plt.subplots(1,len(datasets),figsize=panel_figsize(len(datasets),1))
 for ax,(dname,d) in zip(axes,res.items()):
     ax.scatter(d['pop_coupling'],d['gamma_poisson_Exp'],s=2,color='k',linewidth=0)
     ax.set_xlabel('Population coupling')

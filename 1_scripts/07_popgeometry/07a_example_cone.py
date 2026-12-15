@@ -49,7 +49,7 @@ sizes = (poprate- np.percentile(poprate, minperc)) / \
 
 plotgainaxis = True
 
-fig = plt.figure(figsize=[15.2*cm,15.2*cm])
+fig = plt.figure(figsize=panel_figsize())
 # fig,axes = plt.figure(1, len(areas), figsize=[len(areas)*3, 3])
 # 
 respmat_zsc = zscore(ses.respmat[idx_N, :], axis=1)
@@ -133,7 +133,7 @@ oris = np.mod(ses.trialdata['Orientation'],180)
 uoris = np.sort(np.unique(oris))
 noris = len(uoris)
 
-fig = plt.figure(figsize=[10.2*cm,10.2*cm])
+fig = plt.figure(figsize=panel_figsize())
 
 # zscore for each neuron across trial responses
 respmat_zsc = zscore(ses.respmat[idx_N, :], axis=1)

@@ -89,9 +89,13 @@ step numbers should not.
   power law, population-coupling nonlinearity model.
 - `04_overdispersion/` — Fano factor / overdispersion vs. coupling.
 - `05_multadd/` — affine (multiplicative/additive) model fits, incl. Xia et al. model analysis.
-- `06_noisecorrelations/` — noise-correlation structure vs. gain/coupling, spatial, collinear, RF.
+- `06_noisecorrelations/` — within-V1 noise correlations only (V1 neurons, no other areas): tuning/coupling
+  dependence, hockey stick and per-stimulus TF prediction, cross-session pairing, spatial (anatomical
+  distance, spontaneous like-to-like), information limiting, stability.
 - `07_popgeometry/` — population geometry (cone), nonlinear slices.
-- `08_interarea/` — inter-area coupling, CCA/PCA between areas.
+- `08_interarea/` — across-area analyses: noise correlations within vs across areas (tuning and joint
+  signal x coupling dependence, delta RF in GR and SP; `08a_run` → `08b_ana`), RF quantification,
+  inter-area CCA/PCA.
 - `09_species/` — cross-species (macaque) comparison and CCA.
 - `10_decoding/` — population decoding vs. gain, Fisher information.
 - `11_naturalimages/` — natural-image (IM) protocol: RF mapping, LNP fits, gain/decoding.
@@ -221,6 +225,13 @@ Build every figure at **final print size**, not scaled up in Illustrator/Affinit
   styling stay consistent across all `fig_*.py` scripts rather than each figure re-implementing it.
 
 ## Conventions to follow when editing analysis scripts
+
+- Figure size: every figure is a grid of standard panels of `params['panel_width']` x `params['panel_height']`
+  (4.5 x 4.0 cm, `sharedgain/utils/params.py`). Create figures with
+  `plt.subplots(nrows, ncols, figsize=panel_figsize(ncols, nrows))` (`panel_figsize` in `sharedgain/utils/plot_lib.py`;
+  note the (ncols, nrows) order, matching width x height); `plt.figure(figsize=panel_figsize(...))` for figures
+  built with `add_subplot`. Never hard-code a figsize in cm or inches. Exception: `99_figures/` composes final
+  figures at print size via `sharedgain/figlib.py`.
 
 - Protocol codes are short strings, not the full names: `IM` (natural images), `GR` (gratings),
   `GN` (gratings, different variant/noise), `SP` (spontaneous — not trial-based), `RF` (receptive

@@ -106,7 +106,7 @@ narealabels     = len(arealabels)
 nN              = 6 #number of example neurons to show
 sesidx          = 0
 
-fig,axes = plt.subplots(nN,narealabels,figsize=(7.6*narealabels*cm,2.5*nN*cm))
+fig,axes = plt.subplots(nN,narealabels,figsize=panel_figsize(narealabels,nN))
 for ial,arealabel in enumerate(arealabels):
     idx_neurons = np.where(np.all((sessions[sesidx].celldata['roi_name']==arealabel,
                                    ),axis=0))[0]
@@ -153,7 +153,7 @@ corrmat_triu[idx_neurons,:] = 0 #set poor neurons to zero
 
 idx_corr = np.unravel_index(np.argsort(corrmat_triu, axis=None)[-5:], corrmat_triu.shape)
 
-fig,ax = plt.subplots(5,2,figsize=(12.7*cm,10.2*cm),sharex=True,sharey=True)
+fig,ax = plt.subplots(5,2,figsize=panel_figsize(2,5),sharex=True,sharey=True)
 # for i,idx in enumerate(idx_corr):
 for i,idx in enumerate(zip(idx_corr[0],idx_corr[1])):
     lim = np.max(np.abs(sessions[sesidx].cRF[:,:,idx[0]]))*1.3
@@ -386,7 +386,7 @@ nl_func_b   = {n: f for n, f, _, _ in nl_candidates}[best_name]
 print(f'\nBest model: {best_name}  |  R² = {res["r2"]:.3f}')
 
 # ---- (G) Diagnostic figure ------------------------------------------------
-fig = plt.figure(figsize=(38.1*cm,20.3*cm))
+fig = plt.figure(figsize=panel_figsize(3,2))
 fig.suptitle(
     f'LNP Diagnostic  |  Session: {ses.session_id}'
     f'  |  Neuron: {ses.celldata["cell_id"][iN]}  (V1)\n'
@@ -816,7 +816,7 @@ g_stim_full = X @ res_full['k']               # stimulus drive with the new k
 print(f'\nBest full-LNP model: {best_name_full}  |  R² = {res_full["r2"]:.3f}')
 
 # ---- Diagnostic figure -------------------------------------------------------
-fig = plt.figure(figsize=(38.1*cm,20.3*cm))
+fig = plt.figure(figsize=panel_figsize(3,2))
 fig.suptitle(
     f'Full LNP Diagnostic  [{coupling_label}]\n'
     f'Session: {ses.session_id}  |  Neuron: {ses.celldata["cell_id"][iN]}  (V1)  |  '

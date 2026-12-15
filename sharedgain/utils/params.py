@@ -39,7 +39,11 @@ params = dict(
             nsampleneurons = 100, #number of neurons subsampled per population for PCA/CCA (equalizes population size)
             prePCA_dim = 25, #number of PCA dimensions to reduce each population to before fitting CCA (None = no prePCA)
 
-            # Default parameters for statistical testing:  
+            # Default figure panel size (cm), used via plot_lib.panel_figsize(ncols,nrows) for every figure:
+            panel_width  = 4.5,
+            panel_height = 4.0,
+
+            # Default parameters for statistical testing:
             multcomp_method = 'bonferroni', #method for multiple comparisons correction in statistical tests, e.g. 'holm', 'fdr_bh', 'bonferroni'
             )
 params

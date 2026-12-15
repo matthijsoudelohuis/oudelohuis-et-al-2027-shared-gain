@@ -54,7 +54,7 @@ for iori in range(noris):
     np.fill_diagonal(response_sum[:,:,iori],np.nan)
 
 #%% Distribution of the coupling product:
-fig,ax = plt.subplots(1,1,figsize=(6.3*cm,5.1*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 sns.histplot(coupling_product.flatten(),bins=50,ax=ax)
 ax.set_xlabel('Product of population coupling')
 ax.set_ylabel('Count')
@@ -78,7 +78,7 @@ xsig        = sig_corr[np.ix_(idx_N,idx_N)].flatten()
 xpc         = coupling_product[np.ix_(idx_N,idx_N)].flatten()
 xsigpc      = minmax_scale(minmax_scale(xsig,feature_range=(0,1))**0.5) * xpc
 
-fig,axes = plt.subplots(1,3,figsize=(3*3.5*cm,4*cm),sharey=True)
+fig,axes = plt.subplots(1,3,figsize=panel_figsize(3,1),sharey=True)
 regplot_r2(axes[0],xsig,ydata,'Signal corr')
 regplot_r2(axes[1],xpc,ydata,'PC product')
 regplot_r2(axes[2],xsigpc,ydata,'PC * signal corr')
@@ -102,7 +102,7 @@ temp       -= np.nanmin(temp,axis=2,keepdims=True)
 temp       /= np.nanmax(temp,axis=2,keepdims=True)
 xpcresp     = (coupling_product[np.ix_(idx_N,idx_N)][:,:,np.newaxis] * temp).flatten()
 
-fig,axes = plt.subplots(1,5,figsize=(5*3.5*cm,4*cm),sharey=True)
+fig,axes = plt.subplots(1,5,figsize=panel_figsize(5,1),sharey=True)
 regplot_r2(axes[0],xsig,ydata,'Signal corr')
 regplot_r2(axes[1],xpc,ydata,'PC product')
 regplot_r2(axes[2],xsigpc,ydata,'PC * signal corr')
@@ -120,7 +120,7 @@ def plot_noise_pair(ses,sourcecell,targetcell,noise_corr):
     oris    = np.sort(ses.trialdata['Orientation'].unique())
     pal     = np.tile(sns.color_palette('husl', int(len(oris)/2)),(2,1))
 
-    fig,axes = plt.subplots(1,6,figsize=(6*6.3*cm,6.3*cm))
+    fig,axes = plt.subplots(1,6,figsize=panel_figsize(6,1))
     for iN,N in enumerate([sourcecell,targetcell]):
         ax = axes[iN]
         ax.plot(oris,ses.meanresp_orig[N],c='k',linewidth=2)
@@ -281,7 +281,7 @@ for ises,f in enumerate(tqdm(resultfiles,desc='Hockey stick')):
             m[c<min_pairs] = np.nan
             hockey[isplit,il,ises] = m
 
-fig,axes = plt.subplots(1,2,figsize=(10*cm,4.8*cm),sharey=True)
+fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1),sharey=True)
 for isplit,(title,labels) in enumerate([('Response at pref. ori',['Low','High']),
                                         ('Fitted power-law exponent',['Low p','High p'])]):
     ax = axes[isplit]
@@ -345,7 +345,7 @@ a,b = r_pred[0,:,nl_names.index('Sigmoid'),3],r_pred[0,:,nl_names.index('Power-l
 print('Full prediction Sigmoid (%.3f) vs Power law (%.3f): Wilcoxon p=%.2g' % (np.mean(a),np.mean(b),stats.wilcoxon(a,b)[1]))
 
 #%% Figure: prediction performance per TF family and predictor, and observed vs predicted
-fig,axes = plt.subplots(1,3,figsize=(18*cm,5*cm),gridspec_kw={'width_ratios':[1.3,1.3,1]})
+fig,axes = plt.subplots(1,3,figsize=panel_figsize(3,1),gridspec_kw={'width_ratios':[1.3,1.3,1]})
 width = 0.8/len(predictors)
 clrs_pred = ['#0072B2','#009E73','#E69F00','#D55E00']
 for io,(ax,title) in enumerate(zip(axes[:2],['Per-stimulus noise correlation','Per-stimulus noise covariance (z)'])):
@@ -402,7 +402,7 @@ for ig,gl in enumerate(signgroups):
 ok = ~np.isnan(frac_neg[:,0]) & ~np.isnan(frac_neg[:,1])
 print('Mixed vs both +: Wilcoxon p=%.2g' % stats.wilcoxon(frac_neg[ok,1],frac_neg[ok,0])[1])
 
-fig,ax = plt.subplots(1,1,figsize=(5*cm,4.8*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 for ig in range(len(signgroups)):
     vals = frac_neg[:,ig]
     ax.scatter(np.full(nSes,ig)+rng.uniform(-0.1,0.1,nSes),vals,s=5,color='grey')
@@ -445,7 +445,7 @@ for ifam,name in enumerate(families_wp):
           name,np.nanmean(r_within[:,ifam,0]),np.nanmean(r_within[:,ifam,1]),
           stats.wilcoxon(r_within[ok,ifam,0],r_within[ok,ifam,1])[1],np.sum(ok)))
 
-fig,axes = plt.subplots(1,2,figsize=(11*cm,4.8*cm),gridspec_kw={'width_ratios':[1.3,1]})
+fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1),gridspec_kw={'width_ratios':[1.3,1]})
 ax = axes[0]
 for ifam,name in enumerate(families_wp):
     r = np.concatenate(r_within_all[name]) if len(r_within_all[name]) else np.array([])
@@ -485,7 +485,7 @@ r_ex        = rowcorr(DT_ex,cov_ex)
 intermediate = (kpeak!=pref_k[i]) & (kpeak!=pref_k[j]) & (pref_k[i]==pref_k[j]) & np.isfinite(r_ex)
 order       = np.argsort(-np.where(intermediate,r_ex,-np.inf))[:3]
 if np.sum(intermediate)>0:
-    fig,axes = plt.subplots(1,3,figsize=(15*cm,4.5*cm))
+    fig,axes = plt.subplots(1,3,figsize=panel_figsize(3,1))
     for ax,ip in zip(axes,order):
         a,b = i[ip],j[ip]
         ax.plot(oris,cov_ex[ip],'k-o',ms=2,lw=1,label='Noise cov.')
@@ -504,7 +504,3 @@ if np.sum(intermediate)>0:
     my_savefig(fig,figdir,'NCperstim_examples_sigmoid_intermediate_%s' % example_session_id)
 else:
     print('No sigmoid pairs with DT peak at an intermediate orientation')
-
-#%% TODO (analysis plan 9.2.3, Fig. 5): cross-area version
-# Same DT*PC prediction for V1-PM pairs (and AL/RSP pairs); needs 06c run on dataset A_3_all instead of A_2_V1only.
-

@@ -132,7 +132,7 @@ for i_compo in range(1, Ncompo+1):
             alpha_p_corr[i_compo-1,i_fold,j_fold] = np.corrcoef(alpha_p[:,i_compo-1,i_fold], alpha_p[:,i_compo-1,j_fold])[0,1]
             beta_p_corr[i_compo-1,i_fold,j_fold] = np.corrcoef(beta_p[:,i_compo-1,i_fold], beta_p[:,i_compo-1,j_fold])[0,1]
 
-fig, ax = plt.subplots(2,Ncompo,figsize=(Ncompo*7.6*cm,15.2*cm))
+fig, ax = plt.subplots(2,Ncompo,figsize=panel_figsize(Ncompo,2))
 for i in range(Ncompo):
     ax[0,i].imshow(alpha_p_corr[i,:,:],vmin=0,vmax=1,cmap='coolwarm')
     ax[0,i].set_title(f'Alpha compo {i+1}')
@@ -144,7 +144,7 @@ my_savefig(fig,figdir,'Corr_alpha_beta_folds')
 
 #%% Show the correlation between the population coupling and the multiplicative
 # gain parameter and additive gain parameter
-fig, axes = plt.subplots(2,Ncompo,figsize=(Ncompo*7.6*cm,15.2*cm))
+fig, axes = plt.subplots(2,Ncompo,figsize=panel_figsize(Ncompo,2))
 
 if Ncompo == 1:
     axes = np.expand_dims(axes, axis=1)
@@ -177,7 +177,7 @@ sns.despine(fig=fig, top=True, right=True, offset=3)
 my_savefig(fig,figdir,'Corr_alpha_beta_popcoupling')
 
 #%% 
-fig,axes = plt.subplots(1,1,figsize=(10.2*cm,7.6*cm))
+fig,axes = plt.subplots(1,1,figsize=panel_figsize())
 ax = axes
 i_compo = 0
 from sklearn.cluster import KMeans

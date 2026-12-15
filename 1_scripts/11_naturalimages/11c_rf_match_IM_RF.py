@@ -78,7 +78,7 @@ sig_thr     = 0.001
 rf_type      = 'F'
 # rf_type      = 'Fneu'
 rf_type_twin = 'Ftwin'
-fig,axes     = plt.subplots(2,2,figsize=(15.2*cm,15.2*cm))
+fig,axes     = plt.subplots(2,2,figsize=panel_figsize(2,2))
 for iarea,area in enumerate(areas):
     for ispat_dim,spat_dim in enumerate(spat_dims):
         idx         = (sessions[0].celldata['roi_name'] == area) & (sessions[0].celldata['rf_p_' + rf_type] < sig_thr)
@@ -129,7 +129,7 @@ clrs_areas  = get_clr_areas(areas)
 sig_thr     = 0.001
 # sig_thr     = 0.05
 
-fig,axes    = plt.subplots(2,2,figsize=(25.4*cm,25.4*cm))
+fig,axes    = plt.subplots(2,2,figsize=panel_figsize(2,2))
 for iarea,area in enumerate(areas):
     for ispat_dim,spat_dim in enumerate(spat_dims):
         idx = (sessions[0].celldata['roi_name'] == area) & (old_celldata['rf_p_F'] < sig_thr)
@@ -160,7 +160,7 @@ fig.savefig(os.path.join(figdir,'Alignment_IM_RF_%s' % sessions[0].sessiondata['
 x = -np.log10(old_celldata['rf_p_F'])
 y = sessions[0].celldata['rf_p_F']
 
-fig,axes    = plt.subplots(1,1,figsize=(25.4*cm,25.4*cm))
+fig,axes    = plt.subplots(1,1,figsize=panel_figsize())
 
 sns.scatterplot(ax=axes,x=x,y=y,s=5,c='k',alpha=0.5)
 

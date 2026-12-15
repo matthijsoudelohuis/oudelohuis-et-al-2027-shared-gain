@@ -91,7 +91,7 @@ W_ori = Q[:, 1] * R[1, 1]
 X_gain = G @ respmat[:,idx_T]
 Y_ori = W_ori @ respmat[:,idx_T]
 
-fig,axes = plt.subplots(1,1,figsize=[4*cm, 4*cm])
+fig,axes = plt.subplots(1,1,figsize=panel_figsize())
 ax = axes
 ax.scatter(X_gain,Y_ori,s=1,alpha=0.5,color='k')
 ax.set_xlabel('projection onto\npop. rate axis')
@@ -147,7 +147,7 @@ my_savefig(fig,figdir,'Cone_Slice_V1_%s_ori_%d' % (ses.session_id, ex_ori))
 pal         = np.tile(sns.color_palette('husl', 8), (2, 1))
 fit_version = 'log'
 
-fig,axes = plt.subplots(1,noris,figsize=[3*noris*cm, 3*cm],sharex=True,sharey=True)
+fig,axes = plt.subplots(1,noris,figsize=panel_figsize(noris,1),sharex=True,sharey=True)
 for iori,ori in enumerate(uoris):
     ax = axes[iori]
     #Get the population vector for a specific orientation:
@@ -282,7 +282,7 @@ stat,pval = wilcoxon(r2_lin, r2_exp)
 print('Wilcoxon signed-rank test (linear vs exponential R2): W = %.1f, p = %.3e (n = %d session-orientation pairs)'
       % (stat, pval, npairs))
 
-fig,ax = plt.subplots(1,1,figsize=[3.5*cm, 3.5*cm])
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 ax.scatter(r2_lin, r2_exp, s=6, alpha=0.6, color='r',edgecolor=None,marker='.')
 
 # Show the equality line: points above it favor the exponential fit.

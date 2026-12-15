@@ -22,6 +22,7 @@ from sklearn.preprocessing import LabelEncoder
 from sharedgain.utils.rf_lib import filter_nearlabeled
 from sharedgain.utils.params import params
 from sharedgain.paths import pipeline_dir
+from sharedgain.utils.plot_lib import panel_figsize
 
 figdir = pipeline_dir('10b_decoding_vs_rate_labeled','out')
 
@@ -123,7 +124,7 @@ for ises,ses in tqdm(enumerate(sessions),desc='Decoding stimulus ori across sess
 #%% Plot error as a function of population rate and for different populations
 clrs = sns.color_palette('viridis',nVarBins)
 
-fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 for ivarbin in range(nVarBins):
     # shaded_error(np.arange(nActBins)+1,error_cv[:,:,iqrpopcoupling],error='sem',ax=ax,color=clrs_popcoupling[iqrpopcoupling])
     ax.plot(np.arange(nActBins)+1,np.nanmean(error_cv[:,:,ivarbin],axis=0),
@@ -234,7 +235,7 @@ for ises,ses in tqdm(enumerate(sessions),desc='Decoding stimulus ori across sess
 # clrs = sns.color_palette('colorblind',n_colors=nPopCouplingBins)
 clrs_arealabeled = get_clr_area_labeled(arealabels)
 
-fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 handles = []
 for ial,al in enumerate(arealabels):
     handles.append(shaded_error(np.arange(nActBins)+1,np.nanmean(error_cv[ial,:,:,:],axis=2).T,error='sem',ax=ax,
@@ -258,7 +259,7 @@ my_savefig(fig,figdir,'Decoding_Ori_LOGR_ActBins_LabeledPops_%dsessions' % nSess
 # clrs = sns.color_palette('colorblind',n_colors=nPopCouplingBins)
 clrs_arealabeled = get_clr_area_labeled(arealabels)
 
-fig,axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm),sharex=True,sharey=True)
+fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1),sharex=True,sharey=True)
 handles = []
 ax = axes[0]
 datatoplot_V1 = np.nanmean(error_cv[1,:,:,:] - error_cv[0,:,:,:],axis=2).T

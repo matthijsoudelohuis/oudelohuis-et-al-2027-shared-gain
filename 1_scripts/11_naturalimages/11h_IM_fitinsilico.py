@@ -82,7 +82,7 @@ fig = plot_PCA_images(sessions[sesidx])
 fig.savefig(os.path.join(figdir, 'PCA', 'PCA_Gratings_All_' +
             sessions[sesidx].sessiondata['session_id'][0] + '.png'), format='png')
 
-fig = plt.figure()
+fig = plt.figure(figsize=panel_figsize())
 sns.histplot(sessions[sesidx].respmat_runspeed, binwidth=0.5)
 plt.ylim([0, 100])
 
@@ -106,7 +106,7 @@ respmat_sort = preprocessing.minmax_scale(
 
 respmat_sort = normalize(respmat, 'l2', axis=1)
 
-fig, axes = plt.subplots(1, 2, figsize=(43.2*cm,17.8*cm))
+fig, axes = plt.subplots(1, 2, figsize=panel_figsize(2,1))
 # fig, axes = plt.subplots(2, 1, figsize=(7, 17))
 
 # axes[0].imshow(respmat_sort[:,:2800], aspect='auto',vmin=-100,vmax=200)
@@ -146,7 +146,7 @@ for area in areas:
         Cols += 1
     Position = range(1, nExamples + 1)  # Create a Position index
 
-    fig = plt.figure(figsize=[45.7*cm,22.9*cm])
+    fig = plt.figure(figsize=panel_figsize(Cols,Rows))
     for i, n in enumerate(example_cells):
         # add every single subplot to the figure with a for loop
         ax = fig.add_subplot(Rows, Cols, Position[i])

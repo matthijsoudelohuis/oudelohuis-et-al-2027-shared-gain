@@ -34,7 +34,7 @@ def plot_excerpt(ses, trialsel=None, neuronsel=None, plot_neural=True, plot_beha
         tstart  = ses.sessiondata['tStart'][0] + 30
         tstop   = ses.sessiondata['tEnd'][0]
         
-    fig, ax = plt.subplots(figsize=[22.9*cm,30.5*cm])
+    fig, ax = plt.subplots(figsize=panel_figsize())
     counter = 0
     if plot_neural:
         if neural_version == 'traces':
@@ -321,7 +321,7 @@ def plot_tuned_response(calciumdata, trialdata, t_axis, example_cells,plot_n_tri
         # for j, ori in enumerate(oris):
             # resp_meanori[i, j, :] = np.nanmean(calciumdata[np.ix_([cell], trialdata['Orientation'] == ori,range(T))], axis=1)
 
-    fig, axs = plt.subplots(len(example_cells), len(oris), figsize=[30.5*cm,20.3*cm], sharex=True, sharey=False)
+    fig, axs = plt.subplots(len(example_cells), len(oris), figsize=panel_figsize(len(oris),len(example_cells)), sharex=True, sharey=False)
     axs = axs.flatten()
 
     colors = plt.cm.tab20(np.linspace(0, 1, len(oris)))  # assume this is the color palette used in plot_PCA_gratings
@@ -404,7 +404,7 @@ def plot_PCA_gratings(ses,size='poprate',cellfilter=None,apply_zscore=False,plot
 
     projections = [(0, 1), (1, 2), (0, 2)]
     projections = [(0, 1), (1, 2)]
-    fig, axes = plt.subplots(1, len(projections), figsize=[len(projections)*7.6*cm,7.6*cm], sharey='row', sharex='row')
+    fig, axes = plt.subplots(1, len(projections), figsize=panel_figsize(len(projections),1), sharey='row', sharex='row')
     for ax, proj in zip(axes, projections):
         # plot orientation separately with diff colors
         for t, t_type in enumerate(oris):
@@ -467,7 +467,7 @@ def plot_PCA_gratings_3D(ses, size='poprate', export_animation=False, figdir=Non
             (np.percentile(poprate, maxperc) -
              np.percentile(poprate, minperc)),0,1)
         
-    fig = plt.figure(figsize=[len(areas)*5*cm,5*cm])
+    fig = plt.figure(figsize=panel_figsize(len(areas),1))
     # fig,axes = plt.figure(1, len(areas), figsize=[len(areas)*3, 3])
 # 
     for iarea, area in enumerate(areas):
@@ -588,7 +588,7 @@ def plot_PCA_images(ses, size='runspeed'):
     colors = sns.color_palette('tab10', np.shape(respmat_zsc)[1])
 
     projections = [(0, 1), (1, 2), (0, 2)]
-    fig, axes = plt.subplots(1, 3, figsize=[22.9*cm,7.6*cm], sharey='row', sharex='row')
+    fig, axes = plt.subplots(1, 3, figsize=panel_figsize(3,1), sharey='row', sharex='row')
     for ax, proj in zip(axes, projections):
         # get all data points for this ori along first PC or projection pairs
         x = Xp[proj[0], :]
@@ -690,7 +690,7 @@ def plot_PCA_gratings_3D_traces(ses, t_axis,size='runspeed', export_animation=Fa
     nActBins = 5
     binedges = np.percentile(poprate,np.linspace(0,100,nActBins+1))
 
-    fig = plt.figure(figsize=(nActBins*12.7*cm,12.7*cm))
+    fig = plt.figure(figsize=panel_figsize(nActBins,1))
 
     for iap  in range(nActBins):
          # fig,axes = plt.figure(1, len(areas), figsize=[len(areas)*3, 3])

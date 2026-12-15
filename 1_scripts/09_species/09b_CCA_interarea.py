@@ -156,7 +156,7 @@ ori_ind     = [np.argwhere(np.array(ori) == iori)[:, 0] for iori in oris]
 pal         = sns.color_palette('husl', len(oris))
 
 nviews = np.shape(cca_scores)[0]
-fig = plt.figure(figsize=(nviews*4,6))
+fig = plt.figure(figsize=panel_figsize(nviews,1))
 
 for iarea,area in enumerate(areas):
     ccaproj     = cca_scores[iarea]

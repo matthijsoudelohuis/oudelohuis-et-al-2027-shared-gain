@@ -62,7 +62,7 @@ tuning_perc_labels  = np.linspace(0,100,11)
 tuning_percentiles  = np.percentile(tuning_var,tuning_perc_labels)
 clrs_percentiles    = sns.color_palette('inferno', len(tuning_percentiles))
 
-fig,ax = plt.subplots(1,1,figsize=(7.6*cm,6.3*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 for ip in range(len(tuning_percentiles)-1):
     filter_tuning   = np.logical_and(tuning_percentiles[ip] <= tuning_var,tuning_var <= tuning_percentiles[ip+1])
     df              = pd.DataFrame({'NoiseCorrelation': model_ses.noise_corr[filter_tuning,:].flatten(),
@@ -106,7 +106,7 @@ for inl,(name,*_) in enumerate(NL_CONFIGS):
 
 #%% Plot noise vs signal correlation per TF family:
 clrs_levels = ['#56B4E9','#E69F00']
-fig,axes = plt.subplots(1,len(NL_CONFIGS),figsize=(len(NL_CONFIGS)*4.5*cm,5*cm),sharex=True)
+fig,axes = plt.subplots(1,len(NL_CONFIGS),figsize=panel_figsize(len(NL_CONFIGS),1),sharex=True)
 for inl,(name,*_) in enumerate(NL_CONFIGS):
     ax = axes[inl]
     for il,level in enumerate(resp_levels):

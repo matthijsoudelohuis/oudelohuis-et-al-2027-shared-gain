@@ -147,7 +147,7 @@ quality_mask = np.all((
     r_pref > 0,
 ), axis=0)
 
-fig, axes = plt.subplots(1, 2, figsize=(27.9*cm,10.2*cm))
+fig, axes = plt.subplots(1, 2, figsize=panel_figsize(2,1))
 
 # Left: scatter colored by best TF
 ax = axes[0]
@@ -208,7 +208,7 @@ groups = [
     ('Power-law-type, low r̄',  powerlaw_TFs, False, 'tab:blue',   '--'),
 ]
 
-fig, axes = plt.subplots(1, 2, figsize=(27.9*cm,10.2*cm))
+fig, axes = plt.subplots(1, 2, figsize=panel_figsize(2,1))
 
 # Left: ΔI_F profile averaged over orientation distance
 ax = axes[0]

@@ -148,7 +148,7 @@ lims            = np.percentile(np.concatenate((Xp,Yp),axis=0),[1,99],axis=0).T 
 
 pal             = sns.color_palette('husl', len(oris))
 
-fig = plt.figure(figsize=(20.3*cm,10*cm))
+fig = plt.figure(figsize=panel_figsize(2,1))
 axes = []
 for ispecies,(plottitle,ccaproj,ori) in enumerate(zip(['V1-Mouse','V1-Monkey'],[Xp,Yp],[ori_mouse,ori_monkey])):
     ax = fig.add_subplot(1, 2, ispecies+1, projection='3d')

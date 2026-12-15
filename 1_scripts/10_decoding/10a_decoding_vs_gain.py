@@ -25,6 +25,7 @@ from sharedgain.utils.regress_lib import *
 from sklearn.preprocessing import LabelEncoder
 from sharedgain.utils.params import params
 from sharedgain.paths import pipeline_dir
+from sharedgain.utils.plot_lib import panel_figsize
 
 figdir = pipeline_dir('10a_decoding_vs_gain','out')
 
@@ -108,7 +109,7 @@ gain_trials         = poprate - np.nanmean(data,axis=None)
 gain_weights        = np.array([np.corrcoef(poprate,data[n,:])[0,1] for n in range(data.shape[0])])
 
 #%% 
-fig,axes = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
+fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1))
 axes[0].hist(gain_trials,bins=25,color='grey')
 axes[0].set_title('Trial gain')
 axes[0].set_xlabel('Pop. rate - mean pop. rate')
@@ -288,7 +289,7 @@ for ises,ses in tqdm(enumerate(sessions),desc='Decoding stimulus ori across sess
 
 #%% Correlation between baseline activity level and response:
 
-fig,axes = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
+fig,axes = plt.subplots(1,1,figsize=panel_figsize())
 ax = axes
 corrdata = np.full((nSessions),np.nan)
 
@@ -313,7 +314,7 @@ for ises,ses in enumerate(sessions):
 
 
 #%% Plot performance as a function of population rate: 
-fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 # ax.plot(np.arange(nActBins),error_cv.mean(axis=0))
 shaded_error(np.arange(nActBins)+1,error_cv,error='sem',ax=ax)
 ax.set_xlabel('Population rate (quantile)')
@@ -331,7 +332,7 @@ my_savefig(fig,figdir,'Decoding_Orientation_LOGR_ActBins_baseline_%d' % nSession
 
 
 #%% Plot error as a function of population rate: 
-fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 # ax.plot(np.arange(nActBins),error_cv.mean(axis=0))
 shaded_error(np.arange(nActBins)+1,error_cv,error='sem',ax=ax)
 ax.set_xlabel('Population rate (quantile)')
@@ -406,7 +407,7 @@ for ises,ses in tqdm(enumerate(sessions),desc='Decoding stimulus ori across sess
 # clrs = sns.color_palette('colorblind',n_colors=nPopCouplingBins)
 clrs_popcoupling = get_clr_popcoupling_bins(nPopCouplingBins)
 
-fig,ax = plt.subplots(1,1,figsize=(7.6*cm,7.6*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 for iqrpopcoupling in range(len(popcouplingquantiles)-1):
     # shaded_error(np.arange(nActBins)+1,error_cv[:,:,iqrpopcoupling],error='sem',ax=ax,color=clrs_popcoupling[iqrpopcoupling])
     ax.plot(np.arange(nActBins)+1,np.nanmean(error_cv[:,:,iqrpopcoupling],axis=0),
@@ -525,7 +526,7 @@ idx_N = np.where(celldata['tuning_var']>min_tuned)[0]
 # idx_N = celldata['tuning_var']>0.1
 
 fano_mean = np.nanmean(fano_data[:,:,idx_N],axis=2)
-fig,ax = plt.subplots(1,1,figsize=(10.2*cm,7.6*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 for iap in range(nActBins):
     
     ax.plot(t_axis,fano_mean[iap,:],alpha=1,color=clrs_actbins[iap],linewidth=1.5)
@@ -665,7 +666,7 @@ GAINproj = np.dot(respmat_zsc.T,gain_weights)
 nActBins = 1
 binedges = np.percentile(poprate,np.linspace(0,100,nActBins+1))
 
-fig = plt.figure(figsize=(nActBins*12.7*cm,12.7*cm))
+fig = plt.figure(figsize=panel_figsize(nActBins,1))
 for iap  in range(nActBins):
         # fig,axes = plt.figure(1, len(areas), figsize=[len(areas)*3, 3])
     ax = fig.add_subplot(1, nActBins, iap+1, projection='3d')
@@ -722,7 +723,7 @@ for iap  in range(nActBins):
 nActBins = 10
 binedges = np.percentile(poprate,np.linspace(0,100,nActBins+1))
 
-fig,axes = plt.subplots(1,nActBins,figsize=(nActBins*12.7*cm,12.7*cm),sharex=True,sharey=True)
+fig,axes = plt.subplots(1,nActBins,figsize=panel_figsize(nActBins,1),sharex=True,sharey=True)
 
 for iap  in range(nActBins):
         # fig,axes = plt.figure(1, len(areas), figsize=[len(areas)*3, 3])

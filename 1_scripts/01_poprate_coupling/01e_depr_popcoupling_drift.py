@@ -96,6 +96,7 @@ def vonmises(x,amp,loc,scale):
     return amp * np.exp( (np.cos(x-loc) - 1) / (2 * scale**2) )
 
 from scipy.optimize import curve_fit
+from sharedgain.utils.plot_lib import panel_figsize
 
 #%% ########################### Compute tuning metrics: ###################################
 # sessions = compute_tuning_wrapper(sessions)
@@ -152,7 +153,7 @@ celldata = pd.concat([ses.celldata for ses in sessions],axis=0)
 #%% 
 percthr = 50
 histres = 5
-fig,axes = plt.subplots(1,4,figsize=(30.5*cm,7.6*cm))
+fig,axes = plt.subplots(1,4,figsize=panel_figsize(4,1))
 
 ax = axes[0]
 idx_N_low = np.all((
@@ -251,7 +252,7 @@ my_savefig(fig,figdir,'PO_drift_vs_popcoupling_%dsessions' % (nSessions))
 
 #%% 
 percthr = 50
-fig,axes = plt.subplots(1,1,figsize=(10.2*cm,7.6*cm))
+fig,axes = plt.subplots(1,1,figsize=panel_figsize())
 ax = axes
 xvar = 'pop_coupling'
 yvar = 'sig_corr_startend'

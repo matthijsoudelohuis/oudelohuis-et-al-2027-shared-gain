@@ -32,7 +32,7 @@ binedges_pop_coupling    = np.percentile(sessions[ises].celldata['pop_coupling']
 
 ses = sessions[ises]
 
-fig = plt.figure(figsize=(nPopCouplingBins*7.6*cm,6.3*cm))
+fig = plt.figure(figsize=panel_figsize(nPopCouplingBins,1))
 for iPopCouplingBin in range(nPopCouplingBins):
     ax = fig.add_subplot(1, nPopCouplingBins, iPopCouplingBin+1, projection='3d')
     idx_N = np.all((
@@ -109,7 +109,7 @@ idx_N[:,2] = np.all((
 
 labels = ['soloists','add. choristers','mult. choristers']
 
-fig = plt.figure(figsize=((3*3)*2.54*cm,6.3*cm))
+fig = plt.figure(figsize=panel_figsize(3,1))
 for iBin in range(3):
     ax = fig.add_subplot(1, 3, iBin+1, projection='3d')
     
@@ -157,7 +157,7 @@ data                = zscore(sessions[ises].respmat[idx_N,:].T, axis=0)
 poprate             = np.nanmean(data,axis=1)
 nTrials             = 750
 
-fig,ax = plt.subplots(1,1,figsize=(4*cm,4*cm))
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
 ax.hist(poprate,bins=np.arange(-0.5,1,0.02),density=False,alpha=0.3)
 pexp = 1e25
 p = pexp**-np.abs(poprate) #sample according to how close the activity is to zero
@@ -177,7 +177,7 @@ sns.despine(fig=fig,top=True,right=True,offset=3)
 my_savefig(fig,figdir,'Hist_High_Low_PopRateVariance_%s' % (sessions[ises].session_id))
 
 #%% Show PCA for different subsets of trials with little or a lot of variance:
-fig = plt.figure(figsize=(15.2*cm,6.3*cm))
+fig = plt.figure(figsize=panel_figsize(nPopRateVarianceBins,1))
 for iPopRateVarianceBin in range(nPopRateVarianceBins):
     ax = fig.add_subplot(1, nPopRateVarianceBins, iPopRateVarianceBin+1, projection='3d')
     
@@ -223,7 +223,7 @@ binedges    = np.percentile(sessions[ises].celldata[tunefield],np.linspace(0,100
 
 ses = sessions[ises]
 
-fig = plt.figure(figsize=(nBins*7.6*cm,6.3*cm))
+fig = plt.figure(figsize=panel_figsize(nBins,1))
 for ibin in range(nBins):
     ax = fig.add_subplot(1, nBins, ibin+1, projection='3d')
     idx_N = np.all((
@@ -263,7 +263,7 @@ my_savefig(fig,figdir,'Cone_High_Low_Tuning_%s' % (sessions[ises].session_id))
 
 
 #%% PCA for trials without locomotion:
-fig = plt.figure(figsize=(7.6*cm,7.6*cm))
+fig = plt.figure(figsize=panel_figsize())
 ax = fig.add_subplot(1, 1, 1, projection='3d')
 idx_N   = np.all((
                     ses.celldata['roi_name']=='V1',
