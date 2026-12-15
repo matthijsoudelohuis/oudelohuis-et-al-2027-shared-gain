@@ -367,13 +367,13 @@ nSessions   = len(sessions)
 print('%d SP sessions loaded from %s' % (nSessions,resultdir))
 
 #%% Covariance (first FA mode removed per area) as a function of delta RF, per area pair:
-corr_type   = 'noise_cov'
-# corr_type   = 'noise_corr'
+# corr_type   = 'noise_cov'
+corr_type   = 'trace_corr'
 [_,_,_,bin_dist_mean_ses,bin_dist_count_ses,binsdRF,_,_,_,_,_] = bin_corr_deltarf_ses(sessions,rf_type=rf_type,
                         areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
                         method='mean',filtersign=None,corr_type=corr_type,
                         binresolution=binresolution,normalize=False,absolute=False,
-                        shufflefield=None,r2_thr=0)
+                        shufflefield=None,r2_thr=0.1,tuned_thr=0.025)
                         # ,tuned_thr=tuned_thr
 
 fig = plot_corr_radial_tuning_areas_sessions(binsdRF,bin_dist_count_ses,bin_dist_mean_ses,
@@ -400,7 +400,7 @@ for iap,areapair in enumerate(areapairs):
 sessions_GRmatch = [set_delta_pref(ses,gr_celldata[ses.session_id]) for ses in sessions if ses.session_id in gr_celldata]
 print('%d of %d SP sessions have GR preferred orientations' % (len(sessions_GRmatch),nSessions))
 binsdRF,bin_dist_deltaori_SP = bin_deltarf_by_deltaori(sessions_GRmatch,deltaorigroups,corr_type,rf_type,
-                                                       binresolution,min_counts,tuned_thr,r2_thr=0)
+                                                       binresolution,min_counts,tuned_thr=0.025,r2_thr=0.1)
 
 #%% Plot and test: SP
 neardiff_SP = plot_and_test_deltarf_by_deltaori(bin_dist_deltaori_SP,binsdRF,'SP','Covariance (SP)')
