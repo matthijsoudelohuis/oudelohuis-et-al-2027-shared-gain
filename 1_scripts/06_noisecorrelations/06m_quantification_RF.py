@@ -1,6 +1,6 @@
 """
 Quantifies receptive fields across V1 and PM in GR/GN sessions (supporting the delta-RF analyses
-in 06f/06g): fraction of neurons with a receptive field, retinotopic maps, the distribution of
+in 06g/06i): fraction of neurons with a receptive field, retinotopic maps, the distribution of
 receptive-field distances per area pair, RF scatter relative to neuropil, and RF size.
 """
 
@@ -18,7 +18,7 @@ from sharedgain.utils.plot_lib import * #get all the fixed color schemes
 from sharedgain.utils.params import params
 from sharedgain.paths import pipeline_dir
 
-figdir = pipeline_dir('06j_quantification_RF','out')
+figdir = pipeline_dir('06m_quantification_RF','out')
 
 #%% Load all GR and GN sessions with receptive fields in V1 and PM:
 sessions,nSessions = filter_sessions(protocols = ['GR','GN'],session_rf=True,filter_areas=['V1','PM'])
@@ -125,14 +125,14 @@ my_savefig(fig,figdir,'RF_jitter_vs_r2thr')
 
 #%% RF size difference between V1 and PM:
 for ses in sessions:
-    ses.celldata['rf_size'] = np.abs(ses.celldata['rf_sx_Fgauss'] * ses.celldata['rf_sy_Fgauss'])
+    ses.celldata['rf_size'] = np.abs(ses.celldata['rf_sx_F'] * ses.celldata['rf_sy_F'])
 celldata    = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 celldata    = celldata.drop_duplicates(subset='cell_id', keep="first")
-celldata_rf = celldata[celldata['rf_r2_Fgauss'] > 0.2]
+celldata_rf = celldata[celldata['rf_r2_F'] > 0.2]
 
 fig,ax   = plt.subplots(1,2,figsize=(15.2*cm,7.6*cm))
-sns.boxplot(data=celldata_rf,x="roi_name",y="rf_sx_Fgauss",palette=clrs_areas,ax=ax[0],order=areas,showfliers=False)
-sns.boxplot(data=celldata_rf,x="roi_name",y="rf_sy_Fgauss",palette=clrs_areas,ax=ax[1],order=areas,showfliers=False)
+sns.boxplot(data=celldata_rf,x="roi_name",y="rf_sx_F",palette=clrs_areas,ax=ax[0],order=areas,showfliers=False)
+sns.boxplot(data=celldata_rf,x="roi_name",y="rf_sy_F",palette=clrs_areas,ax=ax[1],order=areas,showfliers=False)
 ax[0].set_ylabel('RF size\n(azimuth)')
 ax[1].set_ylabel('RF size\n(elevation)')
 for a in ax:
@@ -144,7 +144,7 @@ my_savefig(fig,figdir,'V1_PM_rf_xysize_boxplot')
 for area in areas:
     idx = celldata_rf['roi_name'] == area
     print('Median RF size for %s: azimuth %.2f deg, elevation %.2f deg, area %.2f sq. deg' % (area,
-          np.median(celldata_rf.loc[idx,'rf_sx_Fgauss']),np.median(celldata_rf.loc[idx,'rf_sy_Fgauss']),
+          np.median(celldata_rf.loc[idx,'rf_sx_F']),np.median(celldata_rf.loc[idx,'rf_sy_F']),
           np.median(celldata_rf.loc[idx,'rf_size'])))
 
 #%% RF area (squared degrees) with statistical test:

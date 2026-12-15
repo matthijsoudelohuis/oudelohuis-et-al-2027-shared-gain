@@ -1,85 +1,39 @@
 """
-Spatial structure of noise correlations in GR and GN sessions: noise correlation and noise
-covariance (first FA mode removed per area) as a function of anatomical distance and of
-receptive-field distance (delta RF), per area pair, with exponential fits of the radial profile.
-RF distance among co-tuned pairs is a TODO placeholder.
+Spatial structure of noise correlations in GR and GN sessions (computed in 06f): noise correlation
+and noise covariance (first FA mode removed per area) as a function of anatomical distance and of
+receptive-field distance (delta RF), per area pair, with exponential fits of the radial profile,
+and the delta-RF dependence for co-tuned vs orthogonally tuned pairs.
 """
 
 #%% ###################################################
+import os
+import pickle
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-from tqdm import tqdm
-from scipy.stats import zscore
-from sklearn.decomposition import FactorAnalysis as FA
+from scipy import stats
 
-from sharedgain.loaddata.session_info import filter_sessions
 from sharedgain.utils.plot_lib import * #get all the fixed color schemes
 from sharedgain.utils.corr_lib import *
-from sharedgain.utils.pair_lib import compute_pairwise_anatomical_distance
-from sharedgain.utils.tuning import compute_tuning_wrapper, mean_resp_gr, mean_resp_gn
 from sharedgain.utils.arrayop_lib import nanweightedaverage
 from sharedgain.utils.params import params
 from sharedgain.paths import pipeline_dir
 
-figdir = pipeline_dir('06f_NC_spatial_RF','out')
+figdir      = pipeline_dir('06g_ana_NC_spatial_RF','out')
+resultdir   = pipeline_dir('06f_run_NC_spatial_RF','store')
 
-#%% Load all GR and GN sessions with V1 and PM and receptive fields:
-sessions,nSessions   = filter_sessions(protocols = ['GR','GN'],filter_areas=['V1','PM'],session_rf=True,filter_noiselevel=True)
-
-#%% Remove sessions with too much drift in them:
-sessiondata         = pd.concat([ses.sessiondata for ses in sessions]).reset_index(drop=True)
-sessions_in_list    = np.where(~sessiondata['session_id'].isin(['LPE12013_2024_05_02','LPE10884_2023_10_20','LPE09830_2023_04_12']))[0]
-sessions            = [sessions[i] for i in sessions_in_list]
-nSessions           = len(sessions)
-
-#%% Load data:
+#%% Load the sessions with noise correlations / covariances computed in 06f:
+resultfiles = sorted([f for f in os.listdir(resultdir) if f.startswith('session_') and f.endswith('.pkl')])
+if len(resultfiles)==0:
+    raise FileNotFoundError('No results in %s: run 06f_run_NC_spatial_RF.py first' % resultdir)
+sessions    = []
+for f in resultfiles:
+    with open(os.path.join(resultdir,f),'rb') as fh:
+        sessions.append(pickle.load(fh))
+nSessions   = len(sessions)
 calciumversion = 'dF'
-for ises in range(nSessions):
-    sessions[ises].load_respmat(load_behaviordata=True, load_calciumdata=True,load_videodata=True,
-                                calciumversion=calciumversion,keepraw=False)
-
-#%% Compute pairwise neuronal distances:
-sessions = compute_pairwise_anatomical_distance(sessions)
-
-#%% Compute tuning metrics:
-sessions = compute_tuning_wrapper(sessions)
-
-#%% Compute signal and noise correlations:
-sessions = compute_signal_noise_correlation(sessions,uppertriangular=False)
-
-#%% Per-stimulus noise correlation and noise covariance with the first FA mode removed per area
-# (Huang et al. 2019: remove the first mode of the covariance, then bin by pairwise distance)
-areas           = ['V1','PM']
-n_components    = 20
-fa              = FA(n_components=n_components)
-comps           = np.arange(1,n_components) #keep all but the first component
-
-for ises,ses in tqdm(enumerate(sessions),total=nSessions,desc='Computing noise correlations'):
-    [N,K]                           = np.shape(ses.respmat) #get dimensions of response matrix
-    if ses.sessiondata['protocol'][0]=='GR':
-        resp_meanori,respmat_res        = mean_resp_gr(ses)
-    elif ses.sessiondata['protocol'][0]=='GN':
-        resp_meanori,respmat_res        = mean_resp_gn(ses)
-
-    stims        = np.sort(ses.trialdata['stimCond'].unique())
-    trial_stim   = ses.trialdata['stimCond']
-    noise_corr   = np.empty((N,N,len(stims)))
-    noise_cov    = np.empty((N,N,len(stims)))
-    for i,stim in enumerate(stims):
-        data                = zscore(respmat_res[:,trial_stim==stim],axis=1)
-        noise_corr[:,:,i]   = np.corrcoef(data)
-
-        for area in areas:
-            idx_N               = ses.celldata['roi_name']==area
-            fa.fit(data[idx_N,:].T)
-            data_T              = fa.transform(data[idx_N,:].T)
-            data[idx_N,:]       = np.dot(data_T[:,comps], fa.components_[comps,:]).T        # Reconstruct data
-        noise_cov[:,:,i]    = np.cov(data)
-
-    ses.noise_corr       = np.mean(noise_corr,axis=2)
-    ses.noise_cov        = np.mean(noise_cov,axis=2)
+print('%d sessions loaded from %s' % (nSessions,resultdir))
 
 #%% #####################################################################################################
 # DELTA ANATOMICAL DISTANCE :
@@ -201,9 +155,44 @@ sns.despine(fig,top=True,right=True,offset=3)
 plt.tight_layout()
 my_savefig(fig,figdir,'RadialTuning_areas_%s_indiv_sessions' % (corr_type))
 
-#%% TODO: RF distance among co-tuned pairs
-# Noise correlation vs delta RF restricted to pairs with similar preferred orientation
-# (e.g. delta pref < 22.5 deg) vs orthogonally tuned pairs, to test whether retinotopic
-# specificity of noise correlations depends on tuning similarity (bin_corr_deltarf_ses with
-# rotate_prefori / deltaori).
+#%% RF distance among co-tuned vs orthogonally tuned pairs
+# Noise covariance vs delta RF for pairs of tuned neurons (tuning_var > 0.05) with similar preferred
+# orientation (difference <= 22.5 deg) or orthogonal preference (>= 67.5 deg). Manuscript claim: RF distance
+# remains a factor even among similarly tuned neurons (retinotopically local connectivity contribution).
+for ses in sessions: #orientation difference folded to 0-90 deg (direction ignored)
+    dpref           = np.abs(np.subtract.outer(ses.celldata['pref_ori'].values,ses.celldata['pref_ori'].values))
+    ses.delta_pref  = np.abs(np.mod(dpref+90,180)-90)
 
+tunegroups      = {'Co-tuned':[0,22.5],'Orthogonal':[67.5,90]}
+clrs_tunegroups = ['#D55E00','#0072B2']
+bin_dist_tunegroups = {}
+for group,deltaori in tunegroups.items():
+    [_,_,_,bin_dist_mean_ses,bin_dist_count_ses,binsdRF,_,_,_,_,_] = bin_corr_deltarf_ses(sessions,rf_type=rf_type,
+                        areapairs=areapairs,layerpairs=layerpairs,projpairs=projpairs,
+                        method='mean',filtersign=None,corr_type=corr_type,binresolution=binresolution,
+                        normalize=False,absolute=False,r2_thr=0.1,tuned_thr=0.05,deltaori=deltaori)
+    bin_dist_mean_ses[bin_dist_count_ses<min_counts] = np.nan
+    bin_dist_tunegroups[group] = bin_dist_mean_ses
+
+#%% Plot and test: covariance near (delta RF < 15 deg) vs far (30-50 deg) per session, co-tuned pairs
+near,far    = binsdRF<15,(binsdRF>=30) & (binsdRF<50)
+fig,axes    = plt.subplots(1,len(areapairs),figsize=(5*len(areapairs)*cm,5*cm),sharex=True,sharey=True)
+for iap,areapair in enumerate(areapairs):
+    ax = axes[iap]
+    handles = []
+    for igroup,group in enumerate(tunegroups):
+        y = bin_dist_tunegroups[group][:,:,iap,0,0]
+        handles.append(shaded_error(ax=ax,x=binsdRF,y=y,center='mean',error='sem',color=clrs_tunegroups[igroup]))
+        diff = np.nanmean(y[:,near],axis=1) - np.nanmean(y[:,far],axis=1)
+        diff = diff[~np.isnan(diff)]
+        if len(diff)>=5:
+            print('%s %s: covariance near - far delta RF = %.4f +- %.4f (n=%d sessions), Wilcoxon p=%.2g' % (
+                  areapair,group,np.mean(diff),np.std(diff)/np.sqrt(len(diff)),len(diff),stats.wilcoxon(diff)[1]))
+    ax.set_title(areapair,fontsize=8)
+    ax.set_xlabel(u'Δ RF (\N{DEGREE SIGN})')
+    ax.set_xlim([0,60])
+axes[0].set_ylabel('Noise covariance')
+axes[0].legend(handles,list(tunegroups.keys()),frameon=False,fontsize=6)
+sns.despine(fig=fig,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'RadialTuning_%s_cotuned_vs_orthogonal' % corr_type)

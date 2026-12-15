@@ -1,0 +1,204 @@
+"""
+Single-neuron overdispersion and the mean-variance relationship (analysis plan 5.1) in mouse V1 (calcium,
+deconvolved) and in spiking data (macaque V1/V2 Utah arrays B and D, Allen Neuropixels E): variance vs mean
+per neuron x stimulus with power-law fit, per-neuron mean-variance exponent, Fano factor, and the gain
+variance of the modulated Poisson model (Goris et al. 2014), each related to population coupling (PC_out)
+and response level (choristers: strongly coupled and strongly driven neurons).
+"""
+
+#%% ###################################################
+import os
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from scipy import stats
+from scipy.optimize import minimize_scalar
+from scipy.special import gammaln
+
+from sharedgain.utils.plot_lib import * #get all the fixed color schemes
+from sharedgain.utils.params import params
+from sharedgain.paths import pipeline_dir
+
+figdir = pipeline_dir('04a_overdispersion_meanvar','out')
+
+#%% Datasets: name -> (file, factor converting respmat to spike counts, None for calcium data)
+# B: mean over 899 1-ms bins (101-999 ms after onset) -> x899 = spike count. D: spike counts. E: spikes in 0-1 s.
+datasets = {'Mouse V1 (Ca2+)':      ('dataset_A_2_V1only',None),
+            'Macaque V1/V2 (B)':    ('dataset_B_2_all',899),
+            'Macaque V1 (D)':       ('dataset_D_2_all',1),
+            'Mouse Neuropixels (E)':('dataset_E_1_exampleses',1)}
+
+def load_dataset(fname,countfactor):
+    sessions = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),fname + '.npz'),allow_pickle=True)['sessions']
+    if countfactor is not None:
+        for ses in sessions:
+            ses.respmat = np.round(ses.respmat*countfactor)
+    return sessions
+
+#%% Functions
+def mean_var_per_stim(ses):
+    """Mean and variance (ddof=1) of each neuron's response per stimulus condition (neurons x stimuli),
+    and the stimulus index of each trial."""
+    ori         = ses.trialdata['Orientation'].to_numpy()
+    oris        = np.unique(ori)
+    stim_ids    = np.searchsorted(oris,ori)
+    mu          = np.stack([ses.respmat[:,stim_ids==k].mean(axis=1) for k in range(len(oris))],axis=1)
+    va          = np.stack([ses.respmat[:,stim_ids==k].var(axis=1,ddof=1) for k in range(len(oris))],axis=1)
+    return mu,va,stim_ids
+
+def meanvar_exponent(mu,va):
+    """Slope of log variance vs log mean across stimulus conditions (one neuron)."""
+    ok = (mu>0) & (va>0)
+    return np.polyfit(np.log10(mu[ok]),np.log10(va[ok]),1)[0] if np.sum(ok)>=4 else np.nan
+
+def gainvar_moment(mu,va):
+    """Gain variance of the modulated Poisson model, var = k*mu + sigma_G^2*mu^2, with free k (unknown spike
+    count scale for calcium data): intercept of the regression of var/mu^2 on 1/mu. Scale invariant."""
+    ok = (mu>0) & (va>0)
+    if np.sum(ok)<4: return np.nan
+    return np.polyfit(1/mu[ok],va[ok]/mu[ok]**2,1)[1]
+
+def gainvar_nb(r,stim_ids):
+    """Goris et al. (2014): spike counts negative binomial (Poisson with gamma-distributed gain of mean 1 and
+    variance sigma_G^2), stimulus means free (= empirical means), sigma_G^2 by maximum likelihood (one neuron)."""
+    mu = np.array([r[stim_ids==k].mean() for k in range(stim_ids.max()+1)])[stim_ids]
+    ok = mu>0
+    r,mu = r[ok],mu[ok]
+    def nll(logs2):
+        s2 = np.exp(logs2); n = 1/s2
+        return -np.sum(gammaln(r+n) - gammaln(n) - gammaln(r+1) + n*np.log(n/(n+mu)) + r*np.log(mu/(n+mu)))
+    opt = minimize_scalar(nll,bounds=(-12,3),method='bounded')
+    return np.exp(opt.x)
+
+#%% Compute per-neuron metrics for all datasets:
+celldata_all    = []
+meanvar_all     = {}    #dataset -> (mean, variance, PC) per neuron x stimulus, for the scatter plots
+for dname,(fname,countfactor) in datasets.items():
+    sessions = load_dataset(fname,countfactor)
+    mv = []
+    for ses in sessions:
+        mu,va,stim_ids  = mean_var_per_stim(ses)
+        cd              = ses.celldata[['pop_coupling','tuning_var']].copy().reset_index(drop=True)
+        cd['dataset']   = dname
+        cd['session_id']= ses.session_id
+        with np.errstate(divide='ignore',invalid='ignore'):
+            cd['fano']  = np.nanmean(np.where(mu>0,va/mu,np.nan),axis=1)
+        cd['meanresp']  = np.nanmean(mu,axis=1)
+        cd['maxresp']   = np.nanmax(mu,axis=1)
+        cd['exponent']  = [meanvar_exponent(mu[i],va[i]) for i in range(len(cd))]
+        cd['sigmaG2']   = [gainvar_moment(mu[i],va[i]) for i in range(len(cd))]
+        if countfactor is not None:
+            cd['sigmaG2_nb'] = [gainvar_nb(ses.respmat[i],stim_ids) for i in range(len(cd))]
+        celldata_all.append(cd)
+        mv.append((mu,va,np.repeat(cd['pop_coupling'].to_numpy()[:,None],mu.shape[1],axis=1)))
+    meanvar_all[dname] = [np.concatenate([m[j].ravel() for m in mv]) for j in range(3)]
+    print('%s: %d sessions, %d neurons' % (dname,len(sessions),np.sum([len(s.celldata) for s in sessions])))
+celldata = pd.concat(celldata_all).reset_index(drop=True)
+celldata.to_csv(os.path.join(figdir,'overdispersion_metrics_per_neuron.csv'),index=False)
+
+#%% Statistics: relation of each metric to population coupling and response level
+for dname in datasets:
+    cd = celldata[celldata['dataset']==dname]
+    print('=== %s (n=%d neurons)' % (dname,len(cd)))
+    if datasets[dname][1] is not None:
+        print('  Fano factor: median %.2f, fraction > 1: %.2f' % (np.nanmedian(cd['fano']),np.nanmean(cd['fano']>1)))
+    for metric in ['fano','exponent','sigmaG2'] + (['sigmaG2_nb'] if datasets[dname][1] is not None else []):
+        r_pc    = stats.spearmanr(cd[metric],cd['pop_coupling'],nan_policy='omit')
+        r_resp  = stats.spearmanr(cd[metric],cd['maxresp'],nan_policy='omit')
+        #partial: coupling controlling for response level (rank-based)
+        d       = cd[[metric,'pop_coupling','maxresp']].dropna().rank()
+        res_m   = d[metric] - np.polyval(np.polyfit(d['maxresp'],d[metric],1),d['maxresp'])
+        res_pc  = d['pop_coupling'] - np.polyval(np.polyfit(d['maxresp'],d['pop_coupling'],1),d['maxresp'])
+        print('  %-10s median %.3g | rho(PC)=%.2f (p=%.1g), rho(max resp)=%.2f, partial rho(PC | resp)=%.2f' % (
+              metric,np.nanmedian(cd[metric]),r_pc[0],r_pc[1],r_resp[0],np.corrcoef(res_m,res_pc)[0,1]))
+    sesr = [stats.spearmanr(g['fano'],g['pop_coupling'],nan_policy='omit')[0] for _,g in cd.groupby('session_id') if len(g)>20]
+    if len(sesr)>=5:
+        print('  rho(FF,PC) per session: %.2f +- %.2f, Wilcoxon p=%.2g (n=%d sessions)' % (np.mean(sesr),np.std(sesr)/np.sqrt(len(sesr)),stats.wilcoxon(sesr)[1],len(sesr)))
+
+#%% Figure: variance vs mean (neuron x stimulus, colored by PC) with pooled power-law fit, per dataset
+fig,axes = plt.subplots(1,len(datasets),figsize=(4.5*len(datasets)*cm,4.2*cm))
+for ax,dname in zip(axes,datasets):
+    mu,va,pc = meanvar_all[dname]
+    ok      = (mu>0) & (va>0) & np.isfinite(pc)
+    mu,va,pc = mu[ok],va[ok],pc[ok]
+    order   = np.argsort(pc)    #strongly coupled on top
+    xlims   = np.nanpercentile(mu,[0.5,99.5])
+    ylims   = np.nanpercentile(va,[0.5,99.5])
+    lims    = [min(xlims[0],ylims[0]),max(xlims[1],ylims[1])]
+    sc      = ax.scatter(mu[order],va[order],c=pc[order],s=0.5,cmap='viridis',linewidth=0,rasterized=True,
+                         vmin=np.percentile(pc,5),vmax=np.percentile(pc,95))
+    a,b     = np.polyfit(np.log10(mu),np.log10(va),1)[::-1]
+    xfit    = np.logspace(np.log10(xlims[0]),np.log10(xlims[1]),50)
+    ax.plot(xfit,10**a*xfit**b,'k--',lw=0.75,label='var = %.2f mean$^{%.2f}$' % (10**a,b))
+    if datasets[dname][1] is not None:
+        ax.plot(lims,lims,color='grey',lw=0.5,ls=':',label='Poisson')
+    ax.set_xscale('log'); ax.set_yscale('log')
+    ax.set_xlim(xlims); ax.set_ylim(ylims)
+    ax.set_xlabel('Mean' + (' (spikes)' if datasets[dname][1] is not None else ' (a.u.)'))
+    ax.set_title(dname,fontsize=7)
+    ax.legend(frameon=False,fontsize=5,loc='upper left')
+axes[0].set_ylabel('Variance')
+cb = fig.colorbar(sc,ax=axes[-1],fraction=0.05)
+cb.set_label('Pop. coupling',fontsize=6)
+sns.despine(fig=fig,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'MeanVariance_scatter_datasets')
+
+#%% Figure: Fano factor, mean-variance exponent and gain variance vs population coupling (binned, per dataset)
+metrics         = {'fano':'Fano factor','exponent':'Mean-var. exponent','sigmaG2':r'Gain var. $\sigma_G^2$'}
+clrs_ds         = sns.color_palette('colorblind',len(datasets))
+nbins           = 8
+fig,axes = plt.subplots(1,len(metrics),figsize=(5*len(metrics)*cm,4.5*cm))
+for ax,(metric,label) in zip(axes,metrics.items()):
+    for ids,dname in enumerate(datasets):
+        cd      = celldata[celldata['dataset']==dname].dropna(subset=[metric,'pop_coupling'])
+        if metric=='fano' and datasets[dname][1] is None:
+            continue    #calcium Fano factor has arbitrary units
+        q       = pd.qcut(cd['pop_coupling'].rank(method='first'),nbins,labels=False)
+        g       = cd.groupby(q)
+        x,y     = g['pop_coupling'].median(),g[metric].median()
+        lo,hi   = g[metric].quantile(0.25),g[metric].quantile(0.75)
+        ax.plot(x,y,'o-',color=clrs_ds[ids],ms=2,lw=1,label=dname)
+        ax.fill_between(x,lo,hi,color=clrs_ds[ids],alpha=0.15,lw=0)
+    if metric=='fano':      ax.axhline(1,color='grey',lw=0.5,ls=':')
+    if metric=='exponent':  ax.axhline(1,color='grey',lw=0.5,ls=':')
+    ax.set_xlabel('Population coupling')
+    ax.set_ylabel(label)
+axes[1].legend(frameon=False,fontsize=5)
+sns.despine(fig=fig,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'Overdispersion_vs_coupling_datasets')
+
+#%% Figure: Fano factor (spiking) / relative Fano factor (calcium) by coupling tercile x response tercile
+# Prediction: overdispersion concentrated in choristers (high coupling and high response level)
+fig,axes = plt.subplots(1,len(datasets),figsize=(4.3*len(datasets)*cm,4.2*cm))
+for ax,dname in zip(axes,datasets):
+    cd      = celldata[celldata['dataset']==dname].dropna(subset=['fano','pop_coupling','maxresp']).copy()
+    # terciles within session (response levels and coupling differ between sessions)
+    cd['pc_t']   = cd.groupby('session_id')['pop_coupling'].transform(lambda x: pd.qcut(x.rank(method='first'),3,labels=False))
+    cd['resp_t'] = cd.groupby('session_id')['maxresp'].transform(lambda x: pd.qcut(x.rank(method='first'),3,labels=False))
+    if datasets[dname][1] is None:  #relative Fano factor: normalized by the session median
+        cd['fano'] = cd['fano'] / cd.groupby('session_id')['fano'].transform('median')
+    M = cd.pivot_table(index='pc_t',columns='resp_t',values='fano',aggfunc='median')
+    sns.heatmap(M.iloc[::-1],ax=ax,annot=True,fmt='.2f',cmap='magma',cbar=False,annot_kws={'fontsize':5},
+                xticklabels=['Low','Mid','High'],yticklabels=['High','Mid','Low'])
+    ax.set_xlabel('Response level')
+    ax.set_ylabel('Pop. coupling')
+    ax.set_title(dname + ('' if datasets[dname][1] is not None else '\n(FF rel. to median)'),fontsize=6)
+plt.tight_layout()
+my_savefig(fig,figdir,'Fano_coupling_x_response_datasets')
+
+#%% Goris check (spiking data): moment-based vs negative-binomial maximum-likelihood gain variance
+fig,axes = plt.subplots(1,3,figsize=(13*cm,4.2*cm))
+for ax,dname in zip(axes,[d for d in datasets if datasets[d][1] is not None]):
+    cd = celldata[celldata['dataset']==dname]
+    ax.scatter(cd['sigmaG2_nb'],cd['sigmaG2'],s=2,color='k',linewidth=0)
+    ax.plot([0,1],[0,1],color='grey',lw=0.5,ls=':')
+    ax.set_xlim([0,np.nanpercentile(cd['sigmaG2_nb'],98)]); ax.set_ylim([-0.1,np.nanpercentile(cd['sigmaG2'],98)])
+    ax.set_xlabel(r'$\sigma_G^2$ (NB max. likelihood)')
+    ax.set_title('%s, r=%.2f' % (dname,stats.spearmanr(cd['sigmaG2_nb'],cd['sigmaG2'],nan_policy='omit')[0]),fontsize=6)
+axes[0].set_ylabel(r'$\sigma_G^2$ (moment fit)')
+sns.despine(fig=fig,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'GainVariance_NB_vs_moment_spiking')

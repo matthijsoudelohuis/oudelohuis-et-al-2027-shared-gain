@@ -75,6 +75,19 @@ def compute_trace_correlation(sessions,uppertriangular=True,binwidth=1):
         assert np.all(sessions[ises].trace_corr[~idx_triu] < 1)
     return sessions    
 
+def remove_dim(data,remove_method,remove_rank):
+    """Low-rank (PCA or FA) prediction of data (neurons x trials), to be subtracted from data."""
+    from sklearn.decomposition import PCA, FactorAnalysis
+    if remove_method == 'PCA':
+        pca         = PCA(n_components=remove_rank)
+        data_hat    = pca.inverse_transform(pca.fit_transform(data.T)).T
+    elif remove_method == 'FA':
+        fa          = FactorAnalysis(n_components=remove_rank, max_iter=1000)
+        data_hat    = (fa.fit_transform(data.T) @ fa.components_).T
+    else:
+        raise NotImplementedError('remove_dim supports PCA and FA, not %s' % remove_method)
+    return data_hat
+
 def compute_signal_noise_correlation(sessions,uppertriangular=True,filter_stationary=False,remove_method=None,remove_rank=0):
     # computing the pairwise correlation of activity that is shared due to mean response (signal correlation)
     # or residual to any stimuli in GR and GN protocols (noise correlation).
@@ -116,8 +129,8 @@ def compute_signal_noise_correlation(sessions,uppertriangular=True,filter_statio
         elif sessions[ises].sessiondata['protocol'][0]=='GR':
             [N,K]                           = np.shape(sessions[ises].respmat) #get dimensions of response matrix
             oris                            = np.sort(sessions[ises].trialdata['Orientation'].unique())
-            trialfilter                     = sessions[ises].respmat_runspeed<2 if filter_stationary else np.ones(K,bool)
-            resp_meanori,respmat_res        = mean_resp_gr(sessions[ises],trialfilter=trialfilter)
+            statfilter                      = sessions[ises].respmat_runspeed<2 if filter_stationary else np.ones(K,bool)
+            resp_meanori,respmat_res        = mean_resp_gr(sessions[ises],trialfilter=statfilter)
             prefori                         = oris[np.argmax(resp_meanori,axis=1)]
 
             sessions[ises].delta_pref       = np.abs(np.mod(np.subtract.outer(prefori, prefori),180))
@@ -139,8 +152,8 @@ def compute_signal_noise_correlation(sessions,uppertriangular=True,filter_statio
 
                     assert remove_rank > 0, 'remove_rank must be > 0'	
                     
-                    trial_ori   = sessions[ises].trialdata['Orientation']
-                    respmat_res = copy.deepcopy(sessions[ises].respmat)
+                    trial_ori   = sessions[ises].trialdata['Orientation'][statfilter].to_numpy()
+                    respmat_res = copy.deepcopy(sessions[ises].respmat[:,statfilter])
                     respmat_res = zscore(respmat_res,axis=1)
                     
                     # for iarea,area in enumerate(sessions[ises].celldata['roi_name'].unique()):
@@ -162,12 +175,12 @@ def compute_signal_noise_correlation(sessions,uppertriangular=True,filter_statio
                 elif remove_method == 'GM':
                     stimuli         = np.array(sessions[ises].trialdata['stimCond'])
                     data_hat        = pop_rate_gain_model(sessions[ises].respmat, stimuli)
-                    respmat_res     = sessions[ises].respmat - data_hat
+                    respmat_res     = (sessions[ises].respmat - data_hat)[:,statfilter]
 
             # Compute noise correlations from residuals:
             # sessions[ises].noise_corr       = np.corrcoef(respmat_res)
             # Compute per stimulus, then average:
-            trial_ori   = sessions[ises].trialdata['Orientation']
+            trial_ori   = sessions[ises].trialdata['Orientation'][statfilter].to_numpy()
             noise_corr = np.empty((N,N,len(oris)))  
             for i,ori in enumerate(oris):
                 noise_corr[:,:,i] = np.corrcoef(respmat_res[:,trial_ori==ori])
@@ -192,8 +205,8 @@ def compute_signal_noise_correlation(sessions,uppertriangular=True,filter_statio
             [N,K]                           = np.shape(sessions[ises].respmat) #get dimensions of response matrix
             oris                            = np.sort(pd.Series.unique(sessions[ises].trialdata['centerOrientation']))
             speeds                          = np.sort(pd.Series.unique(sessions[ises].trialdata['centerSpeed']))
-            trialfilter                     = sessions[ises].respmat_runspeed<2 if filter_stationary else np.ones(K,bool)
-            resp_mean,respmat_res           = mean_resp_gn(sessions[ises],trialfilter)
+            statfilter                      = sessions[ises].respmat_runspeed<2 if filter_stationary else np.ones(K,bool)
+            resp_mean,respmat_res           = mean_resp_gn(sessions[ises],statfilter)
             prefori, prefspeed              = np.unravel_index(resp_mean.reshape(N,-1).argmax(axis=1), (len(oris), len(speeds)))
             sessions[ises].prefori          = oris[prefori]
             sessions[ises].prefspeed        = speeds[prefspeed]
@@ -227,7 +240,7 @@ def compute_signal_noise_correlation(sessions,uppertriangular=True,filter_statio
                 elif remove_method == 'GM':
                     stimuli         = np.array(sessions[ises].trialdata['stimCond'])
                     data_hat        = pop_rate_gain_model(sessions[ises].respmat, stimuli)
-                    respmat_res     = sessions[ises].respmat - data_hat
+                    respmat_res     = (sessions[ises].respmat - data_hat)[:,statfilter]
 
             # Detrend the data:
             # respmat_res = detrend(respmat_res,axis=1)

@@ -1,8 +1,9 @@
 """
 Tuning-dependent noise correlations in grating sessions (dataset A): noise correlation as a
 function of the difference in preferred orientation for untuned and tuned neurons, within and
-across areas, and noise correlation as a function of signal correlation and joint population
-coupling (product of the two neurons' population coupling).
+across areas, noise correlation as a function of signal correlation and joint population
+coupling (product of the two neurons' population coupling), the OSI distribution (plan 6.4.1), and
+tuning dependence split by co-tuning and co-coupling (plan 6.4.2).
 """
 
 #%% ###################################################
@@ -10,6 +11,7 @@ import os
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from scipy import stats
 from scipy.stats import binned_statistic,binned_statistic_2d
 
 from sharedgain.utils.plot_lib import * #get all the fixed color schemes
@@ -163,9 +165,87 @@ sns.despine(fig=fig, top=True, right=True,offset=3)
 fig.tight_layout()
 # my_savefig(fig,figdir,'GR_Signal_Coupling_NC_Areapairs_%dsessions' % (nSessions))
 
-#%% TODO (analysis plan 6.4.2): tuned noise correlations only for co-tuned AND co-coupled pairs
-# Split pairs by joint tuning (both tuned / not) and joint coupling (both coupled / not) and show the
-# noise correlation vs delta pref. ori curves for each of the four groups. Prediction: tuning dependence
-# only for pairs that are both tuned and both population-coupled.
+#%% OSI distribution (analysis plan 6.4.1): skewed, with few strongly tuned neurons
+celldata_all = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
+fig,axes = plt.subplots(1,2,figsize=(10*cm,4.5*cm))
+for ax,metric in zip(axes,['OSI','gOSI']):
+    vals = celldata_all[metric].dropna().to_numpy()
+    ax.hist(vals,bins=np.arange(0,1.0001,0.025),color='grey',density=True)
+    ax.axvline(np.median(vals),color='k',ls='--',lw=0.75)
+    ax.set_xlabel(metric)
+    ax.set_title('median %.2f, skew %.2f' % (np.median(vals),stats.skew(vals)),fontsize=7)
+    print('%s: median %.3f, skewness %.2f, fraction > 0.5: %.3f (n=%d neurons)' % (
+          metric,np.median(vals),stats.skew(vals),np.mean(vals>0.5),len(vals)))
+axes[0].set_ylabel('Density')
+sns.despine(fig=fig,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'OSI_distribution_%dsessions' % nSessions)
 
+#%% Tuning dependence only for co-tuned AND co-coupled pairs (analysis plan 6.4.2)
+# Per session, neurons are tuned / untuned (top / bottom tercile of tuning_var) and coupled / uncoupled
+# (top / bottom tercile of pop_coupling). Pairs where both neurons are in the same tuning and coupling
+# class form four groups. Noise correlation is binned by the difference in preferred orientation
+# (0-90 deg, direction ignored). Prediction: tuning dependence only for co-tuned, co-coupled pairs.
+grouplabels     = ['Tuned, coupled','Tuned, uncoupled','Untuned, coupled','Untuned, uncoupled']
+dori_bins       = np.arange(0,90+22.5,22.5)
+dori_binedges   = np.append(dori_bins-11.25,90+11.25)
+data_groups     = np.full((nSessions,len(grouplabels),len(dori_bins)),np.nan)
+min_pairs       = 20
 
+for ises,ses in enumerate(sessions):
+    celldata    = ses.celldata
+    dori        = np.abs(np.subtract.outer(celldata['pref_ori'].values,celldata['pref_ori'].values))
+    dori        = np.abs(np.mod(dori+90,180)-90)    #orientation difference 0-90 deg
+    tv,pc       = celldata['tuning_var'].values,celldata['pop_coupling'].values
+    tuned       = tv>np.nanpercentile(tv,200/3)
+    untuned     = tv<np.nanpercentile(tv,100/3)
+    coupled     = pc>np.nanpercentile(pc,200/3)
+    uncoupled   = pc<np.nanpercentile(pc,100/3)
+    nanfilter   = ~np.isnan(ses.noise_corr) & ~np.eye(len(celldata),dtype=bool)
+    for igroup,(tfilt,cfilt) in enumerate([(tuned,coupled),(tuned,uncoupled),(untuned,coupled),(untuned,uncoupled)]):
+        nfilt       = tfilt & cfilt
+        pairfilter  = np.outer(nfilt,nfilt) & nanfilter
+        if np.sum(pairfilter)==0:
+            continue
+        binmean     = binned_statistic(dori[pairfilter],ses.noise_corr[pairfilter],statistic='mean',bins=dori_binedges)[0]
+        bincount    = binned_statistic(dori[pairfilter],ses.noise_corr[pairfilter],statistic='count',bins=dori_binedges)[0]
+        binmean[bincount<min_pairs] = np.nan
+        data_groups[ises,igroup,:] = binmean
+
+#Tuning modulation of noise correlation: NC(co-tuned, 0 deg) - NC(orthogonal, 90 deg), per session:
+tunemod = data_groups[:,:,0] - data_groups[:,:,-1]
+
+#%% Plot the four groups:
+clrs_groups = ['#D55E00','#E69F00','#0072B2','#56B4E9']
+fig,axes = plt.subplots(1,2,figsize=(12*cm,5*cm),gridspec_kw={'width_ratios':[1.4,1]})
+ax = axes[0]
+handles = []
+for igroup in range(len(grouplabels)):
+    handles.append(shaded_error(ax=ax,x=dori_bins,y=data_groups[:,igroup,:],center='mean',error='sem',color=clrs_groups[igroup]))
+ax.set_xlabel(r'$\Delta$ pref. ori (deg)')
+ax.set_ylabel('Noise correlation')
+ax.set_xticks(dori_bins[::2])
+ax.legend(handles,grouplabels,frameon=False,fontsize=6,loc='upper right')
+
+ax = axes[1]
+for igroup in range(len(grouplabels)):
+    vals = tunemod[:,igroup]
+    ax.scatter(np.full(nSessions,igroup)+np.random.uniform(-0.1,0.1,nSessions),vals,s=4,color=clrs_groups[igroup],alpha=0.6)
+    ax.errorbar(igroup,np.nanmean(vals),yerr=np.nanstd(vals)/np.sqrt(np.sum(~np.isnan(vals))),color='k',marker='o',ms=3)
+    vals = vals[~np.isnan(vals)]
+    if len(vals)>=5:
+        p = stats.wilcoxon(vals)[1]
+        ax.text(igroup,np.nanmax(tunemod)*1.1,'%s' % ('***' if p<0.001 else '**' if p<0.01 else '*' if p<0.05 else 'n.s.'),ha='center',fontsize=6)
+        print('%s: NC(0) - NC(90) = %.4f +- %.4f (mean +- sem, n=%d sessions), Wilcoxon p=%.2g' % (
+              grouplabels[igroup],np.mean(vals),np.std(vals)/np.sqrt(len(vals)),len(vals),p))
+ax.axhline(0,color='k',ls=':',lw=0.5)
+ax.set_xticks(range(len(grouplabels)))
+ax.set_xticklabels(grouplabels,rotation=45,ha='right',fontsize=6)
+ax.set_ylabel(r'NC(0$^\circ$) - NC(90$^\circ$)')
+sns.despine(fig=fig,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'NC_deltaOri_tuned_coupled_groups_%dsessions' % nSessions)
+
+#Is tuning modulation larger for co-tuned coupled than co-tuned uncoupled pairs?
+ok = ~np.isnan(tunemod[:,0]) & ~np.isnan(tunemod[:,1])
+print('Tuned coupled vs tuned uncoupled: Wilcoxon signed-rank p=%.2g (n=%d sessions)' % (stats.wilcoxon(tunemod[ok,0],tunemod[ok,1])[1],np.sum(ok)))

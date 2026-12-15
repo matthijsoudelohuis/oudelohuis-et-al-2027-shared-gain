@@ -29,7 +29,7 @@ def load_sessions(protocol, session_list, load_behaviordata=False, load_calciumd
     # iterate over sessions in requested array:
     for i, ses in enumerate(session_list):
         ses = Session(
-            protocol=protocol, animal_id=session_list[i, 0], session_id=session_list[i, 1])
+            protocol=protocol, animal_id=session_list[i, 0], sessiondate=session_list[i, 1])
 
         if filter_areas is not None:
             ses.load_data(load_behaviordata=False,
@@ -104,7 +104,7 @@ def filter_sessions(protocols,load_behaviordata=False, load_calciumdata=False,
         for animal_id in os.listdir(os.path.join(get_data_folder(), protocol)):
             for sessiondate in os.listdir(os.path.join(get_data_folder(), protocol, animal_id)):
                 # ses = Session(
-                # protocol=protocol, animal_id=session_list[i, 0], session_id=session_list[i, 1])
+                # protocol=protocol, animal_id=session_list[i, 0], sessiondate=session_list[i, 1])
 
 
                 ses = Session(protocol=protocol,animal_id=animal_id, sessiondate=sessiondate)

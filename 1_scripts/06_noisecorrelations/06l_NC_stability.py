@@ -17,7 +17,7 @@ from sharedgain.utils.psth import compute_tensor
 from sharedgain.utils.params import params
 from sharedgain.paths import pipeline_dir
 
-figdir = pipeline_dir('06i_NC_stability','out')
+figdir = pipeline_dir('06l_NC_stability','out')
 
 #%% Load an example session:
 session_list        = np.array([['LPE09665','2023_03_21']]) #GR
