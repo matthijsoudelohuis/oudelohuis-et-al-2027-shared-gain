@@ -107,7 +107,7 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
 - **06-02** The curvature of the mouse cone comes from the top P decile (without it 7/12 sessions, not significant). Calcium
   saturation is a possible cause: macaque spikes are curved in 2 of 3 monkeys, close to straight in one. Test in more spiking
   data (B, E).
-- 06d, 06e (synthetic populations) and 06c (in-sample slice fits) are no longer used: keep or remove.
+- 06c (in-sample slice fits) is no longer used: keep or remove.
 - Gain axis orthogonal to the stimulus axes (≈ 90°, vs shuffles) *(plan 7.2)*.
 - s.d. vs mean scaling (Montijn & Heimel 2024) *(plan 7.4, no code yet)*: reproduce in our data; simulate power-law
   TFs with heterogeneous coupling plus a short derivation; does it hold after conditioning on P? (03n: per-neuron
@@ -115,11 +115,17 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
 - Alignment across subjects, areas and species with four trial sortings (random, orientation, P, orientation + P),
   Procrustes/hyperalignment/CCA *(plan 7.5; 05e, 07f, 08c)*. Out of scope: single-trial manifold learning.
 
-## 07 Inter-area (*exploring*: 07a–07f)
-- Within- vs across-area coupling per neuron; epochs where area rates are uncorrelated (expected: the relation
-  disappears); control for epoch length and neuron count *(plan 9.1)*.
-- Global vs local components: γ to each PC of the population activity; do globally coupled neurons have stronger
-  cross-area noise correlations? Section-05 effects across areas *(plan 9.2)*.
+## 07 Inter-area (Fig 6, S6; *exploring*: 07c–07f)
+- **07-01** Part of the variability shared by V1 and PM is not P (07j): 20–30% of the covariance is left after removing P,
+  23% after also removing behaviour, and the canonical dimensions 2–5 hardly correlate with P (|r| ≈ 0.1) but remain
+  above zero. Find out what it is (stimulus-related input, retinotopy, further behaviour, second population mode) before
+  the Discussion calls it communication or not. Choristers also share more than soloists after P is removed (S6e).
+- **07-02** The coupling × f′ prediction reaches the free slope on P (r = 0.39 for both) but not the reliability ceiling
+  (0.63). Separate the two reasons: noise in the fitted slopes (100 trials per stimulus and half; the ceiling only
+  corrects for noise in the measured covariance) and covariance that is not a function of P (cf. 05-06, 07-01). Softplus
+  predicts slightly better than sigmoid for all area pairs (S6d), as in 05d: decide on the main TF for Figs 4 and 6 together.
+- 07e (PCA/CCA vs coupling; one stimulus only, sessions not the unit) is replaced by 07i/07j: keep or remove.
+- Global vs local components: γ to each PC of the population activity *(plan 9.2)*.
 - Hierarchy: cross-correlation of P between areas with lags; timescales across areas (03g partly) *(plan 9.3)*;
   projection neurons, see fig-02.
 - Laminar gradient in Neuropixels: PC_out, γ and TF type by layer; putative interneurons if waveforms allow
@@ -170,6 +176,12 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
 - Cone text (Fig 5): claim "P scales the manifold into a cone; its curvature rules out purely affine gain, and a saturating TF
   explains part of it" (Matthijs, 2026-12-30). Non-negative rates explain the apex, not the cone (additive modulation can stay
   positive and gives a cylinder). Write "saturating" instead of "exponential fit". Remove cross-session alignment and PCA variance.
+- Inter-area text (Fig 6): title "…dominated by population rate and *carried* by choristers" (not "mediated"). Replace "their
+  supralinear regime amplifies shared fluctuations" with "choristers carry inter-area covariance because they are strongly
+  coupled to a population rate shared across areas; the slope of each neuron's transfer function sets how this covariance
+  changes with the stimulus" (Matthijs, 2026-12-30). At matched coupling, more convex neurons do not share more (S6f). Write
+  "P, largely tracking behavioural state" (behaviour alone removes as much covariance as P) and mention the part that P
+  does not explain (07-01). Remove the sentence on aligned RFs during spontaneous activity from the S6 outline.
 - Rewrite the overdispersion text in the ms (still says FF → 1). New claims: the FF is strongly reduced by holding the
   population rate fixed, more so for choristers; the P-driven variance follows f′² of an expansive/saturating TF
   (03k); the residual FF | P > 1 is private input through the same TF (03l).

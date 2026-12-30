@@ -5,7 +5,8 @@ per V1 neuron and grating session. Trials are split in two random halves within 
 prediction needs (gamma, TF derivative at each orientation, mean response, s.d., Var(P)) is estimated on one half
 (train), so that 05d can test it against the noise correlations of the other half (test), and vice versa.
 Saves one small .npz per session to 2_pipeline/05c_run_NC_perstim_prediction/store (fits and trial folds; the
-noise correlations themselves are fast and are computed in 05d).
+noise correlations themselves are fast and are computed in 05d). PM neurons of the same sessions (dataset A_3) are fitted
+in the same way, with the same trial halves, for the prediction across areas (07i): files TFfits_cv_PM_<session>.npz.
 """
 
 #%% ###################################################
@@ -22,8 +23,8 @@ from sharedgain.paths import pipeline_dir
 resultdir = pipeline_dir('05c_run_NC_perstim_prediction','store')
 
 #%% Parameters:
-dataset_name = 'dataset_A_2_V1only'
-# dataset_name = 'dataset_A_1_exampleses'
+datasets    = [('dataset_A_2_V1only','V1','TFfits_cv_%s.npz'),     #dataset, area, output file
+               ('dataset_A_3_all','PM','TFfits_cv_PM_%s.npz')]
 nfolds      = 2
 seed        = 0     #seed of the trial split
 n_jobs      = 4     #parallel TF fits over neurons (half of the cores; the run is resumable)
@@ -125,42 +126,45 @@ def fit_neuron(resp,stim_ids,P,fold,S):
 
 #%% Load dataset A (grating sessions) and fit per session:
 if __name__ == '__main__':
-    data        = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),dataset_name + '.npz'),allow_pickle=True)
-    sessions    = data['sessions']
-    for ises,ses in enumerate(sessions):
-        outfile     = os.path.join(resultdir,'TFfits_cv_%s.npz' % ses.session_id)
-        if os.path.exists(outfile) and not overwrite:
-            print('%s exists, skipped' % outfile); continue
-        t0          = time.time()
-        N,K         = ses.respmat.shape
-        oris        = np.sort(ses.trialdata['Orientation'].unique())
-        S           = len(oris)
-        stim_ids    = np.searchsorted(oris,ses.trialdata['Orientation'].to_numpy())
+    for dataset_name,area,filename in datasets:
+        data        = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),dataset_name + '.npz'),allow_pickle=True)
+        sessions    = data['sessions']
+        for ises,ses in enumerate(sessions):
+            outfile     = os.path.join(resultdir,filename % ses.session_id)
+            if os.path.exists(outfile) and not overwrite:
+                print('%s exists, skipped' % outfile); continue
+            t0          = time.time()
+            inarea      = ses.celldata['roi_name'].to_numpy()==area
+            respmat     = ses.respmat[inarea]
+            N,K         = respmat.shape
+            oris        = np.sort(ses.trialdata['Orientation'].unique())
+            S           = len(oris)
+            stim_ids    = np.searchsorted(oris,ses.trialdata['Orientation'].to_numpy())
 
-        #Random split in halves within each orientation:
-        rng         = np.random.default_rng(seed)
-        fold        = np.empty(K,dtype=int)
-        for k in range(S):
-            idx         = rng.permutation(np.where(stim_ids==k)[0])
-            fold[idx]   = np.arange(len(idx)) % nfolds
+            #Random split in halves within each orientation:
+            rng         = np.random.default_rng(seed)
+            fold        = np.empty(K,dtype=int)
+            for k in range(S):
+                idx         = rng.permutation(np.where(stim_ids==k)[0])
+                fold[idx]   = np.arange(len(idx)) % nfolds
 
-        #Population rate P_-i (z-scored activity of nearby neurons within 500 um, excluding neuron i; computed at
-        # dataset creation, same definition as 02a). Fall back to all other neurons if missing:
-        resp_z      = zscore(ses.respmat,axis=1)
-        poprate     = np.array(ses.popratemat,dtype=float)
-        missing     = np.any(np.isnan(poprate),axis=1)
-        if np.any(missing):
-            poprate[missing] = ((np.nansum(resp_z,axis=0)[None,:] - resp_z)/(N-1))[missing]
+            #Population rate P_-i (z-scored activity of nearby neurons within 500 um, excluding neuron i; computed at
+            # dataset creation, same definition as 02a). Fall back to all other neurons if missing:
+            resp_z      = zscore(respmat,axis=1)
+            poprate     = np.array(ses.popratemat,dtype=float)[inarea]
+            missing     = np.any(np.isnan(poprate),axis=1)
+            if np.any(missing):
+                poprate[missing] = ((np.nansum(resp_z,axis=0)[None,:] - resp_z)/(N-1))[missing]
 
-        #Responses min-max normalised to [0,1] per neuron before fitting:
-        rmin,rmax   = ses.respmat.min(axis=1,keepdims=True),ses.respmat.max(axis=1,keepdims=True)
-        resp_norm   = ((ses.respmat-rmin)/np.where(rmax>rmin,rmax-rmin,1)).astype(float)
+            #Responses min-max normalised to [0,1] per neuron before fitting:
+            rmin,rmax   = respmat.min(axis=1,keepdims=True),respmat.max(axis=1,keepdims=True)
+            resp_norm   = ((respmat-rmin)/np.where(rmax>rmin,rmax-rmin,1)).astype(float)
 
-        fits        = Parallel(n_jobs=n_jobs,batch_size=8)(delayed(fit_neuron)(resp_norm[i],stim_ids,poprate[i],fold,S) for i in range(N))
-        stack       = {key:np.stack([f[key] for f in fits]) for key in fits[0]}   #neurons first, then fold x TF (x S)
+            fits        = Parallel(n_jobs=n_jobs,batch_size=8)(delayed(fit_neuron)(resp_norm[i],stim_ids,poprate[i],fold,S) for i in range(N))
+            stack       = {key:np.stack([f[key] for f in fits]) for key in fits[0]}   #neurons first, then fold x TF (x S)
 
-        np.savez_compressed(outfile,fold=fold,oris=oris,nl_names=np.array(nl_names),
-                            cell_id=ses.celldata['cell_id'].to_numpy().astype(str),missing_poprate=missing,
-                            **{'tf_'+key:val for key,val in stack.items()})
-        print('Session %d/%d %s: %d neurons, %d trials, %.0f s, median test R2 %s' % (ises+1,len(sessions),ses.session_id,N,K,
-              time.time()-t0,np.round(np.median(stack['r2_test'],axis=(0,1)),4)),flush=True)
+            np.savez_compressed(outfile,fold=fold,oris=oris,nl_names=np.array(nl_names),
+                                cell_id=ses.celldata['cell_id'].to_numpy()[inarea].astype(str),missing_poprate=missing,
+                                **{'tf_'+key:val for key,val in stack.items()})
+            print('%s, session %d/%d %s: %d neurons, %d trials, %.0f s, median test R2 %s' % (area,ises+1,len(sessions),ses.session_id,N,K,
+                  time.time()-t0,np.round(np.median(stack['r2_test'],axis=(0,1)),4)),flush=True)

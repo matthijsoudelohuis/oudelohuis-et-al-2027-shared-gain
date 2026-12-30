@@ -122,7 +122,7 @@ step numbers should not.
 - `06_popgeometry/` — population geometry (cone), nonlinear slices.
 - `07_interarea/` — across-area analyses: noise correlations within vs across areas (tuning and joint
   signal x coupling dependence, delta RF in GR and SP; `07a_run` → `07b_ana`), RF quantification,
-  inter-area CCA/PCA.
+  inter-area CCA/PCA, population rate and coupling across areas (`07i_run` → `07j_ana`, Fig 6).
 - `08_species/` — cross-species (macaque) comparison and CCA.
 - `09_decoding/` — population decoding vs. gain, Fisher information.
 - `10_naturalimages/` — natural-image (IM) protocol: RF mapping, LNP fits, gain/decoding.

@@ -76,7 +76,7 @@ depends on tuning, coupling and operating point. Three dissociating tests betwee
 | – | Model comparison (affine vs TF families) | 2.1 | 02b | explore |
 | – | Test 2: saturation-dependent compression | 2.5 | 02b *(?)* | explore |
 | – | Test 3: von Mises fits high vs low P (no sharpening) | 2.2 | ? | todo |
-| – | Warped cone prediction | 2.3 / 7.2 | 06e *(?)* | explore |
+| – | Warped cone prediction | 2.3 / 7.2 | 06h (schematic), 06f → 06g (Fig 5g–i) | explore |
 
 **Fig S2:** pref. ori intact; TF fitting procedure; model comparison; TF exponent vs OSI, baseline rate, depth.
 
@@ -158,23 +158,37 @@ models two-fold cross-validated (fits of 05c). Runtimes: 06f ~2 min (30 s with c
 conditions in all sessions (06g); f four other mice, g macaque V1 (D) (06b); h slice, i curvature, j error in macaque (06g).
 All composed.
 
-Not in Fig 5 / S5: 3D cone coloured by P (06a `Example_Cone_3D_PopRate_*`); cross-session alignment (07f) and PCA variance per TF (06e) (Matthijs, 2026-12-30); in-sample linear vs
-exponential fits of the slice (06c, replaced by 06f/06g); synthetic populations (06d, 06e); additive vs multiplicative
+Not in Fig 5 / S5: 3D cone coloured by P (06a `Example_Cone_3D_PopRate_*`); cross-session alignment (07f) and PCA variance per TF (Matthijs, 2026-12-30); in-sample linear vs
+exponential fits of the slice (06c, replaced by 06f/06g); additive vs multiplicative
 choristers (06b).
 
 ## Figure 6: inter-area shared variability is dominated by P and carried by choristers
 
+Claim (Matthijs, 2026-12-30): choristers carry inter-area covariance because they are strongly coupled to a population rate
+that is shared across areas; the slope of each neuron's TF sets how this covariance changes with the stimulus. Not claimed:
+that a supralinear regime of the choristers amplifies it (S6f shows no such effect), or that nothing but P is shared (S6a, 6h).
+Mouse V1–PM (A_3), stimulus means removed; slopes, CCA weights, coupling and TFs from training trials, evaluated on held-out
+trials; the P that is removed comes from other neurons. Runtimes: 05c PM fits ~10 min (once), 07i ~1.5 min, 07j < 1 min.
+
 | Panel | Content | Plan § | Script / source | Status |
 |---|---|---|---|---|
-| – | P correlated across areas | 9.1 | 07e *(?)* | explore |
-| – | Inter-area NC predicted by PC × TF slope | 6.4 / 9 | 07a → 07b | explore |
-| – | Cone replicated in V1, PM, AL | 7.5 | 07f *(?)* | explore |
-| – | CCA dim 1 V1–PM reflects P | 9.2 | 07d | explore |
-| – | Chorister vs soloist CCA | 9.2 | 07e | explore |
-| – | Within- vs across-area coupling | 9.1 | 07e *(?)* | explore |
-| – | FF vs FB neurons gain modulation | 9.3 | – | todo, see fig-02 |
+| a | P of V1, PM and AL, 100 trials, example session | 9.1 | 07j `Poprate_excerpt_V1PMAL` | composed (PDF) |
+| b | Correlation of P between V1 and PM: all, minus stimulus, minus behaviour | 9.1 | 07i → 07j `Poprate_corr_V1PM` | composed (PDF) |
+| c | Coupling to own vs other area: example session, all sessions vs reliability | 9.1 | 07i → 07j `Coupling_own_vs_other` | composed (PDF) |
+| d | V1–PM noise correlation: signal correlation × joint coupling | 9.2 | 07a → 07b `NC_map_V1PM` | composed (PDF) |
+| e | Per-stimulus V1–PM covariance predicted from coupling, coupling × f′, free slope, ceiling | 9.2 | 05c, 07i → 07j `Covariance_prediction_V1PM` | composed (PDF) |
+| f | Cones in V1, PM and AL, example session | 7.5 | 07j `Cones_V1PMAL` | composed (PDF) |
+| g | Ring size vs P of the other area | 7.5 | 07i → 07j `RingSize_vs_other_poprate` | composed (PDF) |
+| h | Canonical correlations V1–PM: data, P removed, shuffled | 9.2 | 07i → 07j `CCA_dims_V1PM` | composed (PDF) |
+| i | First canonical correlation per coupling quintile, also rate-matched | 9.2 | 07i → 07j `CCA1_vs_coupling` | composed (PDF) |
 
-**Fig S6:** spontaneous like-to-like for aligned RFs across areas (07b, 07c).
+**Fig S6:** a covariance left after removing P / behaviour, b correlation of canonical dimensions with P (07j); c noise
+correlation vs Δ preferred direction per area pair (07b); d covariance prediction for all TFs and area pairs, e coupling quintiles
+with P removed, f convexity at matched coupling, g own vs other coupling in low- and high-correlation epochs, h macaque V1–V2
+correlation of P, i macaque CCA (07j). All composed.
+
+Not in Fig 6 / S6: noise correlation vs ΔRF (Matthijs, 2026-12-30; 07b); FF vs FB neurons (fig-02); MCCA alignment of the areas
+(07d); 07e (one stimulus only, n = sessions × stimuli × resamples; replaced by 07i/07j).
 
 ## Figure 7: generalization across species
 

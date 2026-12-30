@@ -192,6 +192,18 @@ sns.despine(fig=fig,top=True,right=True,offset=3)
 plt.tight_layout()
 my_savefig(fig,figdir,'NC_deltaOri_areapairs_tuningperc_%dsessions' % nSessions)
 
+#%% Fig S6c: tuned neurons, all area pairs, one panel
+legend_A3   = [('A3','n_sessions',nSessions),('A3','tuning_perc',extremefrac)]      #(tag, key, value) for the figure legends
+fig,ax  = plt.subplots(figsize=panel_figsize())
+folded  = 0.5*(data[:,:,:9,2]+data[:,:,-np.arange(9),2])        #differences of d and 360-d deg are the same angle
+for iap,(areapair,c) in enumerate(zip(areapairs,(*get_clr_areas(['V1','PM']),'k'))):
+    shaded_error(ax=ax,x=oris[:9],y=folded[:,iap],center='mean',error='sem',color=c)
+    ax.text(0.5,0.98-0.09*iap,areapair.replace('-','–'),color=c,transform=ax.transAxes,fontsize=6,ha='center',va='top')
+ax.set_xticks([0,45,90,135,180]); ax.set_xlim([0,180]); ax.set_ylim([0,None])
+ax.set_xlabel(u'Δ pref. direction (deg)'); ax.set_ylabel('Noise correlation')
+sns.despine(fig=fig,top=True,right=True,offset=3)
+my_savefig(fig,figdir,'NC_deltaOri_tuned_areapairs')
+
 #%% Test: tuning modulation NC(co-tuned) - NC(orthogonal) of tuned neurons per area pair
 # (delta pref 0/180 deg vs 90/270 deg)
 i0,i90  = [0,8],[4,12]
@@ -201,6 +213,8 @@ for iap,areapair in enumerate(areapairs):
     if len(tmod)>=5:
         print('%s tuned neurons: NC(co-tuned) - NC(orthogonal) = %.4f +- %.4f (n=%d sessions), Wilcoxon p=%.2g' % (
               areapair,np.mean(tmod),np.std(tmod)/np.sqrt(len(tmod)),len(tmod),stats.wilcoxon(tmod)[1]))
+        legend_A3 += [('A3','tmod_%s_%s' % (areapair,k),v) for k,v in [('mean',np.mean(tmod)),('sem',np.std(tmod,ddof=1)/np.sqrt(len(tmod))),
+                                                                       ('n',len(tmod)),('p',stats.wilcoxon(tmod)[1])]]
 
 #%% #####################################################################################################
 # (2) JOINT DEPENDENCE ON SIGNAL CORRELATION AND POPULATION COUPLING, WITHIN AND ACROSS AREAS
@@ -243,6 +257,17 @@ cb.ax.tick_params(labelsize=6)
 cb.set_label('Noise correlation',fontsize=6)
 my_savefig(fig,figdir,'GR_Signal_Coupling_NC_areapairs_%dsessions' % nSessions)
 
+#%% Fig 6d: V1-PM only, one panel
+fig,ax  = plt.subplots(figsize=panel_figsize())
+pcm     = ax.pcolormesh(X,Y,np.nanmean(data2d[:,areapairs.index('V1-PM')],axis=0),vmin=-cmaplim,vmax=cmaplim,cmap='bwr',rasterized=True)
+ax.set_facecolor('0.8')
+ax.axhline(0,c='k',lw=0.5,ls='--'); ax.axvline(0,c='k',lw=0.5,ls='--')
+ax.set_xlabel('Joint coupling, V1 × PM'); ax.set_ylabel('Signal correlation'); ax.set_yticks([-1,0,1])
+cb      = fig.colorbar(pcm,ax=ax,fraction=0.05,pad=0.04,ticks=[-cmaplim,0,cmaplim])
+cb.ax.tick_params(labelsize=5); cb.set_label('Noise correlation',fontsize=5,labelpad=0)
+my_savefig(fig,figdir,'NC_map_V1PM')
+legend_A3 += [('A3','map_OSI_thr',tunethr)]
+
 #%% Per session regression NC ~ b1*SC + b2*JC + b3*SC*JC (z-scored predictors, tuned pairs), per area pair.
 # A positive interaction b3 means the tuning dependence is stronger for strongly coupled pairs.
 coefnames   = ['Signal corr.','Joint coupling','Interaction']
@@ -272,6 +297,8 @@ for icoef,coefname in enumerate(coefnames):
             ax.text(iap,np.nanmax(coefs[:,:,icoef])*1.05,'%s' % ('***' if p<0.001 else '**' if p<0.01 else '*' if p<0.05 else 'n.s.'),ha='center',fontsize=6)
             print('%s, %s: beta = %.4f +- %.4f (n=%d sessions), Wilcoxon p=%.2g' % (
                   areapair,coefname,np.mean(vals),np.std(vals)/np.sqrt(len(vals)),len(vals),p))
+            legend_A3 += [('A3','beta%d_%s_%s' % (icoef+1,areapair,k),v) for k,v in [('mean',np.mean(vals)),
+                          ('sem',np.std(vals,ddof=1)/np.sqrt(len(vals))),('n',len(vals)),('p',p)]]
     ax.axhline(0,color='k',ls=':',lw=0.5)
     ax.set_xticks(range(len(areapairs)))
     ax.set_xticklabels(areapairs)
@@ -370,7 +397,7 @@ ax.set_ylabel(u'%s\nnear - far ΔRF' % {'noise_corr':'Noise correlation','noise_
 sns.despine(fig=fig,top=True,right=True,offset=3)
 plt.tight_layout()
 my_savefig(fig,figdir,'NearFar_deltaRF_GR_V1V1')
-rows    = [('A3_V1V1','corr_type',corr_type)]
+rows    = legend_A3 + [('A3_V1V1','corr_type',corr_type)]
 for ig in range(len(deltaoricenters)):
     v = d11[ig][~np.isnan(d11[ig])]
     rows += [('A3_V1V1','nearfar_%g_%s' % (deltaoricenters[ig],k),x) for k,x in [('mean',v.mean()),('sem',se[ig]),('n',len(v)),('p',stats.wilcoxon(v)[1])]]
