@@ -12,7 +12,7 @@ from sharedgain.utils.params import params
 from sharedgain.utils.explorefigs import plot_PCA_gratings,plot_PCA_gratings_3D
 from sharedgain.paths import pipeline_dir
 
-figdir = pipeline_dir('06e_pop_geometry_nonlinearity','out','nonlinearTF')
+figdir = pipeline_dir('06e_nonlin_geometry','out','nonlinearTF')
 
 #%%
 ######   #####     #       ####### #     #    #     # ####### ######  ####### #       
