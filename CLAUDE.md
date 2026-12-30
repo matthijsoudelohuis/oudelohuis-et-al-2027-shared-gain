@@ -17,21 +17,18 @@ CLAUDE.md covers how to work in the repo. The science and the state of the paper
 is kept in one place:
 
 - `docs/project.md`: model definition, core claims, datasets (A–E), glossary. Read it before any analysis work.
-- `docs/to_do.md`: the analysis plan and the open issues in one file. It has an issue overview table and a
-  status table (section → scripts with runtimes → status → key result). Each analysis section (§1–12) gives the
-  motivation, instructions, result and its open issues (IDs like `05-01`). Figure (`fig-`), manuscript (`ms-`)
-  and code (`lib-`) issues are in §13–15.
+- `docs/to_do.md`: only what still needs doing, ordered by `1_scripts` step (00–10), then figures, manuscript and
+  library code, with issue IDs (`03-05`, `fig-02`, `ms-01`, `lib-01`). Done items are deleted. The full analysis
+  plan (motivation, instructions, results up to 2026-12-30) is in git: `git show f4b7943:docs/to_do.md`.
 - `docs/figures.md`: per-panel map of the manuscript figures → plan §, script, pipeline output, status.
 - `manuscript/YYYY-MM-DD_ms.docx`: the manuscript. It decides which result goes in which figure.
 
 Working rules:
-- Start a session by reading the issue table and status table in `docs/to_do.md`.
-- When an analysis produces a result, add a `**Result (date, script runtime):**` line under its section and
-  update its row in the status table. When a caveat or a question for Matthijs comes up, add an issue under the
-  relevant section (next free ID in its prefix) and a row in the issue table. When an issue is resolved, mark
-  it `done` with one line saying what was decided and why.
-- When a panel's script, status or figure changes, update `figures.md`.
-- There are no session logs: anything worth keeping goes into these files before the session ends.
+- Start a session by reading `docs/to_do.md`.
+- When a caveat, a new analysis to do or a question for Matthijs comes up, add an item under its step (next free ID
+  in its prefix if it needs one; mark questions **Decision needed**). When an item is done, delete it: its result
+  goes into the panels, `legend_stats.csv` and the figure legend if it is in a figure, and into the commit message.
+  A decision that changes a claim goes into the manuscript item under "Manuscript".
 - When in doubt, choose what fits the plan, the manuscript and the existing code base. Keep changes focused
   and don't refactor unrelated code. Commit or push only when asked.
 - Any computation over ~3 min is split into `NNx_run_` + `NNy_ana_` scripts. An `ana_` script raises an error
@@ -100,7 +97,7 @@ sessions → analyze/plot.
 1_scripts/<NN_step>/<NNx_name>.py   analysis scripts, numbered by step of the analysis story
 2_pipeline/<NNx_name>/{out,store}   one folder per script, same name as the script
 3_output/figures/                   finished publication figures (from 1_scripts/99_figures)
-docs/                               project.md (science), to_do.md (plan + issues), figures.md (figure map)
+docs/                               project.md (science), to_do.md (open work), figures.md (figure map)
 manuscript/                         manuscript copies, YYYY-MM-DD_ms.docx
 sharedgain/                         the only importable package (library code)
 ```

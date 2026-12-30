@@ -1,7 +1,7 @@
 # SharedGain: project overview
 
 The science behind the code: model, core claims, datasets and terminology. Read this before
-[to_do.md](to_do.md) (what is analyzed and how, results so far, open issues) and [figures.md](figures.md)
+[to_do.md](to_do.md) (what still needs doing, per analysis step) and [figures.md](figures.md)
 (what goes in which figure). How to work in the repo (code conventions, paths, print spec) is in
 [../CLAUDE.md](../CLAUDE.md).
 
@@ -9,7 +9,7 @@ The science behind the code: model, core claims, datasets and terminology. Read 
 |---|---|
 | `manuscript/<date>_ms.docx` | The story, the text, which result goes in which figure |
 | `docs/project.md` | Model definition, core claims, datasets, glossary |
-| `docs/to_do.md` | Analysis plan per section (motivation, method, scripts, status, result) + all open issues with IDs |
+| `docs/to_do.md` | Open work per `1_scripts` step, with issue IDs (full plan up to 2026-12-30: `git show f4b7943:docs/to_do.md`) |
 | `docs/figures.md` | Per panel: claim, plot function, script, pipeline output, status |
 
 ---
@@ -66,7 +66,7 @@ Built once by `1_scripts/00_datasets/00a_create_datasets.py` into
 
 Mouse analyses mostly use `A_2_V1only` (within-V1, steps 03/05) or `A_3_all` (multi-area). Spiking datasets
 (B, D, E) are needed wherever absolute Fano factors or Poisson statistics matter, because the calcium
-mean–variance exponent is ≈ 2 (see 03-01 in to_do.md).
+mean–variance exponent is ≈ 2 (issue 03-01 in to_do.md).
 
 Session-level raw data (protocols `GR`, `GN`, `IM`, `SP`, `RF`, ...) is loaded through `Session`; see CLAUDE.md.
 

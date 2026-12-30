@@ -15,7 +15,8 @@ the layout is fixed.
 **Current state:** `fig_1.py`, `fig_3.py` and `fig_s3.py` compose panel PDFs (Fig 3 and S3 also write their
 legend); all other `fig_*.py` / `fig_s*.py` are empty scaffolds.
 
-Plan § = section in [to_do.md](to_do.md). Scripts marked *(?)* are a best guess from their names.
+Plan § = section of the analysis plan as of 2026-12-30 (`git show f4b7943:docs/to_do.md`); open items in
+[to_do.md](to_do.md) carry the same *(plan x.y)* tag. Scripts marked *(?)* are a best guess from their names.
 
 ## Figure legends (required for every figure)
 
@@ -84,7 +85,7 @@ depends on tuning, coupling and operating point. Three dissociating tests betwee
 Claim: if a neuron's mean rate fluctuates across trials with P, its variability exceeds Poisson. So FF > 1
 only for coupled neurons, highest for high coupling × high response, and holding the population rate fixed
 (conditioning on P) strongly reduces it, more so for choristers. FF does not return to 1 (03-02). Model A (additive input → TF, Poisson spiking) reproduces the variance vs mean scatter. Spiking datasets
-(B, D, E) are primary here, because the calcium mean–variance exponent is ≈ 2 ([03-01](to_do.md#03-01)).
+(B, D, E) are primary here, because the calcium mean–variance exponent is ≈ 2 (03-01).
 Kept as a separate figure for now (one figure per concept). It may later merge with Fig 4, since FF and
 noise correlations are the variance and covariance of the same term δr_i ≈ f_i′ γ_i δP.
 
@@ -99,10 +100,10 @@ by `fig_3.py` / `fig_s3.py` from the panel PDFs.
 | c | Variability vs population coupling, all neurons | 5.1 | 03a `CV_vs_coupling_A2_V1` | 03a `Fano_vs_coupling_D` | composed (PDF) |
 | d | Median variability per bin of mean response (log-spaced) × coupling, all neurons, clipped to 1st–99th pct, magma | 5.1 | 03a `CV_mean_x_coupling_A2_V1` | 03a `Fano_mean_x_coupling_D` | composed (PDF) |
 | e | Variability over all trials vs within P bins, per neuron | 5.2 | 03d `ConditionalCV_scatter_A2_V1` | 03d `ConditionalFano_scatter_D` | composed (PDF) |
-| f | Reduction by conditioning on P vs coupling, shuffled-P control | 5.2 | 03d `CVReduction_vs_coupling_A2_V1` | 03d `FanoReduction_vs_coupling_D` | composed (PDF), [03-02](to_do.md#03-02) |
+| f | Reduction by conditioning on P vs coupling, shuffled-P control | 5.2 | 03d `CVReduction_vs_coupling_A2_V1` | 03d `FanoReduction_vs_coupling_D` | composed (PDF), 03-02 |
 | g | GLM dispersion: stimulus, +P, +drift, +5 shared dims, per coupling tercile | 5.2 | 03d `GLMdispersion_steps_A2_V1` | 03d `GLMdispersion_steps_D` | composed (PDF) |
-| h | Example strongly coupled unit: (Var − Var \| P)/Var(P) per stimulus vs mean, predicted (f′γ)² for linear and sigmoid TF | 5.4, [03-03](to_do.md#03-03) | 03k `FFpred_example_unit_A2_V1` (least squares) | 03k `FFpred_example_unit_D` (Poisson ML) | composed (PDF); subset of units |
-| i | Within-unit ρ across stimuli, predicted vs measured P-driven variance, per TF family | 5.4, [03-03](to_do.md#03-03) | 03k `FFpred_withinunit_rho_A2_V1` | 03k `FFpred_withinunit_rho_D` | composed (PDF); subset of units |
+| h | Example strongly coupled unit: (Var − Var \| P)/Var(P) per stimulus vs mean, predicted (f′γ)² for linear and sigmoid TF | 5.4, 03-03 | 03k `FFpred_example_unit_A2_V1` (least squares) | 03k `FFpred_example_unit_D` (Poisson ML) | composed (PDF); subset of units |
+| i | Within-unit ρ across stimuli, predicted vs measured P-driven variance, per TF family | 5.4, 03-03 | 03k `FFpred_withinunit_rho_A2_V1` | 03k `FFpred_withinunit_rho_D` | composed (PDF); subset of units |
 | j | Shared + private noise model: FF − 1 split into private (σz) and shared (γP) part per coupling tercile | 5.2 | – | 03m `PrivateShared_excess_by_coupling_D` (S3 only) | composed (PDF) |
 
 Not in Fig 3 / S3 for now: coupling × response heatmaps of the reduction and the multi-dataset versions (03d),
@@ -118,7 +119,7 @@ Poisson vs LS TF fits (03e → 03f), gain timescale (03g), dataset B and E versi
 | – | Cross-session NC (no connectivity) | 6.4 / 7.5 | 05e | explore |
 | – | Distance controls: ΔRF, anatomical distance | 6.4 | 05f → 05g, 07a → 07b | explore |
 | – | Spontaneous like-to-like (local) | 6.4 | 07a → 07b *(?)* | explore |
-| – | Information-limiting correlations | 6.5 | 05h → 05i | explore, [05-01](to_do.md#05-01) |
+| – | Information-limiting correlations | 6.5 | 05h → 05i | explore, 05-01 |
 
 **Fig S4:** example neurons and model situations; stimulus dependence of NC, linear vs nonlinear TF.
 
@@ -143,7 +144,7 @@ Poisson vs LS TF fits (03e → 03f), gain timescale (03g), dataset B and E versi
 | – | CCA dim 1 V1–PM reflects P | 9.2 | 07d | explore |
 | – | Chorister vs soloist CCA | 9.2 | 07e | explore |
 | – | Within- vs across-area coupling | 9.1 | 07e *(?)* | explore |
-| – | FF vs FB neurons gain modulation | 9.3 | – | todo, see [fig-02](to_do.md#fig-02) |
+| – | FF vs FB neurons gain modulation | 9.3 | – | todo, see fig-02 |
 
 **Fig S6:** spontaneous like-to-like for aligned RFs across areas (07b, 07c).
 
