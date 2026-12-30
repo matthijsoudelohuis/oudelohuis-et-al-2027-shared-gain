@@ -110,11 +110,8 @@ def train_params(d,fo):
     return dict(m=m,sd=sd,sdP=sdP,sd_tot=sd_tot,g_mult=g_mult,
                 gamma=d['fit']['tf_gamma'][:,fo],fprime=d['fit']['tf_fprime'][:,fo])
 
-def profile_gosi(nc,oris):
-    """gOSI of per-stimulus noise-correlation profiles (pairs x directions); negative correlations are set to 0."""
-    nc          = np.maximum(nc,0)
-    with np.errstate(invalid='ignore',divide='ignore'):
-        return np.abs(nc @ np.exp(2j*np.deg2rad(oris)))/nc.sum(axis=1)
+def quantile_bins(x,n):
+    return np.digitize(x,np.percentile(x,np.linspace(0,100,n+1)[1:-1]))
 
 def free_slopes(R,Xs,sid,tr,S):
     """Residual responses on the test trials predicted from the regressors Xs (list of neurons x trials), with a free
@@ -157,12 +154,13 @@ r_wp        = np.full((nSes,len(wp_names),2),np.nan)                #median with
 r_wp_resp   = np.full(nSes,np.nan)                                  #same for the response product
 r_wp_part   = np.full((nSes,2),np.nan)                              #partial r: f'f' | resp, resp | f'f' (main TF)
 wp_all      = {key:[] for key in ['tf','shuffle','resp']}
-gosi_names  = ['Signal corr.','Joint coupling','Signal corr. × coupling']
-nq_gosi     = 12
-gosi_bins   = np.full((nSes,3,nq_gosi),np.nan)                      #per quantile bin of SC x JC: SC x JC, gOSI, shuffled gOSI
-gosi_rho    = np.full((nSes,3),np.nan)                              #Spearman with gOSI above shuffle
-gosi_beta   = np.full((nSes,3),np.nan)                              #same three predictors in one regression
-gosi_raw    = np.full(nSes,np.nan)
+osi_thr     = 0.5                                                   #tuned neurons only (as in 05a)
+nx_gosi,nc_gosi = 5,3                                               #quantile bins of the tuning variable, of joint coupling
+prof_names  = ['cov','covmodel','corr','corrmodel']
+gosi_x      = np.full((nSes,2,nx_gosi),np.nan)                      #bin means of gOSI(f'f') and signal correlation
+gosi_y      = np.full((nSes,4,2,nx_gosi,nc_gosi),np.nan)            #gOSI per profile x tuning variable x bin x coupling
+amp_y       = np.full((nSes,4,2,nx_gosi,nc_gosi),np.nan)            #modulation amplitude, same bins
+gosi_npairs = np.zeros(nSes)
 signgroups  = ['+ +','+ –','– –']
 nc_sign     = np.full((nSes,3),np.nan)
 frac_neg    = np.full(nSes,np.nan)
@@ -247,25 +245,51 @@ for ises,ses in enumerate(tqdm(sessions,desc='Sessions')):
             hockey_split[ises,isp,il] = np.where(c>=min_pairs,b,np.nan)
     del nc
 
-    #--- (5) Tuning (gOSI) of the noise-correlation profile of a pair, vs signal correlation x joint coupling. The gOSI of
-    # a noisy profile is biased upward, most for weakly correlated pairs, so the reference is the same profile with
-    # shuffled directions.
-    ncp         = np.empty((len(i),S))
-    for k in range(S):
-        z           = perstim_z(R,sid,k)
-        ncp[:,k]    = np.einsum('ij,ij->i',z[i],z[j])/z.shape[1]
-    go          = profile_gosi(ncp,d['oris'])
-    gsh         = np.mean([profile_gosi(rng.permuted(ncp,axis=1),d['oris']) for _ in range(10)],axis=0)
+    #--- (5) Tuning of the per-stimulus covariance profile, pairs of tuned neurons. Cov_ij(k) = [gi*gj*Var(P)]*fi'(k)*fj'(k):
+    # the bracket cancels in the gOSI, so gOSI(Cov) = gOSI(fi'*fj') whatever the coupling, while the amplitude of the
+    # modulation scales with the coupling. For f' ~ exp(kappa*cos2(theta-pref)): gOSI = I1(q)/I0(q), q = 2*kappa*|cos(dpref)|.
+    # The gOSI of a single noisy profile is biased upward; here |sum_k C(k)exp(2i*theta_k)|^2 and (sum_k C(k))^2 are
+    # products of the two halves of the trials averaged over the pairs of a bin, so independent noise averages out.
+    tps         = [train_params(d,fo) for fo in range(2)]
+    gam         = np.stack([t['gamma'][:,imain] for t in tps])
+    fps         = [t['fprime'][:,imain] for t in tps]
     pcoup       = ses.celldata['pop_coupling'].to_numpy()
-    xs          = np.stack([sc[i,j],pcoup[i]*pcoup[j],sc[i,j]*pcoup[i]*pcoup[j]])
-    ok          = np.all(np.isfinite(xs),axis=0) & np.isfinite(go) & np.isfinite(gsh)
-    xs,go,gsh   = xs[:,ok],go[ok],gsh[ok]
-    q           = np.digitize(xs[2],np.percentile(xs[2],np.linspace(0,100,nq_gosi+1)[1:-1]))
-    gosi_bins[ises] = [[v[q==b].mean() for b in range(nq_gosi)] for v in (xs[2],go,gsh)]
-    gosi_rho[ises] = [stats.spearmanr(x,go-gsh)[0] for x in xs]
-    gosi_raw[ises] = stats.spearmanr(xs[2],go)[0]
-    zs          = [zscore(xs[0]),zscore(xs[1])]
-    gosi_beta[ises] = np.linalg.lstsq(np.column_stack(zs+[zs[0]*zs[1],np.ones(len(go))]),zscore(go-gsh),rcond=None)[0][:3]
+    ok          = (ses.celldata['OSI'].to_numpy()>osi_thr) & np.all(gam>0,axis=0) & np.isfinite(pcoup)
+    for f,t in zip(fps,tps):
+        ok         &= np.all(np.isfinite(f),axis=1) & (np.std(f,axis=1)>1e-9) & np.all(t['sd']>0,axis=1)
+    tuned       = np.where(ok)[0]
+    a,b         = np.triu_indices(len(tuned),k=1)
+    s           = rng.choice(len(a),max_pairs,replace=False) if len(a)>max_pairs else np.arange(len(a))
+    it,jt       = tuned[a[s]],tuned[b[s]]
+    gosi_npairs[ises] = len(it)
+    E2          = np.exp(2j*np.deg2rad(d['oris']))
+    prof        = np.empty((4,2,2,len(it)),dtype=complex)           #profile x half x (2nd harmonic, sum) x pair
+    for fo,t in enumerate(tps):
+        tr          = d['fold']==fo
+        nct         = np.empty((len(it),S))
+        for k in range(S):
+            z           = perstim_z(R[:,tr],sid[tr],k)
+            nct[:,k]    = np.einsum('ij,ij->i',z[it],z[jt])/z.shape[1]
+        srel        = t['sd']/t['sd_tot']
+        h           = gam[fo][:,None]*fps[fo]*t['sdP']/t['sd_tot']  #P-driven s.d. of the z-scored response
+        hr          = np.clip(h/srel,-1,1)
+        for ip,x in enumerate([nct*srel[it]*srel[jt],h[it]*h[jt],nct,hr[it]*hr[jt]]):
+            prof[ip,fo] = x@E2,x.sum(axis=1)
+    ff          = np.mean(fps,axis=0)
+    ff          = ff[it]*ff[jt]
+    bc          = quantile_bins(pcoup[it]*pcoup[jt],nc_gosi)
+    for iv,v in enumerate([np.abs(ff@E2)/ff.sum(axis=1),sc[it,jt]]):
+        bx          = quantile_bins(v,nx_gosi)
+        gosi_x[ises,iv] = [v[bx==q].mean() for q in range(nx_gosi)]
+        for q in range(nx_gosi):
+            for c in range(nc_gosi):
+                s           = (bx==q) & (bc==c)
+                if np.sum(s)<100:
+                    continue
+                num         = np.mean((prof[:,0,0,s]*np.conj(prof[:,1,0,s])).real,axis=1)
+                den         = np.mean((prof[:,0,1,s]*prof[:,1,1,s]).real,axis=1)
+                amp_y[ises,:,iv,q,c] = 2/S*np.sign(num)*np.sqrt(np.abs(num))
+                gosi_y[ises,:,iv,q,c] = np.where(den>0,np.sign(num)*np.sqrt(np.abs(num)/np.where(den>0,den,1)),np.nan)
 
     #--- (2-4) Per pair and stimulus, both folds:
     acc         = []
@@ -365,17 +389,21 @@ for q,s in enumerate(['pp','pm','mm']):
     leg_ms('sign_%s' % s,nc_sign[:,q]); leg('sign_%s_n' % s,np.sum(np.isfinite(nc_sign[:,q]))); leg('sign_%s_p' % s,wil(nc_sign[np.isfinite(nc_sign[:,q]),q])); leg('sign_%s_nneg' % s,np.sum(nc_sign[:,q]<0))
     print('gamma signs %s: mean NC %.4f +- %.4f, p=%.2g, negative in %d/%d' % (signgroups[q],*ms(nc_sign[:,q]),wil(nc_sign[np.isfinite(nc_sign[:,q]),q]),np.sum(nc_sign[:,q]<0),nSes))
 leg('frac_neg_gamma',np.nanmean(frac_neg)); print('Neurons with gamma < 0: %.1f%%' % (100*np.nanmean(frac_neg)))
-ex          = gosi_bins[:,1]-gosi_bins[:,2]
-for q,key in enumerate(['sc','jc','scjc']):
-    print('gOSI of NC profile above shuffle vs %-5s rho %.3f +- %.3f, p=%.2g; joint regression beta %.3f +- %.3f, p=%.2g' % (
-          key,*ms(gosi_rho[:,q]),wil(gosi_rho[:,q]),*ms(gosi_beta[:,q]),wil(gosi_beta[:,q])))
-    leg_ms('gosi_rho_%s' % key,gosi_rho[:,q]); leg('gosi_rho_%s_p' % key,wil(gosi_rho[:,q]))
-    leg_ms('gosi_beta_%s' % key,gosi_beta[:,q]); leg('gosi_beta_%s_p' % key,wil(gosi_beta[:,q]))
-mid         = np.argmin(np.abs(np.mean(gosi_bins[:,0],axis=0)))
-for key,b in [('low',0),('mid',mid),('high',-1)]:
-    print('  gOSI above shuffle, %s SC x JC: %.3f +- %.3f' % (key,*ms(ex[:,b]))); leg_ms('gosi_ex_%s' % key,ex[:,b])
-print('  high vs low p=%.2g, high vs mid p=%.2g; raw gOSI vs SC x JC rho %.3f' % (wil(ex[:,-1],ex[:,0]),wil(ex[:,-1],ex[:,mid]),gosi_raw.mean()))
-leg('gosi_high_vs_low_p',wil(ex[:,-1],ex[:,0])); leg('gosi_high_vs_mid_p',wil(ex[:,-1],ex[:,mid])); leg_ms('gosi_rho_raw',gosi_raw); leg('gosi_n_pairs',max_pairs)
+full5       = np.all(np.isfinite(gosi_y),axis=(1,2,3,4))            #sessions with enough tuned pairs in every bin
+gosi_x,gosi_y,amp_y = gosi_x[full5],gosi_y[full5],amp_y[full5]
+print('Tuning of the covariance profile, tuned pairs: %d sessions, %d-%d pairs' % (np.sum(full5),gosi_npairs[full5].min(),gosi_npairs[full5].max()))
+leg('prof_n',np.sum(full5)); leg('prof_osi_thr',osi_thr); leg('prof_max_pairs',max_pairs); leg('prof_min_pairs',gosi_npairs[full5].min())
+for ip,name in enumerate(prof_names):
+    for iv,var in enumerate(['ff','sc']):
+        for meas,y in [('gosi',gosi_y),('amp',amp_y)]:
+            y           = y[:,ip,iv]
+            lo,hi       = y[:,0].mean(axis=1),y[:,-1].mean(axis=1)              #lowest, highest bin of the tuning variable
+            cl,ch       = y[:,:,0].mean(axis=1),y[:,:,-1].mean(axis=1)          #lowest, highest coupling
+            key         = '%s_%s_%s' % (meas,name,var)
+            for k2,v in [('lo',lo),('hi',hi),('cl',cl),('ch',ch),('dc',ch-cl),('rx',hi/lo),('rc',ch/cl)]:
+                leg_ms(key+'_'+k2,v)
+            leg(key+'_px',wil(hi,lo)); leg(key+'_pc',wil(ch,cl))
+            print('  %-18s low %.3f high %.3f p=%.2g | coupling low %.3f high %.3f p=%.2g' % (key,lo.mean(),hi.mean(),wil(hi,lo),cl.mean(),ch.mean(),wil(ch,cl)))
 #Hockey stick: rise of NC from uncorrelated to similarly tuned pairs, data and TF predictions
 lo,hi       = np.abs(sc_bins)<0.11,sc_bins>0.6
 rise        = np.nanmean(hockey[:,:,hi],axis=2)-np.nanmean(hockey[:,:,lo],axis=2)
@@ -435,25 +463,22 @@ sns.despine(fig=fig,top=True,right=True,offset=3)
 plt.tight_layout()
 my_savefig(fig,figdir,'Hockeystick_all_TFs')
 
-#%% Fig S4e: tuning of the noise-correlation profile vs signal correlation x joint coupling
+#%% Fig S4e: tuning of the covariance profile (tuned pairs): gOSI set by f'f', amplitude also by the coupling
 fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1))
-ax = axes[0]
-x = gosi_bins[:,0].mean(axis=0)
-h = [shaded_error(ax=ax,x=x,y=gosi_bins[:,q],center='mean',error='sem',color=c,linewidth=1) for q,c in [(1,'k'),(2,'grey')]]
-ax.axvline(0,ymax=0.65,color='k',ls=':',lw=0.5)
-ax.set_xlabel('Signal correlation × joint coupling'); ax.set_ylabel('gOSI of per-stimulus\nnoise correlation')
-ax.set_ylim(top=ax.get_ylim()[1]+0.35*np.ptp(ax.get_ylim())); ax.legend(h,['Data','Shuffled directions'],loc='upper left')
-ax = axes[1]
-ax.plot(range(3),gosi_rho.T,color='0.8',lw=0.3,zorder=0)
-for q in range(3):
-    ax.scatter(np.full(nSes,q),gosi_rho[:,q],s=3,color='grey',alpha=0.6,lw=0)
-    ax.errorbar(q,ms(gosi_rho[:,q])[0],yerr=ms(gosi_rho[:,q])[1],color='k',marker='_',ms=7,lw=1)
-ax.axhline(0,color='k',ls=':',lw=0.5); ax.set_xlim(-0.5,2.5)
-ax.set_xticks(range(3)); ax.set_xticklabels(gosi_names); ax.set_ylabel('Correlation with gOSI\nabove shuffle (Spearman ρ)')
+for ax,iv,y,xlab,ylab in [(axes[0],0,gosi_y,r"gOSI of $f'_i f'_j$",'gOSI of per-stimulus\nnoise covariance'),
+                          (axes[1],1,amp_y,'Signal correlation','Tuning amplitude of\nnoise covariance (z²)')]:
+    x = gosi_x[:,iv].mean(axis=0)
+    h = []
+    for c,clr in enumerate(['#9ecae1','#4292c6','#08306b']):
+        h.append(shaded_error(ax=ax,x=x,y=y[:,0,iv,:,c],center='mean',error='sem',color=clr,linewidth=1))
+        ax.plot(x,y[:,1,iv,:,c].mean(axis=0),color=clr,ls='--',lw=0.75)
+    ax.set_xlabel(xlab); ax.set_ylabel(ylab); ax.set_ylim(bottom=0)
+axes[0].set_ylim(0,1); axes[0].set_xlim(left=0)
+axes[1].legend(h+[plt.Line2D([],[],color='k',lw=1),plt.Line2D([],[],color='k',ls='--',lw=0.75)],
+               ['Low coupling','Medium','High','Data','Sigmoid TF'],loc='upper left')
 sns.despine(fig=fig,top=True,right=True,offset=3)
-rotate_xticks(axes[1])
 plt.tight_layout()
-my_savefig(fig,figdir,'NCprofile_gOSI_vs_SCxJC')
+my_savefig(fig,figdir,'NCprofile_tuning_tunedpairs')
 
 #%% Not in a figure (removed from Fig S4, 2026-12-30): data by response level and by fitted power-law exponent
 fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1),sharey=True)

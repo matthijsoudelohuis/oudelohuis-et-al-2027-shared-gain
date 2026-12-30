@@ -20,7 +20,7 @@ rows = [
      ('b', os.path.join(dir_05d, 'Hockeystick_all_TFs.pdf'))],
     [('c', os.path.join(dir_05d, 'Example_pair_orthogonal.pdf')),
      ('d', os.path.join(dir_05d, 'NCperstim_observed_vs_predicted_cv.pdf'))],
-    [('e', os.path.join(dir_05d, 'NCprofile_gOSI_vs_SCxJC.pdf')),
+    [('e', os.path.join(dir_05d, 'NCprofile_tuning_tunedpairs.pdf')),
      ('f', os.path.join(dir_05d, 'NCperstim_prediction_cv_allTF.pdf'))],
     [('g', os.path.join(dir_05d, 'NC_by_couplingsign_cv.pdf')),
      ('h', os.path.join(dir_05e, 'NC_crosssession_tuningmod_perpair.pdf')),
@@ -54,16 +54,17 @@ family, as in Fig. 4d. Mean across sessions. Rise from uncorrelated to similarly
 in **a** and **c** were taken at a fixed percentile among well-tuned, coupled pairs, not as the best examples.
 **d**, Observed versus predicted per-stimulus noise correlation in held-out trials, in 20 quantile bins of the
 prediction. Dashed, identity. The highest bins of the linear TF fall outside the axis.
-**e**, Orientation tuning of the per-stimulus noise correlation of a pair. Left, global orientation selectivity index
-(gOSI) of the noise-correlation profile across directions (negative values set to 0) versus the product of signal
-correlation and joint population coupling (quantile bins; up to {fmt_n(st['gosi_n_pairs'])} random pairs per session).
-Black, data; grey, same profiles with shuffled directions, the gOSI expected from noise. Mean ± s.e.m. across sessions.
-gOSI above shuffle: {ms('gosi_ex_high')} in the highest bin, {ms('gosi_ex_mid')} around zero
-({fmt_p(st['gosi_high_vs_mid_p'])}) and {ms('gosi_ex_low')} in the lowest bin ({fmt_p(st['gosi_high_vs_low_p'])}). Right,
-Spearman correlation over pairs between gOSI above shuffle and signal correlation ({ms('gosi_rho_sc', 2)},
-{fmt_p(st['gosi_rho_sc_p'])}), joint coupling ({ms('gosi_rho_jc', 2)}, {fmt_p(st['gosi_rho_jc_p'])}) and their product
-({ms('gosi_rho_scjc', 2)}, {fmt_p(st['gosi_rho_scjc_p'])}). Dots, sessions. In a joint regression, the product adds to the
-two factors (standardized β = {ms('gosi_beta_scjc')}, {fmt_p(st['gosi_beta_scjc_p'])}).
+**e**, Orientation tuning of the per-stimulus noise covariance of pairs of tuned neurons (OSI > {st['prof_osi_thr']:.1f},
+γ > 0; up to {fmt_n(st['prof_max_pairs'])} pairs per session). In the model, Cov ∝ γᵢγⱼf′ᵢf′ⱼ: the couplings scale the profile
+across directions but cancel in its global orientation selectivity index (gOSI). Left, gOSI of the covariance profile
+versus the gOSI of f′ᵢf′ⱼ (quantile bins), for low, medium and high joint population coupling (terciles). Solid, data;
+dashed, sigmoid TF. Lowest to highest bin: data {ms('gosi_cov_ff_lo', 2)} to {ms('gosi_cov_ff_hi', 2)}
+({fmt_p(st['gosi_cov_ff_px'])}), model {ms('gosi_covmodel_ff_lo', 2)} to {ms('gosi_covmodel_ff_hi', 2)}; high minus low coupling,
+data {ms('gosi_cov_ff_dc', 2)} ({fmt_p(st['gosi_cov_ff_pc'])}). Right, amplitude of the orientation modulation of the covariance
+(second harmonic) versus signal correlation. Data, highest relative to lowest bin of signal correlation
+{ms('amp_cov_sc_rx', 1)}-fold ({fmt_p(st['amp_cov_sc_px'])}), high relative to low coupling {ms('amp_cov_sc_rc', 1)}-fold
+({fmt_p(st['amp_cov_sc_pc'])}). gOSI and amplitude are computed across the two halves of the trials, which removes the
+upward bias from noise. Mean ± s.e.m. across n = {st['prof_n']:.0f} sessions with ≥ 100 pairs in every bin.
 **f**, Cross-validated prediction of per-stimulus noise covariance (left) and noise correlation (right) from coupling
 (γᵢγⱼ), TF slope (f′ᵢf′ⱼ) or both, per TF family. Dotted, product of the mean responses; dashed, coupling × response
 (purely multiplicative modulation). Mean ± s.e.m. across sessions. TF family with the highest held-out R², % of neurons:

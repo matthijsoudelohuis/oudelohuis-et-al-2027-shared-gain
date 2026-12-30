@@ -85,6 +85,13 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
   source (lower bound: these group means are noisy). Pairs > 100 µm apart show the same rise, so it is not duplicate
   or neighbouring cells. Next: finer groups (similar tuning curve, RF position, spontaneous coupling), and the
   spontaneous like-to-like panel (05g).
+- **05-07** Tuning of the per-stimulus covariance that the sigmoid TF misses (05d, Fig S4e): pairs with f′f′ untuned
+  (orthogonal) still have a tuned covariance profile, the measured amplitude is larger than predicted, and the correlation
+  profile is far more tuned than predicted, because the correlation of a neuron with P rises more with its response
+  (0.08 → 0.33 over the 16 stimuli) than in the fit (0.16 → 0.20). Compare with an exponential / softplus TF and with a
+  private noise term that depends on the response (03l–n).
+  The gOSI also falls with coupling (−0.17 at matched gOSI(f′f′); the model predicts no effect). Untested explanation: a
+  tuned shared signal that does not come from P, which would weigh most in weakly coupled pairs (see 05-06).
 - **05-04** The 05b hockey-stick simulations need an output-noise term. 05b is no longer used in Fig 4 / S4 (05d predicts
   the curve from the fitted parameters instead): keep or remove. The OSI distribution is not skewed (the plan expected
   skewed).
@@ -160,7 +167,10 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
   (03k); the residual FF | P > 1 is private input through the same TF (03l).
 - Noise-correlation text: claim "requires a nonlinear TF", not "supralinear regime" (Matthijs, 2026-12-30), and add that
   it explains just over half of the rise with signal correlation; the rest is in strongly co-tuned pairs and exceeds
-  what any TF of the population rate can explain (Fig 4d). Tuning
+  what any TF of the population rate can explain (Fig 4d). Claim for
+  Fig S4e (Matthijs, 2026-12-30): "The amplitude of tuned shared covariance grows with both population coupling and
+  tuning similarity, and its orientation selectivity follows the product of the TF slopes, though the data are more
+  tuned than the model predicts." Tuning
   dependence needs only p > 1 (p > 2 makes f′ superlinear in the input), and for a power law f′ ∝ r^((p−1)/p). The
   linear TF predicts no tuning dependence for the covariance, or for correlations of residuals pooled over stimuli; for
   averaged per-stimulus correlations it does not hold, because σ depends on the stimulus.
