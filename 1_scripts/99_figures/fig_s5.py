@@ -63,11 +63,11 @@ variance {med('cond_LowPvariance')} ({fmt_p(st['cond_HighPvariance_vs_LowPvarian
 **f**, Cones of four other mice (largest session of each; {fmt_n(an['n_neurons_2'])}, {fmt_n(an['n_neurons_3'])},
 {fmt_n(an['n_neurons_4'])} and {fmt_n(an['n_neurons_5'])} tuned neurons).
 **g**, Same for spiking data of macaque V1 (monkey 1, {fmt_n(me['n_neurons'])} units, {fmt_n(me['n_trials'])} trials).
-**h**, Slice through the cone of the monkey in **g**, as in Fig. 5f.
-**i**, Curvature of the slice per monkey, as in Fig. 5g. Median (range): data {rng3('curv_Data')}, affine
+**h**, Slice through the cone of the monkey in **g**, as in Fig. 5g.
+**i**, Curvature of the slice per monkey, as in Fig. 5h. Median (range): data {rng3('curv_Data')}, affine
 {rng3('curv_Affine')}, sigmoid TF {rng3('curv_Sigmoid')}. The ring grows by a factor of {rng3('ratio_Data', 1)} from the
 lowest to the highest bin of P.
-**j**, Held-out error of the predicted ring size per monkey, as in Fig. 5h. Linear TF {rng3('err_Linear', 3)}, affine
+**j**, Held-out error of the predicted ring size per monkey, as in Fig. 5i. Linear TF {rng3('err_Linear', 3)}, affine
 {rng3('err_Affine', 3)}, sigmoid TF {rng3('err_Sigmoid', 3)}.
 
 Data: **a**–**f**, mouse V1, two-photon calcium imaging (deconvolved activity); **e**, n = {fmt_n(st['n_neurons'])} neurons

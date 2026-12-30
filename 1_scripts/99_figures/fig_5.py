@@ -1,6 +1,6 @@
 """
 Publication Figure 5: population rate scales the orientation manifold into a curved cone (mouse V1, dataset A_2).
-Composes the panel PDFs made by 06h_schematic_cone_shapes (a), 06a_example_cone (b, c) and 06g_ana_cone_geometry (d-h,
+Composes the panel PDFs made by 06h_schematic_cone_shapes (a), 06a_example_cone (b, c, f) and 06g_ana_cone_geometry (d, e, g-i,
 computed in 06f) at native print size; to update a panel, re-run that script, then this one. Supporting panels are in
 Fig S5.
 """
@@ -20,12 +20,13 @@ dir_06g = pipeline_dir('06g_ana_cone_geometry', 'out')
 rows = [
     [('a', os.path.join(dir_06h, 'Schematic_cone_shapes.pdf')),
      ('b', os.path.join(dir_06a, 'Example_Cone_3D_V1_LPE12223_2024_06_10.pdf')),
-     ('c', os.path.join(dir_06a, 'Example_Cone_topview_LPE12223_2024_06_10.pdf')),
-     ('d', os.path.join(dir_06g, 'RingSize_vs_poprate_A2_V1.pdf'))],
-    [('e', os.path.join(dir_06g, 'RingGrowth_vs_coupling_A2_V1.pdf')),
-     ('f', os.path.join(dir_06g, 'ConeSlice_example_A2_V1.pdf')),
-     ('g', os.path.join(dir_06g, 'ConeCurvature_models_A2_V1.pdf')),
-     ('h', os.path.join(dir_06g, 'ConeError_models_A2_V1.pdf'))],
+     ('c', os.path.join(dir_06a, 'Example_Cone_topview_LPE12223_2024_06_10.pdf'))],
+    [('d', os.path.join(dir_06g, 'RingSize_vs_poprate_A2_V1.pdf')),
+     ('e', os.path.join(dir_06g, 'RingGrowth_vs_coupling_A2_V1.pdf')),
+     ('f', os.path.join(dir_06a, 'Example_Cone_arm_LPE12223_2024_06_10.pdf'))],
+    [('g', os.path.join(dir_06g, 'ConeSlice_example_A2_V1.pdf')),
+     ('h', os.path.join(dir_06g, 'ConeCurvature_models_A2_V1.pdf')),
+     ('i', os.path.join(dir_06g, 'ConeError_models_A2_V1.pdf'))],
 ]
 
 #%% Check that all panels exist, then compose and save the figure:
@@ -66,16 +67,22 @@ P shuffled within stimulus. Ratio of the highest to the lowest bin: median
 **e**, Ring growth (highest minus lowest quintile of P, relative to the mean ring size) per quintile of population coupling,
 with quintiles matched for number of neurons and mean response. Lowest quintile {ms('coup_q1')}, highest {ms('coup_q5')}
 ({fmt_p(st['coup_p'])}, n = {st['coup_n']:.0f} sessions with enough neurons).
-**f**, Slice through the cone of the session in **b**: ring size versus position along the population-rate axis (mean
+**f**, One arm of the cone in the same session: all {ex['arm_n_trials']:.0f} trials of the {ex['arm_dir']:.0f}° grating (dots),
+projected on the population-rate axis and on the orientation axis (mean response to this grating in the other half of the
+trials, orthogonal to the population-rate axis); each divided by its mean. {fmt_n(ex['arm_n_neurons'])} neurons with
+gOSI > 0.5, responses not z-scored. Dashed, linear fit (cross-validated R² = {ex['arm_r2_lin']:.2f}); solid, saturating
+exponential (R² = {ex['arm_r2_sat']:.2f}). The saturating fit is better in {ex['arm_n_better']:.0f} of {ex['arm_n_dirs']:.0f}
+grating directions of this session.
+**g**, Slice through the cone of the session in **b**, averaged over orientations: ring size versus position along the population-rate axis (mean
 z-scored response), per bin of P. Black, data; colours, held-out predictions of models fitted to each neuron on the other
 half of the trials and driven by the measured P. Any model that is linear in P (linear TF, affine) gives a straight line.
-**g**, Curvature of the slice (quadratic coefficient; 0, straight; negative, bullet) in the data and in each model. Dots,
+**h**, Curvature of the slice (quadratic coefficient; 0, straight; negative, bullet) in the data and in each model. Dots,
 sessions; bars, medians; triangle, session outside the axis. Data {med('curv_Data')}, negative in {neg('curv_Data')}
 sessions ({fmt_p(st['curv_Data_p'])}); affine {med('curv_Affine')} ({fmt_p(st['curv_Data_vs_Affine_p'])} versus data);
 sigmoid TF {med('curv_Sigmoid')}, negative in {neg('curv_Sigmoid')} ({fmt_p(st['curv_Sigmoid_p'])}), but smaller than in
 the data ({fmt_p(st['curv_Data_vs_Sigmoid_p'])}). The curvature arises at high P: without the top decile it is
 {med('curvlow_Data')} in the data ({fmt_p(st['curvlow_Data_p'])}).
-**h**, Held-out error of the predicted ring size (root mean squared error over bins of P). Linear TF
+**i**, Held-out error of the predicted ring size (root mean squared error over bins of P). Linear TF
 {med('err_Linear')}, multiplicative {med('err_Multiplicative')}, affine {med('err_Affine')}, softplus TF
 {med('err_Softplus')}, sigmoid TF {med('err_Sigmoid')}. The sigmoid TF is better than the linear TF
 ({fmt_p(st['err_Sigmoid_vs_Linear_p'])}) but worse than the affine model ({fmt_p(st['err_Sigmoid_vs_Affine_p'])}), because

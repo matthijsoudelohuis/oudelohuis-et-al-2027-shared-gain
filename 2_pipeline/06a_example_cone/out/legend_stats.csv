@@ -2,4 +2,11 @@ tag,key,value
 A1_example,n_neurons,628.0
 A1_example,n_trials,3200.0
 A1_example,n_bins,10.0
-A1_example,ev_3pcs,0.2015734301541402
+A1_example,arm_dir,90.0
+A1_example,arm_n_trials,200.0
+A1_example,arm_r2_lin,0.8888013667356545
+A1_example,arm_r2_sat,0.9299091324701062
+A1_example,arm_n_neurons,396.0
+A1_example,arm_n_better,16.0
+A1_example,arm_n_dirs,16.0
+A1_example,ev_3pcs,0.20157343015412388

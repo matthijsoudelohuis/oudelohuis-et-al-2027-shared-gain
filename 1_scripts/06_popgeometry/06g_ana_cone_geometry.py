@@ -1,5 +1,5 @@
 """
-Shape of the cone, data vs models (Fig 5d-h, S5e and S5h-j). Loads the output of 06f_run_cone_geometry.
+Shape of the cone, data vs models (Fig 5d, e, g-i, S5e and S5h-j). Loads the output of 06f_run_cone_geometry.
 Ring size vs population rate, dependence on population coupling, slice through the cone (ring size vs position along the
 population-rate axis), its curvature and the held-out error of each model; conditions needed for a cone; and the same
 slice, curvature and error for macaque V1 spiking data. The session is the unit of all statistics.
@@ -132,7 +132,7 @@ for key,g in (('coup',gm),('coupall',gall)):
         legend_rows += [('A2_V1','%s_q%d_mean' % (key,q+1),g[:,q].mean()),('A2_V1','%s_q%d_sem' % (key,q+1),g[:,q].std(ddof=1)/np.sqrt(len(g)))]
     legend_rows += [('A2_V1',key+'_p',signed_rank(g[:,-1],g[:,0])),('A2_V1',key+'_n',len(g))]
 
-#%% Fig 5f and S5h: slice through the cone, example session
+#%% Fig 5g and S5h: slice through the cone, example session
 def plot_slice(tag):
     x       = [x for x in data[tag] if str(x['session_id'])==example[tag]][0]
     fig,ax  = plt.subplots(figsize=panel_figsize())
@@ -146,7 +146,7 @@ def plot_slice(tag):
     my_savefig(fig,figdir,'ConeSlice_example_%s' % tag)
 for tag in data: plot_slice(tag)
 
-#%% Fig 5g and S5i: curvature; Fig 5h and S5j: held-out error of the predicted ring size
+#%% Fig 5h and S5i: curvature; Fig 5i and S5j: held-out error of the predicted ring size
 order       = ['Linear','Multiplicative','Affine','Softplus','Sigmoid']
 short       = {'Multiplicative':'Multipl.'}
 for tag in data:

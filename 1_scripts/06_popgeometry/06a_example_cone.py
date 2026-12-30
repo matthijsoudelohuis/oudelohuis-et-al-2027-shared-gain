@@ -1,7 +1,8 @@
 """
 Population geometry of an example grating session: 3D PCA of single-trial V1 responses,
 showing the cone formed by population rate fluctuations around the orientation ring, colored by
-orientation (Fig 5b) and by population rate, and seen along the gain axis (Fig 5c).
+orientation (Fig 5b) and by population rate, seen along the gain axis (Fig 5c), and one arm
+of the cone (Fig 5f).
 """
 
 #%% Import libs:
@@ -11,6 +12,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import proj3d
 from scipy.stats import zscore
+from scipy.optimize import curve_fit
 from sklearn.decomposition import PCA
 
 from sharedgain.utils.plot_lib import * #sns, matplotlib, cm, my_savefig, ax_3d_makeup, figure style
@@ -185,7 +187,57 @@ cax.set_xticks([]); cax.set_yticks([-0.5,nPopRateBins-0.5],['100','0'],fontsize=
 cax.set_title('P (pct.)',fontsize=5,pad=3)
 my_savefig(fig,figdir,'Example_Cone_topview_%s' % ses.session_id)
 
+#%% One arm of the cone (Fig 5f): all trials of one grating direction, projected on the population-rate axis (mean over
+# neurons) and on the orientation axis (mean response to this direction, orthogonal to the population-rate axis). Responses
+# (not z-scored) of neurons with gOSI > 0.5, as in 06c. The orientation axis comes from one half of the trials and is applied
+# to the other half, and vice versa. Both projections are divided by their mean.
+ex_dir      = 90
+resp_arm    = ses.respmat[(ses.celldata['roi_name']=='V1') & (ses.celldata['gOSI']>0.5)]
+
+def sat_func(x,a,b,c):
+    """Saturating exponential (b>0)."""
+    return c-a*np.exp(-b*x)
+def fit_arm(x,y):
+    """Linear and saturating fit, returned as functions."""
+    p_lin       = np.polyfit(x,y,1)
+    p_sat,_     = curve_fit(sat_func,x,y,p0=[np.ptp(y),1/np.ptp(x),y.max()],bounds=([0,1e-3,-np.inf],np.inf),maxfev=20000)
+    return lambda q: np.polyval(p_lin,q),lambda q: sat_func(q,*p_sat)
+def project_arm(direction):
+    """Projections of all trials of one direction and the 10-fold cross-validated R2 of both fits."""
+    R           = resp_arm[:,ses.trialdata['Orientation'].to_numpy()==direction].astype(float)
+    rng         = np.random.default_rng(0)
+    half        = rng.permutation(R.shape[1])%2
+    x,y         = R.mean(axis=0),np.empty(R.shape[1])
+    for h in range(2):
+        w           = R[:,half!=h].mean(axis=1)
+        w           = w-w.mean()                    #orthogonal to the population-rate axis
+        y[half==h]  = w@R[:,half==h]/(w@w)
+    x,y         = x/x.mean(),y/y.mean()
+    cvfold,pred = rng.permutation(len(x))%10,np.empty((2,len(x)))
+    for k in range(10):
+        for i,fun in enumerate(fit_arm(x[cvfold!=k],y[cvfold!=k])): pred[i,cvfold==k] = fun(x[cvfold==k])
+    return x,y,1-np.mean((y-pred)**2,axis=1)/np.var(y)
+arms        = {d:project_arm(d) for d in oris}
+r2_arm      = np.array([arms[d][2] for d in oris])          #directions x (linear, saturating)
+x_arm,y_arm,(r2_lin,r2_sat) = arms[ex_dir]
+print('One arm, %d trials: cross-validated R2 linear %.3f, saturating %.3f; saturating better in %d of %d directions' %
+      (len(x_arm),r2_lin,r2_sat,np.sum(r2_arm[:,1]>r2_arm[:,0]),len(oris)))
+
+fig,ax      = plt.subplots(figsize=panel_figsize())
+ax.scatter(x_arm,y_arm,s=5,color=pal[list(oris).index(ex_dir)],alpha=0.6,lw=0)
+xs          = np.linspace(x_arm.min(),x_arm.max(),200)
+f_lin,f_sat = fit_arm(x_arm,y_arm)
+ax.plot(xs,f_lin(xs),color='0.5',lw=1,ls='--',label='Linear')
+ax.plot(xs,f_sat(xs),color='k',lw=1,label='Saturating')
+ax.set_xlabel('Projection on P axis (norm.)'); ax.set_ylabel('Projection on %d° axis (norm.)' % ex_dir)
+ax.set_xlim(0,None); ax.set_ylim(0,None)
+ax.legend(frameon=False,loc='lower right',handlelength=1.5)
+sns.despine(fig=fig,top=True,right=True,offset=3)
+my_savefig(fig,figdir,'Example_Cone_arm_%s' % ses.session_id)
+
 #%% Statistics for the figure legend:
 save_legend_stats([('A1_example','n_neurons',np.sum(idx_N)),('A1_example','n_trials',ses.respmat.shape[1]),
-                   ('A1_example','n_bins',nPopRateBins),('A1_example','ev_3pcs',np.sum(pca.explained_variance_ratio_))],
+                   ('A1_example','n_bins',nPopRateBins),('A1_example','arm_dir',ex_dir),('A1_example','arm_n_trials',len(x_arm)),
+                   ('A1_example','arm_r2_lin',r2_lin),('A1_example','arm_r2_sat',r2_sat),('A1_example','arm_n_neurons',len(resp_arm)),
+                   ('A1_example','arm_n_better',np.sum(r2_arm[:,1]>r2_arm[:,0])),('A1_example','arm_n_dirs',len(oris)),('A1_example','ev_3pcs',np.sum(pca.explained_variance_ratio_))],
                   os.path.join(figdir,'legend_stats.csv'))

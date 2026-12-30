@@ -149,9 +149,10 @@ models two-fold cross-validated (fits of 05c). Runtimes: 06f ~2 min (30 s with c
 | c | Top view along the P axis: orientation ring per P bin | 7.1 | 06a `Example_Cone_topview_*` | composed (PDF) |
 | d | Ring size vs z-scored P, all sessions, shuffled P | 7.1 | 06f → 06g `RingSize_vs_poprate_A2_V1` | composed (PDF) |
 | e | Ring growth per coupling quintile, matched for number and rate | 7.3 | 06f → 06g `RingGrowth_vs_coupling_A2_V1` | composed (PDF) |
-| f | Slice: ring size vs position along the P axis, data and models | 7.1 | 06f → 06g `ConeSlice_example_A2_V1` | composed (PDF) |
-| g | Curvature per session, data and models | 7.1 | 06f → 06g `ConeCurvature_models_A2_V1` | composed (PDF), 06-01, 06-02 |
-| h | Held-out error of the ring size per model | 7.1 | 06f → 06g `ConeError_models_A2_V1` | composed (PDF), 06-01 |
+| f | One arm of the cone: 200 single trials of one direction, linear vs saturating fit | 7.1 | 06a `Example_Cone_arm_*` | composed (PDF) |
+| g | Slice: ring size vs position along the P axis, data and models | 7.1 | 06f → 06g `ConeSlice_example_A2_V1` | composed (PDF) |
+| h | Curvature per session, data and models | 7.1 | 06f → 06g `ConeCurvature_models_A2_V1` | composed (PDF), 06-01, 06-02 |
+| i | Held-out error of the ring size per model | 7.1 | 06f → 06g `ConeError_models_A2_V1` | composed (PDF), 06-01 |
 
 **Fig S5:** a tuned vs untuned, b coupled vs uncoupled, c high vs low P variance, d stationary trials (06b); e the same
 conditions in all sessions (06g); f four other mice, g macaque V1 (D) (06b); h slice, i curvature, j error in macaque (06g).

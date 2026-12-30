@@ -1,5 +1,5 @@
 """
-Exploratory, not in a figure: replaced by 06f/06g (Fig 5f-h). The R2 compared here are in-sample, for fits with 3 (exponential,
+Exploratory, not in a figure: replaced by 06a (Fig 5f) and 06f/06g (Fig 5g-i). The R2 compared here are in-sample, for fits with 3 (exponential,
 logarithmic) vs 2 (linear) parameters on axes defined from the same trials, and its p value takes orientations of one
 session as independent.
 Tests whether the cone is curved: projects trials onto the gain and orientation axes and
