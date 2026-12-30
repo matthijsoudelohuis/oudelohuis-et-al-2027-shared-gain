@@ -152,3 +152,69 @@ def compose_pdf_panels(rows, path, width_mm=PAGE_WIDTH_MM, margin_mm=5, hgap_mm=
     with open(path, 'wb') as fh:
         writer.write(fh)
     return width_mm, height_mm
+
+
+# --------------------------------------------------------------------------------------------------
+# Figure legends. Every fig_*.py writes <Figure_N>_legend.md next to its PDF, built from the statistics
+# that the numbered scripts save as legend_stats.csv (columns: tag, key, value) in their 2_pipeline out/
+# folder, so the numbers in the legend always match the panels. Format: Neuron / Nature Communications style
+# (bold title sentence, then one entry per panel, then data and statistics).
+
+def save_legend_stats(rows, path):
+    """Write statistics for figure legends: rows is a list of (tag, key, value)."""
+    import pandas as pd
+    pd.DataFrame(rows, columns=['tag', 'key', 'value']).to_csv(path, index=False)
+
+
+def load_legend_stats(*paths):
+    """Read legend_stats.csv files into a dict: stats[tag][key] -> value (floats where possible)."""
+    import pandas as pd
+    stats = {}
+    for path in paths:
+        if not os.path.exists(path):
+            raise FileNotFoundError('%s not found: run the numbered script that makes it first' % path)
+        for tag, key, value in pd.read_csv(path).itertuples(index=False):
+            try:
+                value = float(value)
+            except (TypeError, ValueError):
+                pass
+            stats.setdefault(tag, {})[key] = value
+    return stats
+
+
+def fmt_p(p):
+    """p value for a legend: 'p = 0.012', 'p = 3 × 10⁻⁵', 'p < 10⁻³⁰⁰' (underflow)."""
+    import math
+    sup = str.maketrans('-0123456789', '⁻⁰¹²³⁴⁵⁶⁷⁸⁹')
+    if p <= 0:
+        return '*p* < 10⁻³⁰⁰'
+    if p >= 0.001:
+        return '*p* = %.2g' % p
+    exp = int(math.floor(math.log10(p)))
+    mant = p / 10**exp
+    return '*p* = %.0f × 10%s' % (mant, str(exp).translate(sup))
+
+
+def fmt_n(n):
+    """Integer with thousands separator, as used in legends (10,263)."""
+    return '{:,}'.format(int(round(n)))
+
+
+def fmt_pct(x, digits=1):
+    """Fraction as a percentage for a legend ('5.2%'); values that round to zero print as '0.0%' (no '-0.0%')."""
+    v = round(100 * x, digits)
+    return '%.*f%%' % (digits, 0.0 if v == 0 else v)
+
+
+def save_legend(text, path):
+    """Write a figure legend (markdown) and print it. Line breaks inside a paragraph are joined, so the source
+    text in the fig script can be wrapped freely; paragraphs are separated by blank lines."""
+    paragraphs = [' '.join(line.strip() for line in par.splitlines()) for par in text.strip().split('\n\n')]
+    text = '\n\n'.join(paragraphs)
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(text + '\n')
+    try:
+        print(text)
+    except UnicodeEncodeError:  # Windows console without UTF-8
+        print(text.encode('ascii', 'replace').decode())
+    return path

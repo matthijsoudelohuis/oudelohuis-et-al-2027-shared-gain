@@ -1,29 +1,81 @@
 """
-Supplementary Figure S3 (scaffold), supports Figure 3. Panel plan in docs/figures.md.
+Supplementary Figure S3, supports Figure 3: the same overdispersion panels in macaque V1 spiking data
+(dataset D, Smith & Kohn), with the Fano factor and the Poisson reference.
+Composes the panel PDFs made by 03h_schematic_TF_variability (a), 03a_overdispersion_meanvar (b, c) and
+03d_ana_overdispersion_conditional (d-f) at native print size; to update a panel, re-run that script, then this
+one. Same panels as Fig 3 (mouse V1, dataset A_2).
 """
 
+#%%
 import os
-from sharedgain.figlib import new_page_figure, add_top_row_panels, save_pdf
-from sharedgain.paths import output_dir
+from sharedgain.figlib import compose_pdf_panels, load_legend_stats, save_legend, fmt_p, fmt_n, fmt_pct
+from sharedgain.paths import output_dir, pipeline_dir
 
-# Figure output directory. Override by editing this path (or reassigning FIGDIR before calling
-# make_figure()/save_pdf if importing this module elsewhere).
 FIGDIR = output_dir('figures')
 
+dir_03h = pipeline_dir('03h_schematic_TF_variability', 'out')
+dir_03a = pipeline_dir('03a_overdispersion_meanvar', 'out')
+dir_03d = pipeline_dir('03d_ana_overdispersion_conditional', 'out')
 
-def make_figure():
-    """Build Supplementary Figure S3 at final print size (183 x 247 mm, full page).
+rows = [
+    [('a', os.path.join(dir_03h, 'Schematic_sigmoid_TF_variability.pdf')),
+     ('b', os.path.join(dir_03a, 'MeanVariance_density_D_welltuned.pdf')),
+     ('c', os.path.join(dir_03a, 'Fano_vs_coupling_D.pdf'))],
+    [('d', os.path.join(dir_03d, 'ConditionalFano_scatter_D.pdf')),
+     ('e', os.path.join(dir_03d, 'FanoReduction_vs_coupling_D.pdf')),
+     ('f', os.path.join(dir_03d, 'GLMdispersion_steps_D.pdf'))],
+]
 
-    Currently just a placeholder scaffold: four top-row panels (a-d), spaced 40 mm apart,
-    labeled and ready to be replaced with real panel content. Additional rows of panels
-    should be added below as the figure is fleshed out.
-    """
-    fig = new_page_figure()
-    axes = add_top_row_panels(fig, letters=('a', 'b', 'c', 'd'))
-    # TODO: replace placeholder axes[i] content with real panels per the plan above.
-    return fig
+#%% Check that all panels exist, then compose and save the figure:
+missing = [p for row in rows for _, p in row if not os.path.exists(p)]
+if missing:
+    raise FileNotFoundError('Panel PDFs missing, run the numbered scripts first:\n  ' + '\n  '.join(missing))
+outpath = os.path.join(FIGDIR, 'Figure_S3.pdf')
+w, h = compose_pdf_panels(rows, outpath, margin_mm=3, hgap_mm=3, vgap_mm=3)
+print('Saved %s (%.0f x %.0f mm)' % (outpath, w, h))
 
+#%% Figure legend (Neuron / Nature Communications style), numbers from the legend_stats.csv of 03a and 03d:
+st  = load_legend_stats(os.path.join(dir_03a, 'legend_stats.csv'), os.path.join(dir_03d, 'legend_stats.csv'))['D']
+pct = fmt_pct
+legend = f"""
+**Supplementary Figure 3 | Overdispersion and its reduction by holding the population rate fixed in macaque V1
+spiking data.** Same analyses as Fig. 3, with the Fano factor (FF) of spike counts and the Poisson reference
+(FF = 1).
 
-if __name__ == '__main__':
-    fig = make_figure()
-    save_pdf(fig, os.path.join(FIGDIR, 'Figure_S3.pdf'))
+**a**, Model schematic, as in Fig. 3a.
+**b**, Variance versus mean spike count across trials, per unit × stimulus, for well-tuned units (top 50% of gOSI
+within each session; n = {fmt_n(st['spread_n_points'])} unit–stimulus pairs from {fmt_n(st['spread_n_neurons'])}
+units). Hexagonal bins, log-scaled count. Red, median variance per log-spaced bin of the mean (bins with ≥ 20
+pairs); black, variance = mean (Poisson); orange dashed, power-law fit (slope {st['spread_slope']:.2f}). Median
+variance/mean {st['spread_median_ratio']:.2f}.
+**c**, Fano factor (variance/mean across the trials of a stimulus, averaged over the {st['n_stim']:.0f}
+orientations) versus population coupling, all units (n = {fmt_n(st['coupling_n_neurons'])}). Grey, individual
+units; red, median per coupling decile; shading, IQR; black, Poisson. Spearman ρ = {st['coupling_rho']:.2f},
+{fmt_p(st['coupling_p'])}. Median FF {st['coupling_median_lowdecile']:.2f} in the lowest and
+{st['coupling_median_highdecile']:.2f} in the highest coupling decile.
+**d**, FF across all trials of a stimulus versus FF within deciles of the population rate P (FF | P), per unit,
+coloured by population coupling. P is the mean z-scored activity of all other simultaneously recorded units on each
+trial (the unit itself left out). Black, identity; grey dashed, Poisson. Median FF {st['cond_median_all']:.2f} →
+{st['cond_median_P']:.2f} ({fmt_p(st['cond_wilcoxon_p'])}, Wilcoxon signed-rank test, n = {fmt_n(st['cond_n_neurons'])});
+{pct(st['cond_frac_above1_P'])} of units remain above 1 after conditioning.
+**e**, Fractional reduction of the FF by conditioning on P (1 − FF | P / FF) versus population coupling. Red, median
+per coupling decile; shading, IQR; grey dashed, P shuffled across trials within each stimulus. The reduction
+increases with coupling (Spearman ρ = {st['red_rho']:.2f}, {fmt_p(st['red_p'])}), from
+{pct(st['red_median_bottomdecile'])} in the lowest to {pct(st['red_median_topdecile'])} in the highest coupling
+decile (median over all units {pct(st['red_median'])}; shuffled P {pct(st['red_median_shuf'])},
+{fmt_p(st['red_vs_shuf_p'])}). Choristers (top tercile of both coupling and response level within a session):
+{pct(st['red_choristers'])}, versus {pct(st['red_lowlow'])} for weakly coupled, weakly driven units.
+**f**, Dispersion of per-unit Poisson generalized linear models (log link) with stimulus identity only, then
+successively adding P, slow drift (cubic polynomial of time in the session) and five further shared dimensions
+(top principal components of the stimulus-residual activity of a disjoint random half of the units). Median per
+coupling tercile (within session); dotted, Poisson. Adding P lowers the dispersion of high-coupling units from
+{st['glm_disp_stim_high']:.2f} to {st['glm_disp_P_high']:.2f}, and of low-coupling units from
+{st['glm_disp_stim_low']:.2f} to {st['glm_disp_P_low']:.2f}; with all regressors,
+{pct(st['glm_frac_above1_full'])} of units remain overdispersed (dispersion > 1).
+
+Data: anaesthetized macaque V1, Utah array recordings (Smith & Kohn, 2008; CRCNS pvc-11), spike counts 0–1 s after
+stimulus onset, {st['n_stim']:.0f} drifting-grating orientations, {fmt_n(st['n_trials_min'])} trials per session;
+n = {fmt_n(st['n_neurons'])} units from {st['n_sessions']:.0f} sessions in {st['n_animals']:.0f} monkeys. All tests
+two-sided.
+"""
+save_legend(legend, os.path.join(FIGDIR, 'Figure_S3_legend.md'))

@@ -19,6 +19,7 @@ from scipy.special import gammaln
 from sharedgain.utils.plot_lib import * #get all the fixed color schemes
 from sharedgain.utils.params import params
 from sharedgain.paths import pipeline_dir
+from sharedgain.figlib import save_legend_stats
 
 figdir = pipeline_dir('03a_overdispersion_meanvar','out')
 
@@ -73,6 +74,9 @@ def gainvar_nb(r,stim_ids):
 
 #%% Compute per-neuron metrics for all datasets:
 celldata_all    = []
+ds_info         = {}    #dataset -> number of sessions and animals, for the figure legends
+legend_rows     = []    #(tag, key, value) statistics for the figure legends (fig_3.py, fig_s3.py)
+legend_tags     = {'Mouse V1 (Ca2+)':'A2_V1','Macaque V1 (D)':'D'}
 meanvar_all     = {}    #dataset -> (mean, variance, PC) per neuron x stimulus, for the scatter plots
 for dname,(fname,countfactor) in datasets.items():
     sessions = load_dataset(fname,countfactor)
@@ -97,6 +101,9 @@ for dname,(fname,countfactor) in datasets.items():
         mv.append((mu,va,np.repeat(cd['pop_coupling'].to_numpy()[:,None],mu.shape[1],axis=1),
                    np.repeat(cd['welltuned'].to_numpy()[:,None],mu.shape[1],axis=1)))
     meanvar_all[dname] = [np.concatenate([m[j].ravel() for m in mv]) for j in range(4)]
+    ds_info[dname]     = dict(n_sessions=len(sessions),n_animals=len({getattr(s_,'animal_id',s_.session_id) for s_ in sessions}),
+                              n_stim=sessions[0].trialdata['Orientation'].nunique(),
+                              n_trials_min=min(s_.respmat.shape[1] for s_ in sessions),n_trials_max=max(s_.respmat.shape[1] for s_ in sessions))
     print('%s: %d sessions, %d neurons' % (dname,len(sessions),np.sum([len(s.celldata) for s in sessions])))
 celldata = pd.concat(celldata_all).reset_index(drop=True)
 celldata.to_csv(os.path.join(figdir,'overdispersion_metrics_per_neuron.csv'),index=False)
@@ -139,6 +146,10 @@ def plot_spread_vs_mean(dname,quantity,title,units,savename):
     xfit        = np.logspace(np.log10(lims[0]),np.log10(lims[1]),50)
     print('%s, well-tuned neurons: %d neuron x stimulus points, %s = %.2f mean^%.2f, median %s/mean %.2f' % (
           dname,len(mu),ylabel,10**a,b,ylabel,np.median(y/mu)))
+    tag = legend_tags[dname]
+    cdw = celldata[(celldata['dataset']==dname) & celldata['welltuned'].astype(bool)]
+    legend_rows.extend([(tag,'spread_n_points',len(mu)),(tag,'spread_n_neurons',len(cdw)),
+                        (tag,'spread_slope',b),(tag,'spread_median_ratio',np.median(y/mu))])
     for version in ['scatter','density']:
         fig,ax = plt.subplots(1,1,figsize=panel_figsize(1,1))
         if version=='scatter':
@@ -188,6 +199,14 @@ def plot_variability_vs_coupling(dname,metric,ylabel,title,savename,poisson=Fals
     yb      = np.array([np.median(y[q==k]) for k in range(10)])
     lo,hi   = [np.array([np.percentile(y[q==k],p) for k in range(10)]) for p in (25,75)]
     print('%s: %s vs coupling, n=%d neurons, Spearman rho=%.2f (p=%.1g)' % (dname,metric,len(x),r,pval))
+    tag  = legend_tags[dname]
+    sesr = [stats.spearmanr(g_['pop_coupling'],g_[metric])[0] for _,g_ in cd.groupby('session_id') if len(g_)>20]
+    legend_rows.extend([(tag,'coupling_n_neurons',len(x)),(tag,'coupling_rho',r),(tag,'coupling_p',pval),
+                        (tag,'coupling_median_lowdecile',yb[0]),(tag,'coupling_median_highdecile',yb[-1]),
+                        (tag,'coupling_median_all',np.median(y))])
+    if len(sesr)>=5:
+        legend_rows.extend([(tag,'coupling_rho_session_mean',np.mean(sesr)),(tag,'coupling_rho_session_sem',np.std(sesr)/np.sqrt(len(sesr))),
+                            (tag,'coupling_rho_session_p',stats.wilcoxon(sesr)[1])])
     fig,ax  = plt.subplots(1,1,figsize=panel_figsize(1,1))
     ax.scatter(x,y,s=0.5 if len(x)>2000 else 2,color='grey',alpha=0.3,linewidth=0,rasterized=True)
     ax.fill_between(xb,lo,hi,color='tab:red',alpha=0.2,lw=0)
@@ -204,6 +223,13 @@ def plot_variability_vs_coupling(dname,metric,ylabel,title,savename,poisson=Fals
 
 plot_variability_vs_coupling('Mouse V1 (Ca2+)','cv','CV (s.d./mean)','Mouse V1','CV_vs_coupling_A2_V1')
 plot_variability_vs_coupling('Macaque V1 (D)','fano','Fano factor','Macaque V1 (D)','Fano_vs_coupling_D',poisson=True)
+
+#%% Save the statistics for the figure legends (read by 99_figures/fig_3.py and fig_s3.py):
+for dname,tag in legend_tags.items():
+    for k,v in ds_info[dname].items():
+        legend_rows.append((tag,k,v))
+    legend_rows.append((tag,'n_neurons',np.sum(celldata['dataset']==dname)))
+save_legend_stats(legend_rows,os.path.join(figdir,'legend_stats.csv'))
 
 #%% Figure: Fano factor, mean-variance exponent and gain variance vs population coupling (binned, per dataset)
 metrics         = {'fano':'Fano factor','exponent':'Mean-var. exponent','sigmaG2':r'Gain var. $\sigma_G^2$'}

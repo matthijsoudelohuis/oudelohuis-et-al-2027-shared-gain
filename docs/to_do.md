@@ -17,13 +17,13 @@ what was decided and why; strike through the row in the table).
 | ID | Title | Status | Section | Figure |
 |---|---|---|---|---|
 | [05-01](#05-01) | Info-limiting ε contradicts ms claim | decision needed | 6.5 | 4 |
-| [03-02](#03-02) | Residual conditional FF ≈ 1.5 | decision needed | 5.2 | 3 |
+| ~~[03-02](#03-02)~~ | ~~Residual conditional FF ≈ 1.5~~ | done | 5.2 | 3 |
 | [fig-02](#fig-02) | FF/FB projection neurons: Fig 6 or NOT IN? | decision needed | figures | 6 |
 | [03-01](#03-01) | Calcium mean–var exponent ≈ 2 | open | 5.1 | 3 |
 | [02-01](#02-01) | Power-law exponent at upper bound | open | 2.3 | 2 |
 | [05-04](#05-04) | Output noise in 05b; OSI not skewed | open | 6.1 | 4 |
 | [ms-01](#ms-01) | Negative-γ neurons | open | 6.2 | 4, 8 |
-| [fig-03](#fig-03) | fig_1 / fig_9 do not follow the panel-function pipeline | open | figures | 1, 9 |
+| [fig-03](#fig-03) | Fig 1 has no generated legend | open | figures | 1 |
 | [fig-04](#fig-04) | Two Fig 1 captions in ms | open | figures | 1 |
 | [ms-02](#ms-02) | Novelty of "gain shared across areas" | open | manuscript | 6 |
 | [ms-03](#ms-03) | Interneuron subtypes, layers/cell types | open | manuscript | – |
@@ -34,7 +34,7 @@ what was decided and why; strike through the row in the table).
 ## Status overview
 
 Status: `planned` (no code yet) · `exploring` (script exists, not reviewed against this plan) ·
-`done` (script ran, result recorded below; runtimes on an 8-core/16 GB machine) · `in figure` (panel promoted to `sharedgain/plots/`).
+`done` (script ran, result recorded below; runtimes on an 8-core/16 GB machine) · `in figure` (panel composed into a `fig_*.py`).
 Scripts marked *(?)* are a best guess from script names and still need to be checked.
 
 | § | Analysis | Scripts | Status | Key result / issue |
@@ -47,7 +47,7 @@ Scripts marked *(?)* are a best guess from script names and still need to be che
 | 3.1–3.4 | Additive vs multiplicative | 04a, 04b, 04c, 04e | exploring | |
 | 4.1–4.3 | Input vs output coupling | 01a, 01b, 01d, 02e *(?)* | exploring | |
 | 5.1 | FF and mean–variance | 03a (39 s), 03b (82 s) | done | median FF 2.0–2.9 spiking; ρ(FF,PC) 0.24–0.50; [03-01](#03-01) |
-| 5.2 | Conditioning on P | 03c (230 s) → 03d (12 s) | done | FF −10–17 % spiking; residual FF ≈ 1.5, [03-02](#03-02) |
+| 5.2 | Conditioning on P | 03c (160 s) → 03d (8 s) | in figure (Fig 3d–f, S3d–f) | FF −17 % (D), −40 % top coupling decile; CV −1.5 % (A); claim rephrased, [03-02](#03-02) |
 | 5.3 | Gain timescale | 03g (69 s) | done | τ ≈ 8–10 s; PM > V1 (p = 0.0005) |
 | 5.4 | Poisson TF fits | 03e (423 s) → 03f (10 s) | done | Poisson ML > LS held-out; Sigmoid/Softplus best |
 | 6.1 | Hockey stick | 05a, 05b | done | [05-04](#05-04) |
@@ -226,8 +226,8 @@ private input): ρ(FF, γ) ≈ 0.98 for all TFs; response dependence only for th
 Calcium FF can't be read as Poisson-like. Use spiking datasets (B, D, E) for absolute FF, and calcium only for
 relative/coupling effects. State this in Methods.
 
-### 5.2 Conditioning on population rate removes overdispersion
-**Motivation.** The observed mean-variance relationship is largely unconditional and conflates true conditional Poisson variance with variance from rate fluctuations. Removing P-driven variance should bring the Fano factor to about 1.
+### 5.2 Conditioning on population rate reduces overdispersion
+**Motivation.** The observed mean-variance relationship is largely unconditional and conflates true conditional Poisson variance with variance from rate fluctuations. Holding the population rate fixed (conditioning on P) should strongly reduce the Fano factor, and more so for choristers. (It does not need to bring FF to 1: see 03-02.)
 
 **Instructions for Claude Code.**
 1. Compute the Fano factor within P-quantile bins, per stimulus, and compare to the unconditional Fano factor.
@@ -239,10 +239,15 @@ neurons in P; GLM quasi-Poisson dispersion (+P, +drift, +5 shared dims). Conditi
 −4 % Ca; reduction ∝ coupling (ρ 0.6–0.8); ρ(FF, PC) → ≈ 0 (e.g. 0.24 → 0.01).
 
 #### 03-02
-**Residual conditional FF ≈ 1.5 after conditioning on P** · decision needed · Fig 3 · plan 5.2 · `03c → 03d`
+**Residual conditional FF ≈ 1.5 after conditioning on P** · done (2026-12-30) · Fig 3 · plan 5.2 · `03c → 03d`
 
 Conditioning on P lowers FF by 10–17 % (spiking) and 4 % (Ca), and ρ(FF, PC) drops to ≈ 0. The residual FF ≈ 1.5
 is not explained by noise in P, drift or 5 shared dimensions. So the ms claim (FF → ≈ 1) is only partly supported.
+
+**Decision (2026-12-30):** drop the claim that FF → 1. New claim: the Fano factor is strongly reduced by holding
+the population rate fixed (conditioning on P), and more so for choristers (D: median −17 %, −40 % in the top
+coupling decile, −39 % for choristers vs −3 % for weakly coupled, weakly driven units). The residual FF > 1 is
+reported as is (03b: private slow input to each neuron reproduces it).
 
 ### 5.3 Timescale of gain fluctuations
 **Motivation.** The gain fluctuation timescale should match the P timescale. Autocorrelation increases across the hierarchy (consistent with recurrent interactions).
@@ -528,12 +533,13 @@ The ms Fig 5 outline (Fig 6 in figures.md) lists "Feedforward vs feedback neuron
 excludes it. Plan 9.3.
 
 #### fig-03
-**`fig_1.py` and `fig_9.py` do not follow the panel-function pipeline** · open
+**Fig 1 has no generated legend** · open
 
-`fig_1.py` composes panel PDFs written by 01a/01c. `fig_9.py` rasterizes PNGs from 10g into axes, which breaks
-the vector/editable-PDF rule. Neither uses `sharedgain/plots/` functions (the folder is empty). Decide whether
-PDF composition is an accepted alternative to `plot_xxx(ax, data)` and update CLAUDE.md, or migrate the two
-scripts.
+**Decision (2026-12-30):** figures are composed from the panel PDFs of the numbered scripts with
+`compose_pdf_panels`, plus a generated legend (CLAUDE.md, figures.md); `sharedgain/plots/` was removed. `fig_1.py`,
+`fig_3.py` and `fig_s3.py` follow this. `fig_9.py` no longer places PNGs from 10g (2026-12-30: reset to an empty
+scaffold until its panels are made as PDFs). Still open: `fig_1.py` has no legend yet (01a/01c don't save
+`legend_stats.csv`).
 
 #### fig-04
 **The ms has two Figure 1 captions** · open

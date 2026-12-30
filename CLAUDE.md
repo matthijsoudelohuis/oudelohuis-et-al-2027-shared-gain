@@ -163,7 +163,6 @@ paths; `params` no longer has `figdir`/`resultdir`.
   `explorefigs.py`, `params.py`, `fct_data.py`.
 - `sharedgain/fct_stat/` — statistical model code ported from Xia et al. (factor-analysis / affine
   models, PyTorch).
-- `sharedgain/plots/` — promoted, final panel functions, one module per topic (see below).
 - `sharedgain/figlib.py` — publication figure canvas, panel labels, PDF export.
 - `sharedgain/paths.py` — `pipeline_dir`, `output_dir`, `datasets_dir`.
 - `sharedgain/data/` — small static data used by the library (natural-image stimulus set).
@@ -171,8 +170,8 @@ paths; `params` no longer has `figdir`/`resultdir`.
 ## Publication figure pipeline (`1_scripts/99_figures/`)
 
 `1_scripts/99_figures/` produces the final, publication-ready main and supplementary figures. It sits
-on top of the numbered steps (reads their `2_pipeline` results, calls `sharedgain.plots` functions)
-rather than duplicating analysis logic, and writes finished PDFs to `3_output/figures/`
+on top of the numbered steps (composes the panel PDFs they save in `2_pipeline/<script>/out/`) rather than
+duplicating analysis logic, and writes finished PDFs plus their legends to `3_output/figures/`
 (`FIGDIR = output_dir('figures')`).
 
 ### Script naming and separation of concerns
@@ -186,43 +185,32 @@ rather than duplicating analysis logic, and writes finished PDFs to `3_output/fi
   results. No long recomputation here — if it needs the run script's output and that output is
   missing, it should say so rather than silently recomputing.
 - **`fig_<n>.py`** / **`fig_s<n>.py`** — one script per main or supplementary figure of the paper
-  (e.g. `fig_2.py`, `fig_s3.py`). Each script: calls the relevant `ana_xxx` functions for its panels,
-  builds each panel, composes them into a single figure at final print dimensions, adds panel labels,
-  and exports the finished PDF. A figure script should not itself contain long-running computation —
-  that belongs in `run_xxx`/`ana_xxx` upstream.
+  (e.g. `fig_2.py`, `fig_s3.py`). Each script composes the panel PDFs into a single figure at final print
+  dimensions with `compose_pdf_panels` (panel labels included), and writes the figure legend
+  (`Figure_N_legend.md`) from the statistics the numbered scripts saved. A figure script contains no plotting
+  logic and no long-running computation — that belongs in the numbered scripts upstream.
 
-### Panel functions: keep exploration free, promote only once a panel is final
+### Panels and legends: drawn in the numbered scripts, composed in `99_figures/`
 
-Manuscript figures get reorganized across revisions (a panel drawn for a main figure in v1 may
-move to a supplementary figure in v3, or vice versa). To make that a one-line change instead of a
-rewrite, panel-drawing code and figure-composition code stay in different places:
+Manuscript figures get reorganized across revisions (a panel drawn for a main figure in v1 may move to a
+supplementary figure in v3, or vice versa). To make that a one-line change, panels and figures stay separate:
 
-- **Explore freely, unwrapped, in the numbered `#%%` script.** Don't wrap a panel in a function while
-  still developing it — work directly on local variables in the interactive kernel (VSCode
-  Python Interactive / Jupyter), exactly as today. Wrapping too early just adds a function
-  signature you have to keep editing while the plot itself is still changing.
-- **Promote to a function only once the panel is done.** Once a cell produces the panel you want,
-  copy that cell's body into a `plot_xxx(ax, data, **kwargs)` function in a side-effect-free topic
-  module under `sharedgain/plots/` (e.g. `sharedgain/plots/noisecorrelations.py`), analogous to
-  `sharedgain/utils/plot_lib.py`. This module must contain **only function definitions** — no
-  top-level data loading or computation — because `99_figures/fig_*.py` scripts import from it
-  directly; a `#%%` exploration script can't (and shouldn't) be imported, since that would re-run all
-  of its top-level loading code.
-  Keep the function signature narrow and stable: one pre-built data object (DataFrame/array) plus
-  `ax`, not a growing list of loose variables, so later panel reassignment doesn't also force a
-  signature change.
-- **Get interactivity back after promotion with autoreload.** `%load_ext autoreload` +
-  `%autoreload 2` in the interactive kernel picks up edits to `sharedgain/plots/*.py` on the next
-  cell run — no kernel restart — so a promoted panel function can still be tweaked live from the
-  numbered script's `#%%` cells.
-- **`99_figures/fig_<n>.py` only composes:** it creates axes at the desired grid position (via
-  `sharedgain/figlib.py`) and calls the already-promoted `plot_xxx(ax, data)` functions into them —
-  no plotting logic lives in the `fig_*.py` scripts themselves. Moving a panel from one figure to
-  another is then just moving its `plot_xxx(ax, ...)` call from one `fig_*.py` file to another.
-- **Standalone export for PowerPoint/Illustrator during exploration:** save any panel worth keeping
-  as both PDF (vector, editable in Illustrator/Affinity) and PNG (for quick use in slides) via a
-  shared `save_panel(fig, name)` helper in `sharedgain/figlib.py`, independent of whether/where it
-  ends up composed into a final figure.
+- **Each panel is drawn by a numbered `#%%` script** and saved as PDF (vector, editable in
+  Illustrator/Affinity) and PNG (slides) in that script's `2_pipeline/<script>/out/` via `my_savefig`. One panel
+  per file, at the standard panel size (`panel_figsize`). A panel used in more than one figure or dataset is
+  drawn by a small function inside that numbered script (e.g. `plot_spread_vs_mean(dname, ...)` in 03a), called
+  once per dataset.
+- **Statistics for the legend are saved next to the panels**: every script that makes figure panels writes
+  `legend_stats.csv` (columns `tag, key, value`; `save_legend_stats` in `sharedgain/figlib.py`) with the numbers
+  a legend needs: n (neurons/units, sessions, animals, trials), test statistics and p values, medians and
+  effect sizes, fitted slopes.
+- **`99_figures/fig_<n>.py` only composes**: it lists the panel PDFs in reading order, composes them with
+  `compose_pdf_panels` (raises if a panel is missing), then builds the legend from `load_legend_stats(...)` and
+  writes it with `save_legend` to `3_output/figures/Figure_<n>_legend.md`. Moving a panel to another figure is
+  moving one line (and its legend entry) between `fig_*.py` scripts.
+- **Every figure gets a legend**, generated with the figure, in Neuron / Nature Communications style (see
+  `docs/figures.md`, "Figure legends"). Numbers in a legend are never typed by hand: they come from
+  `legend_stats.csv`, so they always match the panels.
 
 ### Print specification (Cell Press / Nature-style guidelines)
 

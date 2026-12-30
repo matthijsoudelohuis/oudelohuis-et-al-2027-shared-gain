@@ -11,11 +11,32 @@ of that draft are Figs 4–9 here. Panel letters are only fixed where a
 the layout is fixed.
 
 **Status per panel:** `todo` (no analysis yet) · `explore` (exists in a numbered script) ·
-`final` (promoted to `sharedgain/plots/`) · `composed` (placed in `fig_*.py`).
-**Current state:** `sharedgain/plots/` is empty, `fig_1.py` composes panel PDFs, `fig_9.py` places two PNGs,
-and all other `fig_*.py` / `fig_s*.py` are empty scaffolds.
+`composed` (panel PDF placed by `fig_*.py`).
+**Current state:** `fig_1.py`, `fig_3.py` and `fig_s3.py` compose panel PDFs (Fig 3 and S3 also write their
+legend); all other `fig_*.py` / `fig_s*.py` are empty scaffolds.
 
 Plan § = section in [to_do.md](to_do.md). Scripts marked *(?)* are a best guess from their names.
+
+## Figure legends (required for every figure)
+
+Every `fig_*.py` writes `3_output/figures/Figure_<n>_legend.md` (`Figure_S<n>_legend.md`) together with the PDF,
+in Neuron (Cell Press) / Nature Communications style:
+
+1. **Title:** one bold sentence that states the finding, not the method, e.g. "**Figure 3 | Shared
+   population-rate fluctuations make single-neuron variability supra-Poisson; …**".
+2. **One entry per panel, in label order** (**a**, **b**, …), in a single paragraph. Each entry says what is
+   plotted (axes, units, what one point or line is), the selection (e.g. top 50 % gOSI), the colour code and
+   reference lines, the summary statistic and error (median, IQR, mean ± s.e.m.), the test and its result (ρ,
+   p value, n), and the key numbers from the panel (e.g. the reduction in the top coupling decile).
+3. **A data and statistics paragraph:** species, area, recording method, stimulus (number of conditions, trials),
+   n neurons/units from n sessions in n animals, and the tests used ("All tests two-sided").
+
+Conventions: p values as "*p* = 0.012" or "*p* = 2 × 10⁻⁶⁶" (`fmt_p`), "*p* < 10⁻³⁰⁰" when the value underflows;
+thousands separators (10,263, `fmt_n`); percentages with one decimal (`fmt_pct`); the same term for the same
+quantity across figures (population coupling, P, choristers). All numbers come from the `legend_stats.csv`
+files of the numbered scripts (`load_legend_stats`), never typed by hand, so a rerun updates the legend. A
+supplementary figure that repeats a main figure for another dataset says so in its title ("Same analyses as
+Fig. 3, …") but still describes each panel with its own numbers.
 
 ---
 
@@ -61,26 +82,27 @@ depends on tuning, coupling and operating point. Three dissociating tests betwee
 ## Figure 3: supra-Poisson variability (overdispersion) from shared gain
 
 Claim: if a neuron's mean rate fluctuates across trials with P, its variability exceeds Poisson. So FF > 1
-only for coupled neurons, highest for high coupling × high response, and conditioning on P removes most of
-it. Model A (additive input → TF, Poisson spiking) reproduces the variance vs mean scatter. Spiking datasets
+only for coupled neurons, highest for high coupling × high response, and holding the population rate fixed
+(conditioning on P) strongly reduces it, more so for choristers. FF does not return to 1 (03-02). Model A (additive input → TF, Poisson spiking) reproduces the variance vs mean scatter. Spiking datasets
 (B, D, E) are primary here, because the calcium mean–variance exponent is ≈ 2 ([03-01](to_do.md#03-01)).
 Kept as a separate figure for now (one figure per concept). It may later merge with Fig 4, since FF and
 noise correlations are the variance and covariance of the same term δr_i ≈ f_i′ γ_i δP.
 
-| Panel | Content | Plan § | Script / source | Status |
-|---|---|---|---|---|
-| a | Schematic: sigmoid TF, same additive input fluctuation γδP at foot / steep / saturation; rate fluctuation ∝ f′; FF ≈ 1 + f′²γ²σ_P²/f | 5.1 | 03h `Schematic_sigmoid_TF_variability` | explore |
-| – | s.d. vs mean, mouse V1 (A_2), top 50 % gOSI: scatter by coupling or 2D density + binned median | 5.1 | 03a `MeanSD_{scatter,density}_A2_V1_welltuned` | explore (pick one version) |
-| – | CV (s.d./mean) vs population coupling, mouse V1 (A_2), all neurons | 5.1 | 03a `CV_vs_coupling_A2_V1` | explore |
-| – | Model: Poisson simulation per TF family reproduces FF vs γ | 5.1 | 03b | explore |
-| – | FF vs P quantile; conditional vs unconditional FF | 5.2 | 03c → 03d | explore, [03-02](to_do.md#03-02) |
-| – | FF reduction vs coupling (largest for choristers) | 5.2 | 03c → 03d | explore |
+Fig 3 uses mouse V1 (calcium, A_2) and the CV, because the calcium Fano factor has units. Fig S3 shows the
+same panels for macaque V1 spiking data (D) with the Fano factor and the Poisson reference. Both are composed
+by `fig_3.py` / `fig_s3.py` from the panel PDFs.
 
-**Fig S3:** variance vs mean in macaque V1 (D), top 50 % gOSI, with the Poisson diagonal (03a
-`MeanVariance_{scatter,density}_D_welltuned`); Fano factor vs population coupling in D (03a `Fano_vs_coupling_D`);
-shuffled-P control; FF vs number of neurons in P; GLM quasi-Poisson dispersion (+P, +drift,
-+5 shared dims); Poisson vs LS TF fits and best TF (03e → 03f); calcium vs spiking mean–var exponent;
-gain timescale per area (03g).
+| Panel | Content | Plan § | Fig 3: mouse V1 (A_2) | Fig S3: macaque V1 (D) | Status |
+|---|---|---|---|---|---|
+| a | Schematic: sigmoid TF, same additive input fluctuation γδP at foot / steep / saturation; FF ≈ 1 + f′²γ²σ_P²/f | 5.1 | 03h `Schematic_sigmoid_TF_variability` | same | composed (PDF) |
+| b | Spread vs mean, top 50 % gOSI, 2D density + binned median | 5.1 | 03a `MeanSD_density_A2_V1_welltuned` (s.d.) | 03a `MeanVariance_density_D_welltuned` (variance, Poisson diagonal) | composed (PDF); scatter versions also exist |
+| c | Variability vs population coupling, all neurons | 5.1 | 03a `CV_vs_coupling_A2_V1` | 03a `Fano_vs_coupling_D` | composed (PDF) |
+| d | Variability over all trials vs within P bins, per neuron | 5.2 | 03d `ConditionalCV_scatter_A2_V1` | 03d `ConditionalFano_scatter_D` | composed (PDF) |
+| e | Reduction by conditioning on P vs coupling, shuffled-P control | 5.2 | 03d `CVReduction_vs_coupling_A2_V1` | 03d `FanoReduction_vs_coupling_D` | composed (PDF), [03-02](to_do.md#03-02) |
+| f | GLM dispersion: stimulus, +P, +drift, +5 shared dims, per coupling tercile | 5.2 | 03d `GLMdispersion_steps_A2_V1` | 03d `GLMdispersion_steps_D` | composed (PDF) |
+
+Not in Fig 3 / S3 for now: coupling × response heatmaps of the reduction and the multi-dataset versions (03d),
+Poisson vs LS TF fits (03e → 03f), gain timescale (03g), dataset B and E versions.
 
 ## Figure 4: heterogeneous gain modulation explains tuning-dependent noise correlations
 
@@ -144,8 +166,8 @@ gain timescale per area (03g).
 
 | Panel | Content | Plan § | Script / source | Status |
 |---|---|---|---|---|
-| a | KNN decoding of image identity vs P | 10.x | 10g `KNN_decoding_ActBins.png` | composed (PNG), see [fig-03](to_do.md#fig-03) |
-| b | KNN decoding vs P × coupling bins | 10.x | 10g `KNN_decoding_ActBins_CouplingBins.png` | composed (PNG) |
+| – | KNN decoding of image identity vs P | 10.x | 10g `KNN_decoding_ActBins` | explore |
+| – | KNN decoding vs P × coupling bins | 10.x | 10g `KNN_decoding_ActBins_CouplingBins` | explore |
 | – | Mult./add. modulation for natural images | 10.1 | 10e | explore |
 | – | Tuning-dependent NC predicted by TF slope × coupling | 10.2 | 10f | explore |
 | – | Cone for natural images | 10.3 | ? | todo |

@@ -42,10 +42,12 @@ def zscore_rows(X):
 
 def binned_fano(R,P,stim_ids,nq=nq):
     """Per neuron: Fano factor within quantile bins of its own P row, per stimulus. R, P: neurons x trials.
-    Returns the conditional Fano factor (pooled within-bin variance / mean, averaged over stimuli) and
-    the Fano factor per P bin (neurons x nq, averaged over stimuli)."""
+    Returns the conditional Fano factor (pooled within-bin variance / mean, averaged over stimuli), the
+    Fano factor per P bin (neurons x nq, averaged over stimuli) and the conditional CV (sqrt of the pooled
+    within-bin variance / mean, averaged over stimuli; for calcium data, where the Fano factor has units)."""
     N           = R.shape[0]
     ff_cond     = np.zeros(N)
+    cv_cond     = np.zeros(N)
     ff_bin      = np.zeros((N,nq))
     nvalid      = np.zeros(N)
     nvalid_bin  = np.zeros((N,nq))
@@ -59,12 +61,13 @@ def binned_fano(R,P,stim_ids,nq=nq):
         mk      = Rk.mean(1)
         ok      = mk>0
         ff_cond[ok]     += v_b[ok].mean(1)/mk[ok]
+        cv_cond[ok]     += np.sqrt(v_b[ok].mean(1))/mk[ok]
         nvalid[ok]      += 1
         okb             = m_b>0
         ff_bin[okb]     += (v_b/np.where(okb,m_b,1))[okb]
         nvalid_bin[okb] += 1
     with np.errstate(invalid='ignore',divide='ignore'):
-        return ff_cond/nvalid, ff_bin/nvalid_bin
+        return ff_cond/nvalid, ff_bin/nvalid_bin, cv_cond/nvalid
 
 def loo_poprate(Z,n,rng):
     """P per neuron from n random other neurons (z-scored mean); n=None: all other neurons."""
@@ -107,18 +110,19 @@ for dname,(fname,countfactor) in datasets.items():
         va          = np.stack([R[:,stim_ids==k].var(1,ddof=1) for k in range(len(oris))],1)
         with np.errstate(invalid='ignore',divide='ignore'):
             fano    = np.nanmean(np.where(mu>0,va/mu,np.nan),1)
+            cv      = np.nanmean(np.where(mu>0,np.sqrt(va)/mu,np.nan),1)
 
         #conditional Fano factor on P (all other neurons), on shuffled P and on P from n neurons:
         P_all           = loo_poprate(Z,None,rng)
-        fano_cond,ffb   = binned_fano(R,P_all,stim_ids)
+        fano_cond,ffb,cv_cond = binned_fano(R,P_all,stim_ids)
         P_shuf          = P_all.copy()
         for k in range(len(oris)):  #shuffle trials within stimulus
             idx = np.where(stim_ids==k)[0]
             P_shuf[:,idx] = P_all[:,rng.permutation(idx)]
-        fano_shuf,_     = binned_fano(R,P_shuf,stim_ids)
+        fano_shuf,_,cv_shuf = binned_fano(R,P_shuf,stim_ids)
         fano_n          = {}
         for n in popsizes[popsizes<N-1]:
-            fano_n[n],_ = binned_fano(R,loo_poprate(Z,n,rng),stim_ids)
+            fano_n[n],_,_ = binned_fano(R,loo_poprate(Z,n,rng),stim_ids)
 
         #GLM dispersion. Shared dimensions: top PCs of the stimulus-residual activity of the other half of
         #the neurons (random split), so a neuron's own activity never enters its regressors.
@@ -138,6 +142,7 @@ for dname,(fname,countfactor) in datasets.items():
         df = pd.DataFrame({'dataset':dname,'session_id':ses.session_id,'neuron':np.arange(N),
                            'pop_coupling':ses.celldata['pop_coupling'].to_numpy(),
                            'maxresp':np.nanmax(mu,1),'fano':fano,'fano_cond':fano_cond,'fano_shuf':fano_shuf,
+                           'cv':cv,'cv_cond':cv_cond,'cv_shuf':cv_shuf,
                            'disp_stim':disp[:,0],'disp_P':disp[:,1],'disp_P_drift':disp[:,2],'disp_P_drift_shared':disp[:,3],
                            'N_session':N})
         for n,v in fano_n.items():
