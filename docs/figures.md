@@ -69,13 +69,16 @@ noise correlations are the variance and covariance of the same term δr_i ≈ f_
 
 | Panel | Content | Plan § | Script / source | Status |
 |---|---|---|---|---|
-| – | Variance vs mean, colored by PC_out; mean–var exponent vs PC_out | 5.1 | 03a | explore |
-| – | FF vs population coupling (spiking datasets) | 5.1 | 03a | explore |
+| a | Schematic: sigmoid TF, same additive input fluctuation γδP at foot / steep / saturation; rate fluctuation ∝ f′; FF ≈ 1 + f′²γ²σ_P²/f | 5.1 | 03h `Schematic_sigmoid_TF_variability` | explore |
+| – | s.d. vs mean, mouse V1 (A_2), top 50 % gOSI: scatter by coupling or 2D density + binned median | 5.1 | 03a `MeanSD_{scatter,density}_A2_V1_welltuned` | explore (pick one version) |
+| – | CV (s.d./mean) vs population coupling, mouse V1 (A_2), all neurons | 5.1 | 03a `CV_vs_coupling_A2_V1` | explore |
 | – | Model: Poisson simulation per TF family reproduces FF vs γ | 5.1 | 03b | explore |
 | – | FF vs P quantile; conditional vs unconditional FF | 5.2 | 03c → 03d | explore, [03-02](to_do.md#03-02) |
 | – | FF reduction vs coupling (largest for choristers) | 5.2 | 03c → 03d | explore |
 
-**Fig S3:** shuffled-P control; FF vs number of neurons in P; GLM quasi-Poisson dispersion (+P, +drift,
+**Fig S3:** variance vs mean in macaque V1 (D), top 50 % gOSI, with the Poisson diagonal (03a
+`MeanVariance_{scatter,density}_D_welltuned`); Fano factor vs population coupling in D (03a `Fano_vs_coupling_D`);
+shuffled-P control; FF vs number of neurons in P; GLM quasi-Poisson dispersion (+P, +drift,
 +5 shared dims); Poisson vs LS TF fits and best TF (03e → 03f); calcium vs spiking mean–var exponent;
 gain timescale per area (03g).
 

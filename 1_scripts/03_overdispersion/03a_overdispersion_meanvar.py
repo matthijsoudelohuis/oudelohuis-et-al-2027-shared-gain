@@ -80,10 +80,13 @@ for dname,(fname,countfactor) in datasets.items():
     for ses in sessions:
         mu,va,stim_ids  = mean_var_per_stim(ses)
         cd              = ses.celldata[['pop_coupling','tuning_var']].copy().reset_index(drop=True)
+        gosi            = ses.celldata['gOSI'].to_numpy() if 'gOSI' in ses.celldata else np.full(len(cd),np.nan)
+        cd['welltuned'] = gosi >= np.nanmedian(gosi)    #top 50% gOSI within the session
         cd['dataset']   = dname
         cd['session_id']= ses.session_id
         with np.errstate(divide='ignore',invalid='ignore'):
             cd['fano']  = np.nanmean(np.where(mu>0,va/mu,np.nan),axis=1)
+            cd['cv']    = np.nanmean(np.where(mu>0,np.sqrt(va)/mu,np.nan),axis=1)
         cd['meanresp']  = np.nanmean(mu,axis=1)
         cd['maxresp']   = np.nanmax(mu,axis=1)
         cd['exponent']  = [meanvar_exponent(mu[i],va[i]) for i in range(len(cd))]
@@ -91,8 +94,9 @@ for dname,(fname,countfactor) in datasets.items():
         if countfactor is not None:
             cd['sigmaG2_nb'] = [gainvar_nb(ses.respmat[i],stim_ids) for i in range(len(cd))]
         celldata_all.append(cd)
-        mv.append((mu,va,np.repeat(cd['pop_coupling'].to_numpy()[:,None],mu.shape[1],axis=1)))
-    meanvar_all[dname] = [np.concatenate([m[j].ravel() for m in mv]) for j in range(3)]
+        mv.append((mu,va,np.repeat(cd['pop_coupling'].to_numpy()[:,None],mu.shape[1],axis=1),
+                   np.repeat(cd['welltuned'].to_numpy()[:,None],mu.shape[1],axis=1)))
+    meanvar_all[dname] = [np.concatenate([m[j].ravel() for m in mv]) for j in range(4)]
     print('%s: %d sessions, %d neurons' % (dname,len(sessions),np.sum([len(s.celldata) for s in sessions])))
 celldata = pd.concat(celldata_all).reset_index(drop=True)
 celldata.to_csv(os.path.join(figdir,'overdispersion_metrics_per_neuron.csv'),index=False)
@@ -116,34 +120,90 @@ for dname in datasets:
     if len(sesr)>=5:
         print('  rho(FF,PC) per session: %.2f +- %.2f, Wilcoxon p=%.2g (n=%d sessions)' % (np.mean(sesr),np.std(sesr)/np.sqrt(len(sesr)),stats.wilcoxon(sesr)[1],len(sesr)))
 
-#%% Figure: variance vs mean (neuron x stimulus, colored by PC) with pooled power-law fit, per dataset
-fig,axes = plt.subplots(1,len(datasets),figsize=panel_figsize(len(datasets),1))
-for ax,dname in zip(axes,datasets):
-    mu,va,pc = meanvar_all[dname]
-    ok      = (mu>0) & (va>0) & np.isfinite(pc)
-    mu,va,pc = mu[ok],va[ok],pc[ok]
-    order   = np.argsort(pc)    #strongly coupled on top
-    xlims   = np.nanpercentile(mu,[0.5,99.5])
-    ylims   = np.nanpercentile(va,[0.5,99.5])
-    lims    = [min(xlims[0],ylims[0]),max(xlims[1],ylims[1])]
-    sc      = ax.scatter(mu[order],va[order],c=pc[order],s=0.5,cmap='viridis',linewidth=0,rasterized=True,
-                         vmin=np.percentile(pc,5),vmax=np.percentile(pc,95))
-    a,b     = np.polyfit(np.log10(mu),np.log10(va),1)[::-1]
-    xfit    = np.logspace(np.log10(xlims[0]),np.log10(xlims[1]),50)
-    ax.plot(xfit,10**a*xfit**b,'k--',lw=0.75,label='var = %.2f mean$^{%.2f}$' % (10**a,b))
-    if datasets[dname][1] is not None:
-        ax.plot(lims,lims,color='grey',lw=0.5,ls=':',label='Poisson')
-    ax.set_xscale('log'); ax.set_yscale('log')
-    ax.set_xlim(xlims); ax.set_ylim(ylims)
-    ax.set_xlabel('Mean' + (' (spikes)' if datasets[dname][1] is not None else ' (a.u.)'))
-    ax.set_title(dname,fontsize=7)
+#%% Figures: spread vs mean per neuron x stimulus, well-tuned neurons only (top 50% gOSI per session).
+# Equal log axes so the diagonal is at 45 deg. Two versions each: scatter colored by population coupling, and
+# 2D density with the median per log-spaced bin of the mean.
+# - Mouse V1 (A_2), s.d. vs mean: diagonal s.d. = mean (CV = 1); slope 1 is what pure multiplicative gain
+#   predicts, Poisson-like noise gives 0.5. Calcium is in a.u., so only the slope is interpretable. (Fig 3)
+# - Macaque V1 (D), variance vs mean: spike counts, so the diagonal var = mean is the Poisson prediction and
+#   points above it are overdispersed. (Fig S3)
+def plot_spread_vs_mean(dname,quantity,title,units,savename):
+    mu,va,pc,wt = meanvar_all[dname]
+    ok          = (mu>0) & (va>0) & np.isfinite(pc) & wt.astype(bool)
+    mu,va,pc    = mu[ok],va[ok],pc[ok]
+    y           = np.sqrt(va) if quantity=='sd' else va
+    ylabel      = 's.d.' if quantity=='sd' else 'Variance'
+    difflabel   = 's.d. = mean' if quantity=='sd' else 'var = mean (Poisson)'
+    lims        = [min(np.percentile(mu,0.5),np.percentile(y,0.5)),max(np.percentile(mu,99.5),np.percentile(y,99.5))]
+    a,b         = np.polyfit(np.log10(mu),np.log10(y),1)[::-1]
+    xfit        = np.logspace(np.log10(lims[0]),np.log10(lims[1]),50)
+    print('%s, well-tuned neurons: %d neuron x stimulus points, %s = %.2f mean^%.2f, median %s/mean %.2f' % (
+          dname,len(mu),ylabel,10**a,b,ylabel,np.median(y/mu)))
+    for version in ['scatter','density']:
+        fig,ax = plt.subplots(1,1,figsize=panel_figsize(1,1))
+        if version=='scatter':
+            order   = np.random.default_rng(0).permutation(len(pc))    #random draw order, no coupling on top
+            sc      = ax.scatter(mu[order],y[order],c=pc[order],s=0.5 if len(mu)>20000 else 2,alpha=0.5,
+                                 cmap='viridis',linewidth=0,rasterized=True,
+                                 vmin=np.percentile(pc,5),vmax=np.percentile(pc,95))
+            cb      = fig.colorbar(sc,ax=ax,fraction=0.05)
+            cb.set_label('Pop. coupling',fontsize=6)
+            lw_diag = 1.25
+        else:
+            hb      = ax.hexbin(mu,y,xscale='log',yscale='log',gridsize=50 if len(mu)>20000 else 30,bins='log',
+                                mincnt=1,cmap='Blues',extent=np.log10([lims[0],lims[1],lims[0],lims[1]]),
+                                linewidths=0,rasterized=True)
+            cb      = fig.colorbar(hb,ax=ax,fraction=0.05)
+            cb.set_label('Count',fontsize=6)
+            #binned estimator: median per log-spaced bin of the mean
+            edges   = np.logspace(np.log10(lims[0]),np.log10(lims[1]),16)
+            ibin    = np.digitize(mu,edges)-1
+            xb      = np.sqrt(edges[:-1]*edges[1:])
+            yb      = np.array([np.median(y[ibin==k]) if np.sum(ibin==k)>=20 else np.nan for k in range(len(xb))])
+            ax.plot(xb,yb,'o-',color='tab:red',ms=2,lw=1,label='median per bin')
+            lw_diag = 0.625
+        ax.plot(lims,lims,color='k',lw=lw_diag,label=difflabel)
+        ax.plot(xfit,10**a*xfit**b,color='tab:orange',ls='--',lw=1,label='fit: slope %.2f' % b)
+        ax.set_xscale('log'); ax.set_yscale('log')
+        ax.set_xlim(lims); ax.set_ylim(lims); ax.set_aspect('equal')
+        ax.set_xlabel('Mean (%s)' % units); ax.set_ylabel('%s (%s)' % (ylabel,units if quantity=='sd' else units+'$^2$'))
+        ax.set_title(title,fontsize=7)
+        ax.legend(frameon=False,fontsize=5,loc='upper left' if quantity=='sd' else 'lower right')
+        sns.despine(ax=ax,top=True,right=True,offset=3)
+        plt.tight_layout()
+        my_savefig(fig,figdir,'%s_%s' % (savename.split('_',1)[0]+'_'+version,savename.split('_',1)[1]))
+
+plot_spread_vs_mean('Mouse V1 (Ca2+)','sd','Mouse V1, top 50% gOSI','a.u.','MeanSD_A2_V1_welltuned')
+plot_spread_vs_mean('Macaque V1 (D)','var','Macaque V1 (D), top 50% gOSI','spikes','MeanVariance_D_welltuned')
+
+#%% Figures: variability vs population coupling per neuron, all neurons. Mouse V1 (A_2): CV = s.d./mean
+# (calcium a.u., so CV instead of the Fano factor; Fig 3). Macaque V1 (D): Fano factor of spike counts, with the
+# Poisson line FF = 1 (Fig S3). Per-neuron values (mean over stimuli), median and IQR per coupling decile.
+def plot_variability_vs_coupling(dname,metric,ylabel,title,savename,poisson=False):
+    cd      = celldata[celldata['dataset']==dname].dropna(subset=[metric,'pop_coupling'])
+    x,y     = cd['pop_coupling'].to_numpy(),cd[metric].to_numpy()
+    r,pval  = stats.spearmanr(x,y)
+    q       = pd.qcut(pd.Series(x).rank(method='first'),10,labels=False).to_numpy()
+    xb      = np.array([np.median(x[q==k]) for k in range(10)])
+    yb      = np.array([np.median(y[q==k]) for k in range(10)])
+    lo,hi   = [np.array([np.percentile(y[q==k],p) for k in range(10)]) for p in (25,75)]
+    print('%s: %s vs coupling, n=%d neurons, Spearman rho=%.2f (p=%.1g)' % (dname,metric,len(x),r,pval))
+    fig,ax  = plt.subplots(1,1,figsize=panel_figsize(1,1))
+    ax.scatter(x,y,s=0.5 if len(x)>2000 else 2,color='grey',alpha=0.3,linewidth=0,rasterized=True)
+    ax.fill_between(xb,lo,hi,color='tab:red',alpha=0.2,lw=0)
+    ax.plot(xb,yb,'o-',color='tab:red',ms=2,lw=1,label='median per decile')
+    if poisson:
+        ax.axhline(1,color='k',lw=0.625,label='Poisson (FF = 1)')
+    ax.set_ylim(np.percentile(y,[0.5,99.5]) * np.array([0.9,1.1]))
+    ax.set_xlabel('Population coupling'); ax.set_ylabel(ylabel)
+    ax.set_title('%s\n' % title + r'$\rho$ = %.2f, p = %.1g, n = %d' % (r,pval,len(x)),fontsize=6)
     ax.legend(frameon=False,fontsize=5,loc='upper left')
-axes[0].set_ylabel('Variance')
-cb = fig.colorbar(sc,ax=axes[-1],fraction=0.05)
-cb.set_label('Pop. coupling',fontsize=6)
-sns.despine(fig=fig,top=True,right=True,offset=3)
-plt.tight_layout()
-my_savefig(fig,figdir,'MeanVariance_scatter_datasets')
+    sns.despine(ax=ax,top=True,right=True,offset=3)
+    plt.tight_layout()
+    my_savefig(fig,figdir,savename)
+
+plot_variability_vs_coupling('Mouse V1 (Ca2+)','cv','CV (s.d./mean)','Mouse V1','CV_vs_coupling_A2_V1')
+plot_variability_vs_coupling('Macaque V1 (D)','fano','Fano factor','Macaque V1 (D)','Fano_vs_coupling_D',poisson=True)
 
 #%% Figure: Fano factor, mean-variance exponent and gain variance vs population coupling (binned, per dataset)
 metrics         = {'fano':'Fano factor','exponent':'Mean-var. exponent','sigmaG2':r'Gain var. $\sigma_G^2$'}
