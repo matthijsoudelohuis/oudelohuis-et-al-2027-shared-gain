@@ -20,6 +20,8 @@ what was decided and why; strike through the row in the table).
 | ~~[03-02](#03-02)~~ | ~~Residual conditional FF ≈ 1.5~~ | done | 5.2 | 3 |
 | [fig-02](#fig-02) | FF/FB projection neurons: Fig 6 or NOT IN? | decision needed | figures | 6 |
 | [03-01](#03-01) | Calcium mean–var exponent ≈ 2 | open | 5.1 | 3 |
+| [03-03](#03-03) | Per-neuron FF predicted from fitted γ and TF | open | 5.4 | 3 |
+| [03-04](#03-04) | Mean–variance curve per neuron (FF alone not enough) | open | 5.1 | 3 |
 | [02-01](#02-01) | Power-law exponent at upper bound | open | 2.3 | 2 |
 | [05-04](#05-04) | Output noise in 05b; OSI not skewed | open | 6.1 | 4 |
 | [ms-01](#ms-01) | Negative-γ neurons | open | 6.2 | 4, 8 |
@@ -220,11 +222,26 @@ Either widen the bound, reparametrize, or report it as "not estimable" (plan 2.3
 0.27 Ca; highest for high coupling × high response. Model (Poisson simulation, σ_P calibrated to median FF ≈ 2,
 private input): ρ(FF, γ) ≈ 0.98 for all TFs; response dependence only for the expansive (Exp) TF.
 
+**Result (2026-12-30, 03a without E):** mean × coupling maps (Fig 3d / S3d). At a matched response level,
+variability rises with coupling: ρ(CV, PC) within mean bins median 0.20, positive in 10/10 bins (A); ρ(FF, PC)
+median 0.25, 5/6 bins (D). D: FF 1.13 at low mean/low PC → 3.22 at high/high. A: CV peaks at intermediate mean
+(≈ 0.05–0.1 a.u.) and is lowest for strongly driven, weakly coupled neurons (0.78), as expected from s.d. ∝ mean^0.91.
+
 #### 03-01
 **Calcium mean–variance exponent ≈ 2** · open · Fig 3 · plan 5.1 · `03a`
 
 Calcium FF can't be read as Poisson-like. Use spiking datasets (B, D, E) for absolute FF, and calcium only for
 relative/coupling effects. State this in Methods.
+
+#### 03-04
+**Show the mean–variance curve per neuron: a single Fano factor is not enough** · open · Fig 3 / S3 · plan 5.1 · `03a`
+
+Charles et al. 2018 (Neural Comput 30:1012) argue that one FF per neuron, or even the pooled mean–variance curve,
+does not characterise variability: the TF shape sets how FF changes with the mean (exponential: variance ∝
+mean²; rectified square: constant FF; concave: falling FF). 03a pools all neurons. To do: per neuron, the
+variance vs mean across the 12–16 stimuli (spiking: D, B; calcium: s.d. vs mean), with example neurons and the
+distribution of per-neuron slopes (log variance vs log mean), split by coupling, and compared with the curves the
+fitted TF + γP predicts (03b / 03-03).
 
 ### 5.2 Conditioning on population rate reduces overdispersion
 **Motivation.** The observed mean-variance relationship is largely unconditional and conflates true conditional Poisson variance with variance from rate fluctuations. Holding the population rate fixed (conditioning on P) should strongly reduce the Fano factor, and more so for choristers. (It does not need to bring FF to 1: see 03-02.)
@@ -237,6 +254,12 @@ relative/coupling effects. State this in Methods.
 **Result (2026-12-15, 03c ~230 s → 03d 12 s):** leave-one-out P, deciles; shuffled-P control; FF vs number of
 neurons in P; GLM quasi-Poisson dispersion (+P, +drift, +5 shared dims). Conditioning on P: FF −10–17 % spiking,
 −4 % Ca; reduction ∝ coupling (ρ 0.6–0.8); ρ(FF, PC) → ≈ 0 (e.g. 0.24 → 0.01).
+
+**Result (2026-12-30, 03i 2 min, test subset: D monkey1 all 106 units; A one session, 300 neurons):** item 2,
+residuals around a fitted TF f(θ_k + γP + b), 2-fold cross-validated. Reproduces binning by P: D FF reduction
+16 % (bins) vs 20 % (Softplus/Sigmoid, Poisson ML; 30 → 34 % in the top coupling tercile), linear-additive only
+11 %, free P slope per stimulus 22 %. A: CV reductions ≤ 4 % (top tercile) for all models. Same conclusion as
+binning, so not in the figures and not run on all data.
 
 #### 03-02
 **Residual conditional FF ≈ 1.5 after conditioning on P** · done (2026-12-30) · Fig 3 · plan 5.2 · `03c → 03d`
@@ -266,6 +289,14 @@ reported as is (03b: private slow input to each neuron reproduces it).
 
 **Result (2026-12-15, 03e 423 s → 03f 10 s):** Poisson ML beats LS on held-out data (2-fold CV deviance);
 Sigmoid/Softplus best; Exp best for 4–13 %; ρ(γ_Exp, PC) 0.64–0.85.
+
+#### 03-03
+**Predict each neuron's Fano factor from its fitted γ and TF** · open · Fig 3 / S3 · plan 5.4 · `03e → 03f`
+
+Most direct test of the framework: FF_pred = 1 + f′(u)²γ²σ_P²/f(u), per neuron × stimulus from the Poisson TF fit,
+against the measured FF and against its reduction when conditioning on P (03c). So far only ρ(FF, PC) is shown.
+03e stores only the deviances and γ_Exp: it also needs to save θ_k, γ, b and the shape parameter per family
+(also gives the distribution of fitted power-law exponents across neurons, cf. Charles et al. 2018).
 
 ---
 

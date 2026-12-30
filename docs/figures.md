@@ -97,9 +97,10 @@ by `fig_3.py` / `fig_s3.py` from the panel PDFs.
 | a | Schematic: sigmoid TF, same additive input fluctuation γδP at foot / steep / saturation; FF ≈ 1 + f′²γ²σ_P²/f | 5.1 | 03h `Schematic_sigmoid_TF_variability` | same | composed (PDF) |
 | b | Spread vs mean, top 50 % gOSI, 2D density + binned median | 5.1 | 03a `MeanSD_density_A2_V1_welltuned` (s.d.) | 03a `MeanVariance_density_D_welltuned` (variance, Poisson diagonal) | composed (PDF); scatter versions also exist |
 | c | Variability vs population coupling, all neurons | 5.1 | 03a `CV_vs_coupling_A2_V1` | 03a `Fano_vs_coupling_D` | composed (PDF) |
-| d | Variability over all trials vs within P bins, per neuron | 5.2 | 03d `ConditionalCV_scatter_A2_V1` | 03d `ConditionalFano_scatter_D` | composed (PDF) |
-| e | Reduction by conditioning on P vs coupling, shuffled-P control | 5.2 | 03d `CVReduction_vs_coupling_A2_V1` | 03d `FanoReduction_vs_coupling_D` | composed (PDF), [03-02](to_do.md#03-02) |
-| f | GLM dispersion: stimulus, +P, +drift, +5 shared dims, per coupling tercile | 5.2 | 03d `GLMdispersion_steps_A2_V1` | 03d `GLMdispersion_steps_D` | composed (PDF) |
+| d | Median variability per bin of mean response (log-spaced) × coupling, all neurons, clipped to 1st–99th pct, magma | 5.1 | 03a `CV_mean_x_coupling_A2_V1` | 03a `Fano_mean_x_coupling_D` | composed (PDF) |
+| e | Variability over all trials vs within P bins, per neuron | 5.2 | 03d `ConditionalCV_scatter_A2_V1` | 03d `ConditionalFano_scatter_D` | composed (PDF) |
+| f | Reduction by conditioning on P vs coupling, shuffled-P control | 5.2 | 03d `CVReduction_vs_coupling_A2_V1` | 03d `FanoReduction_vs_coupling_D` | composed (PDF), [03-02](to_do.md#03-02) |
+| g | GLM dispersion: stimulus, +P, +drift, +5 shared dims, per coupling tercile | 5.2 | 03d `GLMdispersion_steps_A2_V1` | 03d `GLMdispersion_steps_D` | composed (PDF) |
 
 Not in Fig 3 / S3 for now: coupling × response heatmaps of the reduction and the multi-dataset versions (03d),
 Poisson vs LS TF fits (03e → 03f), gain timescale (03g), dataset B and E versions.

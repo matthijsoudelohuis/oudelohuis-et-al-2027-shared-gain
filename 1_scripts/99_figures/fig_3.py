@@ -1,8 +1,8 @@
 """
 Publication Figure 3: supra-Poisson variability (overdispersion) follows from additive population input to a
 nonlinear transfer function, in mouse V1 (calcium, dataset A_2).
-Composes the panel PDFs made by 03h_schematic_TF_variability (a), 03a_overdispersion_meanvar (b, c) and
-03d_ana_overdispersion_conditional (d-f) at native print size; to update a panel, re-run that script, then this
+Composes the panel PDFs made by 03h_schematic_TF_variability (a), 03a_overdispersion_meanvar (b-d) and
+03d_ana_overdispersion_conditional (e-g) at native print size; to update a panel, re-run that script, then this
 one. Mouse V1 uses the CV (s.d./mean), because the calcium Fano factor has units.
 Same panels as Fig S3 (macaque V1, dataset D).
 """
@@ -22,9 +22,10 @@ rows = [
     [('a', os.path.join(dir_03h, 'Schematic_sigmoid_TF_variability.pdf')),
      ('b', os.path.join(dir_03a, 'MeanSD_density_A2_V1_welltuned.pdf')),
      ('c', os.path.join(dir_03a, 'CV_vs_coupling_A2_V1.pdf'))],
-    [('d', os.path.join(dir_03d, 'ConditionalCV_scatter_A2_V1.pdf')),
-     ('e', os.path.join(dir_03d, 'CVReduction_vs_coupling_A2_V1.pdf')),
-     ('f', os.path.join(dir_03d, 'GLMdispersion_steps_A2_V1.pdf'))],
+    [('d', os.path.join(dir_03a, 'CV_mean_x_coupling_A2_V1.pdf')),
+     ('e', os.path.join(dir_03d, 'ConditionalCV_scatter_A2_V1.pdf')),
+     ('f', os.path.join(dir_03d, 'CVReduction_vs_coupling_A2_V1.pdf'))],
+    [('g', os.path.join(dir_03d, 'GLMdispersion_steps_A2_V1.pdf'))],
 ]
 
 #%% Check that all panels exist, then compose and save the figure:
@@ -59,11 +60,17 @@ Grey, individual neurons; red, median per coupling decile; shading, interquartil
 {fmt_p(st['coupling_rho_session_p'])}, Wilcoxon signed-rank test against 0). Median CV
 {st['coupling_median_lowdecile']:.2f} in the lowest and {st['coupling_median_highdecile']:.2f} in the highest
 coupling decile.
-**d**, CV across all trials of a stimulus versus CV within deciles of the population rate P (CV | P), per neuron,
+**d**, Median CV per bin of the mean response (log-spaced) and of population coupling (deciles), per neuron ×
+stimulus, all neurons (mean and coupling clipped to their 1st–99th percentile; n = {fmt_n(st['meanxpc_n_points'])}
+pairs; empty bins, < 20 pairs). At a matched response level, the CV increases with coupling: Spearman
+ρ(CV, coupling) within each bin of the mean, median {st['meanxpc_rho_within_median']:.2f} (range
+{st['meanxpc_rho_within_min']:.2f} to {st['meanxpc_rho_within_max']:.2f}; positive in
+{st['meanxpc_rho_within_npos']:.0f} of {st['meanxpc_rho_within_nbins']:.0f} bins).
+**e**, CV across all trials of a stimulus versus CV within deciles of the population rate P (CV | P), per neuron,
 coloured by population coupling. P is the mean z-scored activity of all other simultaneously recorded neurons on
 each trial (the neuron itself left out). Black, identity. Median CV {st['cond_median_all']:.2f} →
 {st['cond_median_P']:.2f} ({fmt_p(st['cond_wilcoxon_p'])}, Wilcoxon signed-rank test, n = {fmt_n(st['cond_n_neurons'])}).
-**e**, Fractional reduction of the CV by conditioning on P (1 − CV | P / CV) versus population coupling. Red,
+**f**, Fractional reduction of the CV by conditioning on P (1 − CV | P / CV) versus population coupling. Red,
 median per coupling decile; shading, IQR; grey dashed, P shuffled across trials within each stimulus. The
 reduction increases with coupling (Spearman ρ = {st['red_rho']:.2f}, {fmt_p(st['red_p'])}; per session
 ρ = {st['red_rho_session_mean']:.2f} ± {st['red_rho_session_sem']:.2f}, n = {st['red_n_sessions']:.0f} sessions,
@@ -72,7 +79,7 @@ reduction increases with coupling (Spearman ρ = {st['red_rho']:.2f}, {fmt_p(st[
 shuffled P {pct(st['red_median_shuf'])}, {fmt_p(st['red_vs_shuf_p'])}). Choristers (top tercile of both coupling
 and response level within a session): {pct(st['red_choristers'])}, versus {pct(st['red_lowlow'])} for weakly
 coupled, weakly driven neurons. A fractional reduction of the CV is about half that of the variance.
-**f**, Dispersion of per-neuron quasi-Poisson generalized linear models (log link; responses scaled to unit mean)
+**g**, Dispersion of per-neuron quasi-Poisson generalized linear models (log link; responses scaled to unit mean)
 with stimulus identity only, then successively adding P, slow drift (cubic polynomial of time in the session) and
 five further shared dimensions (top principal components of the stimulus-residual activity of a disjoint random
 half of the neurons). Median per coupling tercile (within session). Adding P lowers the dispersion of

@@ -1,8 +1,8 @@
 """
 Supplementary Figure S3, supports Figure 3: the same overdispersion panels in macaque V1 spiking data
 (dataset D, Smith & Kohn), with the Fano factor and the Poisson reference.
-Composes the panel PDFs made by 03h_schematic_TF_variability (a), 03a_overdispersion_meanvar (b, c) and
-03d_ana_overdispersion_conditional (d-f) at native print size; to update a panel, re-run that script, then this
+Composes the panel PDFs made by 03h_schematic_TF_variability (a), 03a_overdispersion_meanvar (b-d) and
+03d_ana_overdispersion_conditional (e-g) at native print size; to update a panel, re-run that script, then this
 one. Same panels as Fig 3 (mouse V1, dataset A_2).
 """
 
@@ -21,9 +21,10 @@ rows = [
     [('a', os.path.join(dir_03h, 'Schematic_sigmoid_TF_variability.pdf')),
      ('b', os.path.join(dir_03a, 'MeanVariance_density_D_welltuned.pdf')),
      ('c', os.path.join(dir_03a, 'Fano_vs_coupling_D.pdf'))],
-    [('d', os.path.join(dir_03d, 'ConditionalFano_scatter_D.pdf')),
-     ('e', os.path.join(dir_03d, 'FanoReduction_vs_coupling_D.pdf')),
-     ('f', os.path.join(dir_03d, 'GLMdispersion_steps_D.pdf'))],
+    [('d', os.path.join(dir_03a, 'Fano_mean_x_coupling_D.pdf')),
+     ('e', os.path.join(dir_03d, 'ConditionalFano_scatter_D.pdf')),
+     ('f', os.path.join(dir_03d, 'FanoReduction_vs_coupling_D.pdf'))],
+    [('g', os.path.join(dir_03d, 'GLMdispersion_steps_D.pdf'))],
 ]
 
 #%% Check that all panels exist, then compose and save the figure:
@@ -53,19 +54,25 @@ orientations) versus population coupling, all units (n = {fmt_n(st['coupling_n_n
 units; red, median per coupling decile; shading, IQR; black, Poisson. Spearman ρ = {st['coupling_rho']:.2f},
 {fmt_p(st['coupling_p'])}. Median FF {st['coupling_median_lowdecile']:.2f} in the lowest and
 {st['coupling_median_highdecile']:.2f} in the highest coupling decile.
-**d**, FF across all trials of a stimulus versus FF within deciles of the population rate P (FF | P), per unit,
+**d**, Median FF per bin of the mean response (log-spaced) and of population coupling (sextiles), per unit ×
+stimulus, all units (mean and coupling clipped to their 1st–99th percentile; n = {fmt_n(st['meanxpc_n_points'])}
+pairs; empty bins, < 20 pairs). At a matched response level, the FF increases with coupling: Spearman
+ρ(FF, coupling) within each bin of the mean, median {st['meanxpc_rho_within_median']:.2f} (range
+{st['meanxpc_rho_within_min']:.2f} to {st['meanxpc_rho_within_max']:.2f}; positive in
+{st['meanxpc_rho_within_npos']:.0f} of {st['meanxpc_rho_within_nbins']:.0f} bins).
+**e**, FF across all trials of a stimulus versus FF within deciles of the population rate P (FF | P), per unit,
 coloured by population coupling. P is the mean z-scored activity of all other simultaneously recorded units on each
 trial (the unit itself left out). Black, identity; grey dashed, Poisson. Median FF {st['cond_median_all']:.2f} →
 {st['cond_median_P']:.2f} ({fmt_p(st['cond_wilcoxon_p'])}, Wilcoxon signed-rank test, n = {fmt_n(st['cond_n_neurons'])});
 {pct(st['cond_frac_above1_P'])} of units remain above 1 after conditioning.
-**e**, Fractional reduction of the FF by conditioning on P (1 − FF | P / FF) versus population coupling. Red, median
+**f**, Fractional reduction of the FF by conditioning on P (1 − FF | P / FF) versus population coupling. Red, median
 per coupling decile; shading, IQR; grey dashed, P shuffled across trials within each stimulus. The reduction
 increases with coupling (Spearman ρ = {st['red_rho']:.2f}, {fmt_p(st['red_p'])}), from
 {pct(st['red_median_bottomdecile'])} in the lowest to {pct(st['red_median_topdecile'])} in the highest coupling
 decile (median over all units {pct(st['red_median'])}; shuffled P {pct(st['red_median_shuf'])},
 {fmt_p(st['red_vs_shuf_p'])}). Choristers (top tercile of both coupling and response level within a session):
 {pct(st['red_choristers'])}, versus {pct(st['red_lowlow'])} for weakly coupled, weakly driven units.
-**f**, Dispersion of per-unit Poisson generalized linear models (log link) with stimulus identity only, then
+**g**, Dispersion of per-unit Poisson generalized linear models (log link) with stimulus identity only, then
 successively adding P, slow drift (cubic polynomial of time in the session) and five further shared dimensions
 (top principal components of the stimulus-residual activity of a disjoint random half of the units). Median per
 coupling tercile (within session); dotted, Poisson. Adding P lowers the dispersion of high-coupling units from

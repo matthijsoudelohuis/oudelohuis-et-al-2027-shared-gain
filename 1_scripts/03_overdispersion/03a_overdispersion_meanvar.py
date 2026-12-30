@@ -10,6 +10,7 @@ and response level (choristers: strongly coupled and strongly driven neurons).
 import os
 import numpy as np
 import pandas as pd
+import matplotlib
 import matplotlib.pyplot as plt
 import seaborn as sns
 from scipy import stats
@@ -223,6 +224,61 @@ def plot_variability_vs_coupling(dname,metric,ylabel,title,savename,poisson=Fals
 
 plot_variability_vs_coupling('Mouse V1 (Ca2+)','cv','CV (s.d./mean)','Mouse V1','CV_vs_coupling_A2_V1')
 plot_variability_vs_coupling('Macaque V1 (D)','fano','Fano factor','Macaque V1 (D)','Fano_vs_coupling_D',poisson=True)
+
+#%% Figures: variability as a function of both response level and population coupling. Per neuron x stimulus
+# (all neurons): log-spaced bins of the mean response (x) and quantile bins of population coupling (y); color =
+# median CV (mouse V1, A_2) or Fano factor (macaque V1, D) per bin. Mean and coupling are clipped to their 1st-99th
+# percentile first, so the outer bins do not stretch over the sparse tails. Bins with < 20 points are left empty.
+# Prediction: highest for strongly driven, strongly coupled neurons (choristers).
+def plot_variability_by_mean_coupling(dname,quantity,label,title,units,savename,nbins=10):
+    mu,va,pc,wt = meanvar_all[dname]
+    ok          = (mu>0) & (va>0) & np.isfinite(pc)
+    mu,va,pc    = mu[ok],va[ok],pc[ok]
+    mlo,mhi     = np.percentile(mu,[1,99])
+    plo,phi     = np.percentile(pc,[1,99])
+    inr         = (mu>=mlo) & (mu<=mhi) & (pc>=plo) & (pc<=phi)
+    mu,va,pc    = mu[inr],va[inr],pc[inr]
+    z           = np.sqrt(va)/mu if quantity=='cv' else va/mu
+    xedges      = np.geomspace(mlo,mhi,nbins+1)
+    yedges      = np.quantile(pc,np.linspace(0,1,nbins+1))
+    ix          = np.clip(np.searchsorted(xedges,mu,side='right')-1,0,nbins-1)
+    iy          = np.clip(np.searchsorted(yedges,pc,side='right')-1,0,nbins-1)
+    M           = np.full((nbins,nbins),np.nan)    #rows: coupling bins, columns: mean bins
+    for i in range(nbins):
+        for j in range(nbins):
+            sel = (iy==i) & (ix==j)
+            if np.sum(sel)>=20:
+                M[i,j] = np.median(z[sel])
+    print('%s: %s by mean x coupling (%d x %d bins, %d points in 1-99th pct): low mean & low coupling %.2f, high mean & high coupling %.2f, high mean & low coupling %.2f' % (
+          dname,quantity,nbins,nbins,len(z),M[0,0],M[-1,-1],M[0,-1]))
+    #coupling dependence at matched response level: Spearman rho(variability, coupling) within each mean bin
+    rho_col = np.array([stats.spearmanr(pc[ix==j],z[ix==j])[0] for j in range(nbins) if np.sum(ix==j)>=50])
+    print('   within mean bins: rho(%s, coupling) median %.2f (range %.2f to %.2f), %d of %d bins positive' % (
+          quantity,np.median(rho_col),rho_col.min(),rho_col.max(),np.sum(rho_col>0),len(rho_col)))
+    tag = legend_tags[dname]
+    legend_rows.extend([(tag,'meanxpc_rho_within_median',np.median(rho_col)),(tag,'meanxpc_rho_within_min',rho_col.min()),
+                        (tag,'meanxpc_rho_within_max',rho_col.max()),(tag,'meanxpc_rho_within_npos',np.sum(rho_col>0)),
+                        (tag,'meanxpc_rho_within_nbins',len(rho_col))])
+    legend_rows.extend([(tag,'meanxpc_n_points',len(z)),(tag,'meanxpc_nbins',nbins),
+                        (tag,'meanxpc_lowlow',M[0,0]),(tag,'meanxpc_highhigh',M[-1,-1]),
+                        (tag,'meanxpc_lowmean_highpc',M[-1,0]),(tag,'meanxpc_highmean_lowpc',M[0,-1])])
+    fig,ax  = plt.subplots(1,1,figsize=panel_figsize(1,1))
+    qm      = ax.pcolormesh(xedges,yedges,M,cmap='magma',shading='flat',rasterized=True)
+    ax.set_xscale('log')
+    subs    = (1,2,5) if np.log10(mhi/mlo)<2 else (1,)   #labelled ticks at 1-2-5 when the range spans < 2 decades
+    ax.xaxis.set_major_locator(matplotlib.ticker.LogLocator(base=10,subs=subs))
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v,_: '%g' % v))
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.set_xlabel('Mean response (%s)' % units); ax.set_ylabel('Population coupling')
+    ax.set_title(title,fontsize=7)
+    cb      = fig.colorbar(qm,ax=ax,fraction=0.05)
+    cb.set_label(label,fontsize=6)
+    sns.despine(ax=ax,top=True,right=True,offset=3)
+    plt.tight_layout()
+    my_savefig(fig,figdir,savename)
+
+plot_variability_by_mean_coupling('Mouse V1 (Ca2+)','cv','CV (s.d./mean)','Mouse V1','a.u.','CV_mean_x_coupling_A2_V1',nbins=10)
+plot_variability_by_mean_coupling('Macaque V1 (D)','fano','Fano factor','Macaque V1 (D)','spikes','Fano_mean_x_coupling_D',nbins=6)
 
 #%% Save the statistics for the figure legends (read by 99_figures/fig_3.py and fig_s3.py):
 for dname,tag in legend_tags.items():
