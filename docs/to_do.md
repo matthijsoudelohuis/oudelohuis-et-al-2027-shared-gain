@@ -135,7 +135,6 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
 ## 08 Species (Fig 7, S7)
 - **08-01** The macaque pairwise test (08d, Fig 7d) has the same limit as the mouse (05-05): coupling × f′ beats coupling alone in
   8/8 sessions (r 0.56 → 0.73), but a multiplicative gain is nearly as good (0.71; f′ higher in 8/8). Decide together with 05-05.
-- Number of monkeys in dataset B is not stated in the repo: look it up and add it to the legends of Figs 7 and S7.
 - Mouse vs monkey, rate vs gain effect *(plan 1.2; 04b)*: mean-rate change with P vs gain change (normalized
   slope vs P quantile) in mouse calcium, Allen Neuropixels and macaque; gain scaling in both species.
 
@@ -144,12 +143,6 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
   with P only below 1/3 of the maximum response (sigmoid) or for a power law with p > 2; with variance ∝ mean² (about what the
   calcium data show, 03-01) and no noise floor a sigmoid never gains. So predict ΔI_F with the variance measured at each P, not
   the mean response as noise (as 09g does for the measured information).
-- **09-03** Negatively coupled neurons (3%, 310 neurons in A_2) do not reliably lose information at high P (09g, Fig 8k): p = 0.77
-  across 10 sessions, bootstrap interval of the change includes 0 (p = 0.005 only when neurons count as independent). **Decision
-  needed:** keep Fig 8k as a null result or drop the claim (see ms-01).
-- **09-04** Macaque (D, 3 sessions; 09g panels `*_D`, not in a figure): information rises 1.5 times with P, but not more in coupled units
-  (rho = 0.02, p = 0.79, 306 units), unlike mouse. Possible reasons: small P range, saturation, few units per quintile. Decide
-  whether this goes in Fig S8.
 - **09-02** ΔI_F in 09c/09d is wrong: `np.gradient` on the rolled tuning curve is one-sided at index 0, so the slope at the
   preferred stimulus is not ≈ 0 (use a circular derivative), and low and high P are divided by the same mean response, so the
   increase in noise with P is left out. Fix before using any ΔI_F panel.
@@ -189,6 +182,9 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
 - Compose the remaining figures from panel PDFs with generated legends (status per panel in figures.md).
 
 ## Manuscript
+- Coding text, data (Fig 8h–k, S8): the information gain grows with coupling in mouse V1 but not in macaque V1, so do not claim it
+  across species. Negatively coupled neurons: tested over neurons (Matthijs, 2026-12-30), p = 0.005; over sessions p = 0.77. Their
+  information first rises and falls only at high P, so write "lower at high P", not "decreases with P".
 - Coding text (Fig 8): "information gain is maximal on the steep part of the TF; saturation reduces gain at the preferred
   stimulus" needs rewording. Fisher information is zero at the preferred stimulus at any P; saturation lowers it on the flanks
   and moves its peak outward, and with Poisson-like noise the optimum is at 1/3 of the maximum response, below the steepest

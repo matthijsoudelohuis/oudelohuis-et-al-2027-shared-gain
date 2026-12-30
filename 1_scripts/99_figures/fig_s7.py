@@ -127,7 +127,8 @@ regressing out P ({rng(sb, 'left_P')}) or shuffled P ({rng(sb, 'left_ShuffledP')
 Data: anaesthetized macaque. **a**–**k**, V1, spike counts 0–1 s after stimulus onset (Smith & Kohn, 2008; CRCNS pvc-11), {st['n_stim']:.0f}
 drifting-grating directions, {fmt_n(st['n_trials_min'])} trials per session; n = {fmt_n(st['n_neurons'])} units from
 {st['n_sessions']:.0f} sessions in {st['n_animals']:.0f} monkeys. **l**, V1 and V2 (Zandvakili & Kohn, 2015), {sb['n_stim']:.0f} orientations,
-{fmt_n(sb['n_trials_min'])} trials per session; n = {fmt_n(sb['n1'])} V1 and {fmt_n(sb['n2'])} V2 units from {sb['n_sessions']:.0f} sessions.
+{fmt_n(sb['n_trials_min'])} trials per session; n = {fmt_n(sb['n1'])} V1 and {fmt_n(sb['n2'])} V2 units from {sb['n_sessions']:.0f} sessions
+in {sb['n_animals']:.0f} monkeys.
 **j**–**l**, median (range), not tested statistically because of the number of monkeys and sessions. All tests two-sided.
 """
 legend = re.sub(r'(?<=[ (\n])-(?=\d)', '−', legend)   #typographic minus signs

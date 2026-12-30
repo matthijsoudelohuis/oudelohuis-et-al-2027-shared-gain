@@ -97,7 +97,7 @@ of tuning variance per session.
 Data: anaesthetized macaque, spike counts, drifting gratings. V1 dataset (**b**–**f**; Smith & Kohn, 2008): {fmt_n(sD['n_units'])} units from
 {sD['n_sessions']:.0f} sessions in {sD['n_sessions']:.0f} monkeys, {sD['n_stim']:.0f} directions, {fmt_n(sD['n_trials'])} trials per session. V1–V2
 dataset (**a**, **b**, **d**, **g**–**j**; Zandvakili & Kohn, 2015): {fmt_n(sb['n1'])} V1 and {fmt_n(sb['n2'])} V2 units from {sB['n_sessions']:.0f}
-sessions, {sB['n_stim']:.0f} orientations, {fmt_n(sB['n_trials'])} trials per session. Values are median (range) across sessions unless
+sessions in {sb['n_animals']:.0f} monkeys, {sB['n_stim']:.0f} orientations, {fmt_n(sB['n_trials'])} trials per session. Values are median (range) across sessions unless
 stated otherwise; differences between macaque sessions are not tested statistically because of their number. Tests are two-sided.
 """
 legend = re.sub(r'(?<=[ (\n])-(?=\d)', '−', legend)   #typographic minus signs

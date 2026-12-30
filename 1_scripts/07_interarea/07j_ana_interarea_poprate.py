@@ -86,7 +86,8 @@ def lines_sem(ax,x,Y,color,label=None,ls='-',single=True):
 #%% Data description for the legends:
 for tag in data:
     ntr     = get(tag,'n_trials')
-    for k,v in (('n_sessions',len(data[tag])),('n_animals',len(set(str(x['animal_id']) for x in data[tag]))),('n1',get(tag,'n1').sum()),('n2',get(tag,'n2').sum()),
+    animals = set(str(x['session_id'])[:3] if tag=='B' else str(x['animal_id']) for x in data[tag])     #B: animal_id is the session; monkeys 105, 106, 107
+    for k,v in (('n_sessions',len(data[tag])),('n_animals',len(animals)),('n1',get(tag,'n1').sum()),('n2',get(tag,'n2').sum()),
                 ('n1_min',get(tag,'n1').min()),('n1_max',get(tag,'n1').max()),('n2_min',get(tag,'n2').min()),('n2_max',get(tag,'n2').max()),
                 ('n_trials_min',ntr.min()),('n_trials_max',ntr.max()),('n_stim',get(tag,'n_stim')[0])):
         leg(tag,k,v)

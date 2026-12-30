@@ -59,7 +59,7 @@ Built once by `1_scripts/00_datasets/00a_create_datasets.py` into
 | ID | Data | Variants |
 |---|---|---|
 | A | Mouse 2p calcium (GCaMP, deconv), gratings (GR); V1, PM, AL, RSP | `A_1_exampleses`, `A_2_V1only`, `A_3_all` |
-| B | Macaque V1–V2 spiking, Utah arrays (Zandvakili & Kohn); `respmat × 899` gives spike counts | `B_1_exampleses`, `B_2_all` |
+| B | Macaque V1–V2 spiking, Utah arrays (Zandvakili & Kohn), 5 sessions in 3 monkeys; `respmat × 899` gives spike counts | `B_1_exampleses`, `B_2_all` |
 | C | Mouse 2p calcium, natural images (IM; ~4000 unique + 100 × 10 repeats) | `C_1_exampleses`, `C_2_allV1neural`, `C_3_repeatsV1neural` |
 | D | Macaque V1 gratings (Smith & Kohn, CRCNS pvc-11); respmat is spike counts | `D_1_exampleses`, `D_2_all` |
 | E | Mouse Neuropixels (Allen Visual Coding, Functional Connectivity; drifting gratings, 75 repeats) | `E_1_exampleses` |

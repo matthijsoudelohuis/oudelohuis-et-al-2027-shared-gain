@@ -12,7 +12,7 @@ the layout is fixed.
 
 **Status per panel:** `todo` (no analysis yet) · `explore` (exists in a numbered script) ·
 `composed` (panel PDF placed by `fig_*.py`).
-**Current state:** `fig_1.py`, `fig_3.py`–`fig_7.py`, `fig_8.py` (schematics only) and `fig_s4.py`–`fig_s7.py` compose panel PDFs (all but Fig 1
+**Current state:** `fig_1.py`, `fig_3.py`–`fig_8.py` and `fig_s4.py`–`fig_s8.py` compose panel PDFs (all but Fig 1
 also write their legend); all other `fig_*.py` / `fig_s*.py` are empty scaffolds.
 
 Plan § = section of the analysis plan as of 2026-12-30 (`git show f4b7943:docs/to_do.md`); open items in
@@ -193,7 +193,7 @@ Not in Fig 6 / S6: noise correlation map of signal correlation × joint coupling
 ## Figure 7: the framework holds in spiking activity of macaque V1 and V2
 
 Decision (Matthijs, 2026-12-30): all macaque data are introduced here and not in Figs 3, 5 and 6 or their supplements; Figs 3 and 5
-refer to Fig 7 in one sentence. Panels follow the mouse figures. Datasets D (V1, 3 monkeys) and B (V1–V2, 5 sessions); too few for
+refer to Fig 7 in one sentence. Panels follow the mouse figures. Datasets D (V1, 3 monkeys) and B (V1–V2, 5 sessions in 3 monkeys); too few for
 tests across sessions, so ranges and numbers of sessions are given. Not claimed: that every cone is curved (2 of 3 monkeys), that the TF
 is separated from a multiplicative gain (08-01), or that choristers dominate the inter-area CCA (3 of 5 sessions). 08d < 1 min.
 
@@ -227,12 +227,14 @@ size (06g; D), l V1–V2 correlation of P and covariance left (07j; B). All comp
 | h | Information per neuron vs P, per coupling quintile (mouse V1) | 8.1 | 09g `Info_vs_poprate_coupling_A2_V1` | composed |
 | i | Information gain vs coupling, matched for rate | 8.1 | 09g `Info_gain_vs_coupling_A2_V1` | composed |
 | j | Squared tuning slope vs variance, high/low P | 8.1 | 09g `Info_slope_vs_noise_A2_V1` | composed |
-| k | Negatively coupled neurons: no consistent loss | 8.1 | 09g `Info_vs_poprate_negative_A2_V1` | composed |
+| k | Negatively coupled neurons: lower information at high P (test over neurons) | 8.1 | 09g `Info_vs_poprate_negative_A2_V1` | composed |
 | – | Decoding vs P, by coupling | 8.2 | 09a, 09b | explore |
 | – | Predicted ΔI_F from TF slope, tuning derivative, coupling | 8.1 | 09c, 09d | explore |
 | – | Cross-gain decoding (train low, test high) | 8.3 | ? | todo |
 
-**Fig S8:** cross-gain decoding; Fisher information derivation.
+**Fig S8** (`fig_s8.py`, composed): macaque V1 (D), from 09g: a, information vs P per coupling quintile
+(`Info_vs_poprate_coupling_D`); b, gain per unit vs coupling (`Info_gain_units_vs_coupling_D`); c, squared tuning slope vs
+variance (`Info_slope_vs_noise_D`). Still to add: cross-gain decoding; Fisher information derivation.
 
 ## Figure 9: principles generalize to natural images
 
