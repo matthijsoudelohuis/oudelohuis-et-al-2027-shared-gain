@@ -1,6 +1,6 @@
 """
-Publication Figure 4 (scaffold): nonlinear population gain modulation produces a cone geometry
-of the sensory manifold. Panel plan in docs/figures.md.
+Publication Figure 4 (scaffold): heterogeneous gain modulation explains tuning-dependent noise
+correlations. Panel plan in docs/figures.md.
 """
 
 import os

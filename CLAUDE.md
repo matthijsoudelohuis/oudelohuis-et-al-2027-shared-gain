@@ -19,7 +19,7 @@ is kept in one place:
 - `docs/project.md`: model definition, core claims, datasets (A–E), glossary. Read it before any analysis work.
 - `docs/to_do.md`: the analysis plan and the open issues in one file. It has an issue overview table and a
   status table (section → scripts with runtimes → status → key result). Each analysis section (§1–12) gives the
-  motivation, instructions, result and its open issues (IDs like `06-01`). Figure (`fig-`), manuscript (`ms-`)
+  motivation, instructions, result and its open issues (IDs like `05-01`). Figure (`fig-`), manuscript (`ms-`)
   and code (`lib-`) issues are in §13–15.
 - `docs/figures.md`: per-panel map of the manuscript figures → plan §, script, pipeline output, status.
 - `manuscript/YYYY-MM-DD_ms.docx`: the manuscript. It decides which result goes in which figure.
@@ -115,25 +115,25 @@ step numbers should not.
   later scripts load via `pipeline_dir('00a_create_datasets','store')`.
 - `01_poprate_coupling/` — population rate and population coupling: stPR/popcoupling, coupling vs.
   tuning properties, locomotion gain, SP coupling vs. GR gain (`NNx_depr_` = deprecated script).
-- `03_nonlinearTF/` — nonlinear transfer-function fits (`03a_run_fit_nonlin` → `03b_analyze_fit_nonlin`),
+- `02_nonlinearTF/` — nonlinear transfer-function fits (`02a_run_fit_nonlin` → `02b_analyze_fit_nonlin`),
   power law, population-coupling nonlinearity model.
-- `04_overdispersion/` — Fano factor / overdispersion vs. coupling.
-- `05_multadd/` — affine (multiplicative/additive) model fits, incl. Xia et al. model analysis.
-- `06_noisecorrelations/` — within-V1 noise correlations only (V1 neurons, no other areas): tuning/coupling
+- `03_overdispersion/` — Fano factor / overdispersion vs. coupling.
+- `04_multadd/` — affine (multiplicative/additive) model fits, incl. Xia et al. model analysis.
+- `05_noisecorrelations/` — within-V1 noise correlations only (V1 neurons, no other areas): tuning/coupling
   dependence, hockey stick and per-stimulus TF prediction, cross-session pairing, spatial (anatomical
   distance, spontaneous like-to-like), information limiting, stability.
-- `07_popgeometry/` — population geometry (cone), nonlinear slices.
-- `08_interarea/` — across-area analyses: noise correlations within vs across areas (tuning and joint
-  signal x coupling dependence, delta RF in GR and SP; `08a_run` → `08b_ana`), RF quantification,
+- `06_popgeometry/` — population geometry (cone), nonlinear slices.
+- `07_interarea/` — across-area analyses: noise correlations within vs across areas (tuning and joint
+  signal x coupling dependence, delta RF in GR and SP; `07a_run` → `07b_ana`), RF quantification,
   inter-area CCA/PCA.
-- `09_species/` — cross-species (macaque) comparison and CCA.
-- `10_decoding/` — population decoding vs. gain, Fisher information.
-- `11_naturalimages/` — natural-image (IM) protocol: RF mapping, LNP fits, gain/decoding.
+- `08_species/` — cross-species (macaque) comparison and CCA.
+- `09_decoding/` — population decoding vs. gain, Fisher information.
+- `10_naturalimages/` — natural-image (IM) protocol: RF mapping, LNP fits, gain/decoding.
 - `99_figures/` — publication figure composition (see below).
 
-New scripts get the next free letter in their step (`06q_...`); a new step gets the next two-digit
+New scripts get the next free letter in their step (`05q_...`); a new step gets the next two-digit
 number. Within a step, long computations and their analysis are separate scripts in sequence, e.g.
-`03a_run_fit_nonlin.py` → `03b_analyze_fit_nonlin.py`.
+`02a_run_fit_nonlin.py` → `02b_analyze_fit_nonlin.py`.
 
 ### `2_pipeline/` — per-script outputs
 
@@ -142,13 +142,13 @@ Every script writes **only** into its own folder, named exactly like the script,
 
 ```python
 from sharedgain.paths import pipeline_dir
-figdir    = pipeline_dir('06a_NC_tuning_dependence', 'out')     # figures, small tables (png/csv are committed)
-resultdir = pipeline_dir('03a_run_fit_nonlin', 'store') # model fits, datasets, caches (gitignored)
+figdir    = pipeline_dir('05a_NC_tuning_dependence', 'out')     # figures, small tables (png/csv are committed)
+resultdir = pipeline_dir('02a_run_fit_nonlin', 'store') # model fits, datasets, caches (gitignored)
 ```
 
 Pass the script name as a string (not `__file__`, which is unreliable in interactive cells). A script
-that consumes another script's results reads them from *that* script's folder (e.g. `03b` reads
-`pipeline_dir('03a_run_fit_nonlin','store')`). Never write outputs to OneDrive or hard-coded drive
+that consumes another script's results reads them from *that* script's folder (e.g. `02b` reads
+`pipeline_dir('02a_run_fit_nonlin','store')`). Never write outputs to OneDrive or hard-coded drive
 paths; `params` no longer has `figdir`/`resultdir`.
 
 ### `sharedgain/` — library

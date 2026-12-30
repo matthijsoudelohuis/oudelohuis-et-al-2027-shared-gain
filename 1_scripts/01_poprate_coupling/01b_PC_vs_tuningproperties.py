@@ -23,7 +23,7 @@ from sharedgain.utils.params import params
 from sharedgain.paths import pipeline_dir
 from sharedgain.utils.plot_lib import panel_figsize
 
-figdir = pipeline_dir('02b_popcoupling_tuning','out')
+figdir = pipeline_dir('01b_PC_vs_tuningproperties','out')
 
 #%% Load a dataset:
 dataset_name = 'dataset_A_1_exampleses'

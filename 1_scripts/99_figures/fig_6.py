@@ -1,6 +1,6 @@
 """
-Publication Figure 6 (scaffold): generalization of the framework across species.
-Panel plan in docs/figures.md.
+Publication Figure 6 (scaffold): interarea shared variability is dominated by population rate
+and carried by population-coupled neurons. Panel plan in docs/figures.md.
 """
 
 import os

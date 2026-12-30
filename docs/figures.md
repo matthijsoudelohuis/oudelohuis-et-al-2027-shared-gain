@@ -5,13 +5,14 @@ goes in which figure. This file mirrors that at panel level and links each panel
 manuscript reshuffles figures, update this file first, then move the `plot_xxx(ax, ...)` calls between
 `1_scripts/99_figures/fig_*.py` scripts (see CLAUDE.md, "Publication figure pipeline").
 
-Source: manuscript copy of 2026-12-14 (outline-style draft). Panel letters are only fixed where a
+Source: manuscript copy of 2026-12-14 (outline-style draft), with overdispersion as its own Fig 3, so Figs 3–8
+of that draft are Figs 4–9 here. Panel letters are only fixed where a
 `fig_*.py` already composes them. Everything else is ordered as in the ms outline and gets letters once
 the layout is fixed.
 
 **Status per panel:** `todo` (no analysis yet) · `explore` (exists in a numbered script) ·
 `final` (promoted to `sharedgain/plots/`) · `composed` (placed in `fig_*.py`).
-**Current state:** `sharedgain/plots/` is empty, `fig_1.py` composes panel PDFs, `fig_8.py` places two PNGs,
+**Current state:** `sharedgain/plots/` is empty, `fig_1.py` composes panel PDFs, `fig_9.py` places two PNGs,
 and all other `fig_*.py` / `fig_s*.py` are empty scaffolds.
 
 Plan § = section in [to_do.md](to_do.md). Scripts marked *(?)* are a best guess from their names.
@@ -31,13 +32,13 @@ soloists; spontaneous coupling predicts sensory gain; α and β are anticorrelat
 | d | P still vs running | 1.1 | 01c `Poprate_hist_still_vs_running_*.pdf` | composed (PDF) |
 | e | Running modulation | 1.1 | 01c `RunningModulation_*.pdf` | composed (PDF) |
 | f | P tuning during stillness | 1.1 | 01c `PopulationRateTuningStill_*.pdf` | composed (PDF) |
-| – | Autocorrelation of P (timescale) | 5.3 | 04g | explore |
-| – | Example neurons: additive / multiplicative / unaffected | 3.1 | 05a *(?)* | explore |
-| – | Affine-model R² per regressor (radii, area, run, video ME) | 1.1 | 05a / 05b *(?)* | explore |
-| – | Tuning curves high vs low P per coupling quantile; 3D chorister/soloist scatter | 4.1 | 05a / 01b *(?)* | explore |
+| – | Autocorrelation of P (timescale) | 5.3 | 03g | explore |
+| – | Example neurons: additive / multiplicative / unaffected | 3.1 | 04a *(?)* | explore |
+| – | Affine-model R² per regressor (radii, area, run, video ME) | 1.1 | 04a / 04b *(?)* | explore |
+| – | Tuning curves high vs low P per coupling quantile; 3D chorister/soloist scatter | 4.1 | 04a / 01b *(?)* | explore |
 | – | Pref. ori stable; OSI vs coupling; choristers prefer visual flow | 4.3 | 01b | explore |
 | – | Spontaneous coupling predicts GR gain | 4.2 | 01d | explore |
-| – | α vs β anticorrelation (+ censoring of untuned/uncoupled) | 3.x | 05a / 05e | explore |
+| – | α vs β anticorrelation (+ censoring of untuned/uncoupled) | 3.x | 04a / 04e | explore |
 
 **Fig S1:** example neurons; radius dependence (local vs global); comparison of behavioral proxies.
 
@@ -49,85 +50,104 @@ depends on tuning, coupling and operating point. Three dissociating tests betwee
 | Panel | Content | Plan § | Script / source | Status |
 |---|---|---|---|---|
 | – | Schematic: models A, B, C | 2.1 | – (drawn) | todo |
-| – | Example TF fits (power law, sigmoid) per neuron | 2.1 | 03c | explore |
-| – | Model comparison (affine vs TF families) | 2.1 | 03b | explore |
-| – | Test 2: saturation-dependent compression | 2.5 | 03b *(?)* | explore |
+| – | Example TF fits (power law, sigmoid) per neuron | 2.1 | 02c | explore |
+| – | Model comparison (affine vs TF families) | 2.1 | 02b | explore |
+| – | Test 2: saturation-dependent compression | 2.5 | 02b *(?)* | explore |
 | – | Test 3: von Mises fits high vs low P (no sharpening) | 2.2 | ? | todo |
-| – | Warped cone prediction | 2.3 / 7.2 | 07e *(?)* | explore |
-| – | Overdispersion: FF > 1 only for coupled neurons; model reproduces var vs mean | 5.1–5.2 | 04a, 04b, 04d | explore |
+| – | Warped cone prediction | 2.3 / 7.2 | 06e *(?)* | explore |
 
 **Fig S2:** pref. ori intact; TF fitting procedure; model comparison; TF exponent vs OSI, baseline rate, depth.
-Overdispersion placement: see [fig-01](to_do.md#fig-01).
 
-## Figure 3: heterogeneous gain modulation explains tuning-dependent noise correlations
+## Figure 3: supra-Poisson variability (overdispersion) from shared gain
 
-| Panel | Content | Plan § | Script / source | Status |
-|---|---|---|---|---|
-| – | Hockey stick: NC vs signal corr, by TF type | 6.1 | 06a, 06b | explore |
-| – | Per-stimulus NC predicted by DT × PC | 6.2 | 06c → 06d | explore |
-| – | Nonlinear TF beats linear | 6.2 | 06d | explore |
-| – | Cross-session NC (no connectivity) | 6.4 / 7.5 | 06e | explore |
-| – | Distance controls: ΔRF, anatomical distance | 6.4 | 06f → 06g, 08a → 08b | explore |
-| – | Spontaneous like-to-like (local) | 6.4 | 08a → 08b *(?)* | explore |
-| – | Information-limiting correlations | 6.5 | 06h → 06i | explore, [06-01](to_do.md#06-01) |
-
-**Fig S3:** example neurons and model situations; stimulus dependence of NC, linear vs nonlinear TF.
-
-## Figure 4: cone geometry predicted by the gain framework
+Claim: if a neuron's mean rate fluctuates across trials with P, its variability exceeds Poisson. So FF > 1
+only for coupled neurons, highest for high coupling × high response, and conditioning on P removes most of
+it. Model A (additive input → TF, Poisson spiking) reproduces the variance vs mean scatter. Spiking datasets
+(B, D, E) are primary here, because the calcium mean–variance exponent is ≈ 2 ([03-01](to_do.md#03-01)).
+Kept as a separate figure for now (one figure per concept). It may later merge with Fig 4, since FF and
+noise correlations are the variance and covariance of the same term δr_i ≈ f_i′ γ_i δP.
 
 | Panel | Content | Plan § | Script / source | Status |
 |---|---|---|---|---|
-| – | Cone in PCA space, example session | 7.1 | 07a | explore |
-| – | Multiplicative → cone, additive → orthogonal; actual "bullet" shape | 7.2 | 07d, 07e | explore |
-| – | Nonlinear slice, exponential vs linear fit | 7.2 | 07c | explore |
+| – | Variance vs mean, colored by PC_out; mean–var exponent vs PC_out | 5.1 | 03a | explore |
+| – | FF vs population coupling (spiking datasets) | 5.1 | 03a | explore |
+| – | Model: Poisson simulation per TF family reproduces FF vs γ | 5.1 | 03b | explore |
+| – | FF vs P quantile; conditional vs unconditional FF | 5.2 | 03c → 03d | explore, [03-02](to_do.md#03-02) |
+| – | FF reduction vs coupling (largest for choristers) | 5.2 | 03c → 03d | explore |
 
-**Fig S4a:** cone independent of locomotion; three conditions for a cone (ablations, 07b); PCA variance decomposition.
-**Fig S4b:** cone across animals/sessions; cross-session alignment (MultiView CCA, 08f).
+**Fig S3:** shuffled-P control; FF vs number of neurons in P; GLM quasi-Poisson dispersion (+P, +drift,
++5 shared dims); Poisson vs LS TF fits and best TF (03e → 03f); calcium vs spiking mean–var exponent;
+gain timescale per area (03g).
 
-## Figure 5: inter-area shared variability is dominated by P and carried by choristers
+## Figure 4: heterogeneous gain modulation explains tuning-dependent noise correlations
 
 | Panel | Content | Plan § | Script / source | Status |
 |---|---|---|---|---|
-| – | P correlated across areas | 9.1 | 08e *(?)* | explore |
-| – | Inter-area NC predicted by PC × TF slope | 6.4 / 9 | 08a → 08b | explore |
-| – | Cone replicated in V1, PM, AL | 7.5 | 08f *(?)* | explore |
-| – | CCA dim 1 V1–PM reflects P | 9.2 | 08d | explore |
-| – | Chorister vs soloist CCA | 9.2 | 08e | explore |
-| – | Within- vs across-area coupling | 9.1 | 08e *(?)* | explore |
+| – | Hockey stick: NC vs signal corr, by TF type | 6.1 | 05a, 05b | explore |
+| – | Per-stimulus NC predicted by DT × PC | 6.2 | 05c → 05d | explore |
+| – | Nonlinear TF beats linear | 6.2 | 05d | explore |
+| – | Cross-session NC (no connectivity) | 6.4 / 7.5 | 05e | explore |
+| – | Distance controls: ΔRF, anatomical distance | 6.4 | 05f → 05g, 07a → 07b | explore |
+| – | Spontaneous like-to-like (local) | 6.4 | 07a → 07b *(?)* | explore |
+| – | Information-limiting correlations | 6.5 | 05h → 05i | explore, [05-01](to_do.md#05-01) |
+
+**Fig S4:** example neurons and model situations; stimulus dependence of NC, linear vs nonlinear TF.
+
+## Figure 5: cone geometry predicted by the gain framework
+
+| Panel | Content | Plan § | Script / source | Status |
+|---|---|---|---|---|
+| – | Cone in PCA space, example session | 7.1 | 06a | explore |
+| – | Multiplicative → cone, additive → orthogonal; actual "bullet" shape | 7.2 | 06d, 06e | explore |
+| – | Nonlinear slice, exponential vs linear fit | 7.2 | 06c | explore |
+
+**Fig S5a:** cone independent of locomotion; three conditions for a cone (ablations, 06b); PCA variance decomposition.
+**Fig S5b:** cone across animals/sessions; cross-session alignment (MultiView CCA, 07f).
+
+## Figure 6: inter-area shared variability is dominated by P and carried by choristers
+
+| Panel | Content | Plan § | Script / source | Status |
+|---|---|---|---|---|
+| – | P correlated across areas | 9.1 | 07e *(?)* | explore |
+| – | Inter-area NC predicted by PC × TF slope | 6.4 / 9 | 07a → 07b | explore |
+| – | Cone replicated in V1, PM, AL | 7.5 | 07f *(?)* | explore |
+| – | CCA dim 1 V1–PM reflects P | 9.2 | 07d | explore |
+| – | Chorister vs soloist CCA | 9.2 | 07e | explore |
+| – | Within- vs across-area coupling | 9.1 | 07e *(?)* | explore |
 | – | FF vs FB neurons gain modulation | 9.3 | – | todo, see [fig-02](to_do.md#fig-02) |
 
-**Fig S5:** spontaneous like-to-like for aligned RFs across areas (08b, 08c).
+**Fig S6:** spontaneous like-to-like for aligned RFs across areas (07b, 07c).
 
-## Figure 6: generalization across species
-
-| Panel | Content | Plan § | Script / source | Status |
-|---|---|---|---|---|
-| – | Primate multi-area cone geometry | 7.5 | 09a | explore |
-| – | Mouse–monkey alignment (CCA) | 7.5 | 09c | explore |
-| – | Choristers dominate inter-area CCA (primate) | 9.2 | 09b | explore |
-
-## Figure 7: heterogeneous gain modulation shapes sensory coding
+## Figure 7: generalization across species
 
 | Panel | Content | Plan § | Script / source | Status |
 |---|---|---|---|---|
-| – | Decoding vs P, by coupling | 8.2 | 10a, 10b | explore |
-| – | Predicted ΔI_F from TF slope, tuning derivative, coupling | 8.1 | 10c, 10d | explore |
+| – | Primate multi-area cone geometry | 7.5 | 08a | explore |
+| – | Mouse–monkey alignment (CCA) | 7.5 | 08c | explore |
+| – | Choristers dominate inter-area CCA (primate) | 9.2 | 08b | explore |
+
+## Figure 8: heterogeneous gain modulation shapes sensory coding
+
+| Panel | Content | Plan § | Script / source | Status |
+|---|---|---|---|---|
+| – | Decoding vs P, by coupling | 8.2 | 09a, 09b | explore |
+| – | Predicted ΔI_F from TF slope, tuning derivative, coupling | 8.1 | 09c, 09d | explore |
 | – | Negatively coupled neurons: information loss | 8.1 | ? | todo |
 | – | Cross-gain decoding (train low, test high) | 8.3 | ? | todo |
 
-**Fig S7:** cross-gain decoding; Fisher information derivation.
+**Fig S8:** cross-gain decoding; Fisher information derivation.
 
-## Figure 8: principles generalize to natural images
+## Figure 9: principles generalize to natural images
 
 | Panel | Content | Plan § | Script / source | Status |
 |---|---|---|---|---|
-| a | KNN decoding of image identity vs P | 10.x | 11g `KNN_decoding_ActBins.png` | composed (PNG), see [fig-03](to_do.md#fig-03) |
-| b | KNN decoding vs P × coupling bins | 10.x | 11g `KNN_decoding_ActBins_CouplingBins.png` | composed (PNG) |
-| – | Mult./add. modulation for natural images | 10.1 | 11e | explore |
-| – | Tuning-dependent NC predicted by TF slope × coupling | 10.2 | 11f | explore |
+| a | KNN decoding of image identity vs P | 10.x | 10g `KNN_decoding_ActBins.png` | composed (PNG), see [fig-03](to_do.md#fig-03) |
+| b | KNN decoding vs P × coupling bins | 10.x | 10g `KNN_decoding_ActBins_CouplingBins.png` | composed (PNG) |
+| – | Mult./add. modulation for natural images | 10.1 | 10e | explore |
+| – | Tuning-dependent NC predicted by TF slope × coupling | 10.2 | 10f | explore |
 | – | Cone for natural images | 10.3 | ? | todo |
 
-**Fig S8:** LNP + coupling model (11d); RF properties independent of coupling (11b, 11c); per-image NC.
+**Fig S9:** LNP + coupling model (10d); RF properties independent of coupling (10b, 10c); per-image NC.
 
 ## Not in the paper (ms "NOT IN")
 

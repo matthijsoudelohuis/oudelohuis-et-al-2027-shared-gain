@@ -64,9 +64,9 @@ Built once by `1_scripts/00_datasets/00a_create_datasets.py` into
 | D | Macaque V1 gratings (Smith & Kohn, CRCNS pvc-11); respmat is spike counts | `D_1_exampleses`, `D_2_all` |
 | E | Mouse Neuropixels (Allen Visual Coding, Functional Connectivity; drifting gratings, 75 repeats) | `E_1_exampleses` |
 
-Mouse analyses mostly use `A_2_V1only` (within-V1, steps 04/06) or `A_3_all` (multi-area). Spiking datasets
+Mouse analyses mostly use `A_2_V1only` (within-V1, steps 03/05) or `A_3_all` (multi-area). Spiking datasets
 (B, D, E) are needed wherever absolute Fano factors or Poisson statistics matter, because the calcium
-mean–variance exponent is ≈ 2 (see 04-01 in to_do.md).
+mean–variance exponent is ≈ 2 (see 03-01 in to_do.md).
 
 Session-level raw data (protocols `GR`, `GN`, `IM`, `SP`, `RF`, ...) is loaded through `Session`; see CLAUDE.md.
 

@@ -1,6 +1,6 @@
 """
-Publication Figure 3 (scaffold): heterogeneous gain modulation explains tuning-dependent noise
-correlations. Panel plan in docs/figures.md.
+Publication Figure 3 (scaffold): supra-Poisson variability (overdispersion) follows from additive
+population input to a nonlinear transfer function. Panel plan in docs/figures.md.
 """
 
 import os

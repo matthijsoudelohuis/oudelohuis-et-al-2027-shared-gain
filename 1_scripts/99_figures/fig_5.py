@@ -1,6 +1,6 @@
 """
-Publication Figure 5 (scaffold): interarea shared variability is dominated by population rate
-and carried by population-coupled neurons. Panel plan in docs/figures.md.
+Publication Figure 5 (scaffold): nonlinear population gain modulation produces a cone geometry
+of the sensory manifold. Panel plan in docs/figures.md.
 """
 
 import os
