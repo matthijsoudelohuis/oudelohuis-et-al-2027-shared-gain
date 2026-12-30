@@ -1,6 +1,6 @@
 """
 Publication Figure 6 (scaffold): generalization of the framework across species.
-Panel plan in analysis_plan.md.
+Panel plan in docs/figures.md.
 """
 
 import os

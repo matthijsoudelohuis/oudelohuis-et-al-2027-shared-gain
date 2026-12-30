@@ -1,40 +1,68 @@
-# SharedGain: Analysis Plan
+# SharedGain: to do
 
-Each analysis has a **Motivation** (why it is in the paper) and **Instructions for Claude Code** (what to implement and run on the experimental data). Analyses are grouped by the part of the paper they serve. Check the existing code base first and reuse or extend what is already there (for example `popcoupling_tuning.py`, `fit_nonlinearity.py`, `NL_CONFIGS`) rather than rewriting it.
+Analysis plan and open issues in one file. Each analysis section (§1–12) has a **Motivation**, **Instructions
+for Claude Code**, the **Result** so far and its **open issues**. Issues about figures, the manuscript and code
+are at the end. Model, claims, datasets and glossary are in [project.md](project.md), and the per-panel figure
+map is in [figures.md](figures.md). Check the existing code base first, and reuse or extend what is there
+rather than rewriting it.
 
----
+**Issue IDs:** `<step>-<nn>` for analysis steps (matches `1_scripts/<step>_*`), `fig-<nn>` for figure
+organization, `ms-<nn>` for manuscript text/claims, `lib-<nn>` for library code. IDs are never reused.
+**Issue status:** `decision needed` (Matthijs decides) · `open` · `in progress` · `done` (keep one line saying
+what was decided and why; strike through the row in the table).
+**Comments:** add as `- **Name (YYYY-MM-DD):** text` under the issue.
 
-## 0. Framework and shared conventions
+## Open issues
 
-### 0.1 Model (one definition used everywhere)
+| ID | Title | Status | Section | Figure |
+|---|---|---|---|---|
+| [06-01](#06-01) | Info-limiting ε contradicts ms claim | decision needed | 6.5 | 3 |
+| [04-02](#04-02) | Residual conditional FF ≈ 1.5 | decision needed | 5.2 | 2 |
+| [fig-01](#fig-01) | Where does overdispersion go? | decision needed | figures | 2 |
+| [fig-02](#fig-02) | FF/FB projection neurons: Fig 5 or NOT IN? | decision needed | figures | 5 |
+| [04-01](#04-01) | Calcium mean–var exponent ≈ 2 | open | 5.1 | 2 |
+| [03-01](#03-01) | Power-law exponent at upper bound | open | 2.3 | 2 |
+| [06-04](#06-04) | Output noise in 06b; OSI not skewed | open | 6.1 | 3 |
+| [ms-01](#ms-01) | Negative-γ neurons | open | 6.2 | 3, 7 |
+| [fig-03](#fig-03) | fig_1 / fig_8 do not follow the panel-function pipeline | open | figures | 1, 8 |
+| [fig-04](#fig-04) | Two Fig 1 captions in ms | open | figures | 1 |
+| [ms-02](#ms-02) | Novelty of "gain shared across areas" | open | manuscript | 5 |
+| [ms-03](#ms-03) | Interneuron subtypes, layers/cell types | open | manuscript | – |
+| [lib-01](#lib-01) | tfd_sigmoid / tfd_exp mismatch | open | code | 3 |
+| [lib-02](#lib-02) | Exponential radial fits fail (06g) | open | code | 3 |
+| [lib-03](#lib-03) | 08c RF quantification takes 51 min | open | code | S5 |
 
-For neuron *i*, stimulus *k*, trial/time *t*:
+## Status overview
 
-```
-u_i(k,t) = θ_i(k) + γ_i · P_{-i}(t) + b_i          # input: tuned drive + additive shared input + bias
-r_i(k,t) = f_i(u_i(k,t)) + ε_i(k,t)                 # f_i: nonlinear transfer function (TF)
-```
+Status: `planned` (no code yet) · `exploring` (script exists, not reviewed against this plan) ·
+`done` (script ran, result recorded below; runtimes on an 8-core/16 GB machine) · `in figure` (panel promoted to `sharedgain/plots/`).
+Scripts marked *(?)* are a best guess from script names and still need to be checked.
 
-- `θ_i(k)`: tuned sensory drive (tuning curve at the input level).
-- `P_{-i}(t)`: population rate, the mean of z-scored activity of all other neurons (always exclude neuron *i* itself).
-- `γ_i` ("input coupling", *g* in the text): how strongly neuron *i*'s excitability co-fluctuates with the population at the **input** level. It is inferred by fitting the TF.
-- **PC_out** (population coupling at the output level): the usual measure, e.g. the correlation or regression of the neuron's activity with `P_{-i}`. It depends on the operating point, so it is *not* the same as `γ_i`.
-- TF families to implement and compare: linear, power law (`f(u)=[u]_+^p`), exponential, sigmoid/saturating, softplus/threshold-linear.
-- Linearization used in many predictions: `δr_i(k) ≈ f_i'(u_i(k)) · γ_i · δP`.
-
-### 0.2 Core conclusions the paper wants to establish
-1. Population rate is the key gain variable, and a better proxy than locomotion.
-2. Shared input is **additive** at the input level. A nonlinear TF turns it into additive-like or multiplicative-like modulation at the output. Modulation type is not a fixed neuron property. It is set jointly by tuning, coupling and operating point.
-3. The same mechanism explains overdispersion, tuning-dependent noise correlations, cone geometry, and the information boost.
-4. These effects are shared across areas, states and species.
-
-### 0.3 Shared infrastructure to build once
-- **Data loaders** with a common interface. Datasets: mesoscale 2-photon calcium (GCaMP; V1, PM, AL, RSP; mouse); Neuropixels (Allen Visual Coding, Functional Connectivity sessions); macaque V1 MUA (pvc-11, CRCNS); spiking data from Zandvakili et al. (to be obtained); natural-image dataset (about 4000 unique images plus 100 images × 10 repeats).
-- **Population-rate module**: compute `P_{-i}(t)`; options for z-scoring, binning, and quantile binning of P (default to 5 quantiles; make it configurable).
-- **TF-fitting module** (`fit_nonlinearity`): fits `θ_i(k), γ_i, b_i` and TF shape parameters per neuron. It should use cross-validation, report held-out variance explained, and report parameter uncertainty. Include a flag for "not estimable" (see 2.3).
-- **Neuron-classification module**: tuned vs untuned (OSI and a significance test) and coupled vs uncoupled (PC_out). Use consistent thresholds across all analyses, and make the thresholds configurable.
-- **Plot defaults**: one style, with colour-coding by population coupling where the text says so.
-- **Reproducibility**: fixed seeds, saved intermediate results per session, and a per-analysis config file.
+| § | Analysis | Scripts | Status | Key result / issue |
+|---|---|---|---|---|
+| 1.1 | P vs locomotion as gain proxy | 01c, 05a, 05b *(?)* | exploring | ms: R² radius_500 0.29 vs run 0.17, videoME 0.19 |
+| 1.2 | Mouse vs monkey: rate vs gain effect | 05b, 09a *(?)* | exploring | |
+| 2.1 | TF fits vs affine model | 03a → 03b, 03c | exploring | |
+| 2.2 | P multiplies the input (Model B) | 03e *(?)* | exploring | |
+| 2.3–2.5 | Operating regime, exp regime, saturation | 03b, 03d | exploring | [03-01](#03-01) |
+| 3.1–3.4 | Additive vs multiplicative | 05a, 05b, 05c, 05e | exploring | |
+| 4.1–4.3 | Input vs output coupling | 01a, 01b, 01d, 03e *(?)* | exploring | |
+| 5.1 | FF and mean–variance | 04a (39 s), 04b (82 s) | done | median FF 2.0–2.9 spiking; ρ(FF,PC) 0.24–0.50; [04-01](#04-01) |
+| 5.2 | Conditioning on P | 04c (230 s) → 04d (12 s) | done | FF −10–17 % spiking; residual FF ≈ 1.5, [04-02](#04-02) |
+| 5.3 | Gain timescale | 04g (69 s) | done | τ ≈ 8–10 s; PM > V1 (p = 0.0005) |
+| 5.4 | Poisson TF fits | 04e (423 s) → 04f (10 s) | done | Poisson ML > LS held-out; Sigmoid/Softplus best |
+| 6.1 | Hockey stick | 06a, 06b | done | [06-04](#06-04) |
+| 6.2–6.3 | Per-stimulus NC prediction | 06c (long) → 06d (250 s) | done | Sigmoid best TF 92 %; DT×PC beats either alone (p = 0.0005) |
+| 6.4 | Tuned NC, spontaneous, spatial | 06a, 06f → 06g, 08a → 08b | done | co-tuned near−far V1-V1 p = 1.5e-5; SP like-to-like ≤ 300–500 µm |
+| 6.5 | Information-limiting correlations | 06h (199 s) → 06i (7 s) | done | ε 8.2 ± 0.9 deg², [06-01](#06-01) |
+| 7.1–7.3 | Cone geometry | 07a, 07b, 07c, 07d, 07e | exploring | |
+| 7.4 | sd vs mean scaling law | – | planned | |
+| 7.5 | Alignment across subjects/areas/species | 06e, 08f, 09c | exploring | |
+| 8.1–8.4 | Fisher info, decoding | 10a, 10b, 10c, 10d | exploring | |
+| 9.1–9.2 | Local vs global coupling, CCA | 08d, 08e | exploring | |
+| 9.3–9.4 | Hierarchy, projection neurons, layers | 04g (partly) | planned | |
+| 10.1–10.3 | Natural images | 11a–11h | exploring | |
+| 11 | Alternative explanations | – | planned | |
 
 ---
 
@@ -93,6 +121,11 @@ r_i(k,t) = f_i(u_i(k,t)) + ε_i(k,t)                 # f_i: nonlinear transfer f
 2. Run parameter-recovery tests on the nonlinear fit (simulate with known `γ, b, p`, refit, compare), especially for untuned neurons.
 3. Report which fraction of the real population falls in each class.
 4. **Paper statement.** The α–β relationship in the literature is conditional on the tuned and coupled subpopulation, since the others are censored by estimator breakdown.
+
+#### 03-01
+**Power-law exponent at upper bound (4) for most neurons** · open · Fig 2 · plan 2.3 · `03a/03b`
+
+Either widen the bound, reparametrize, or report it as "not estimable" (plan 2.3).
 
 ### 2.4 Exponential regime and lognormal rate distributions
 **Motivation.** In an exponential TF, Gaussian input fluctuations give lognormal rate distributions.
@@ -184,6 +217,16 @@ r_i(k,t) = f_i(u_i(k,t)) + ε_i(k,t)                 # f_i: nonlinear transfer f
 2. Plot variance vs mean, color-coded by PC_out. Fit `var = a · mean^b` and extract the exponent. Plot exponent vs PC_out.
 3. Plot Fano factor vs PC_out. Note that calcium imaging may not support absolute Fano factors, so check this on the spiking datasets (Neuropixels, macaque).
 
+**Result (2026-12-15, 04a 39 s, 04b 82 s):** median FF 2.0–2.9 in spiking data; ρ(FF, PC) 0.24–0.50 spiking,
+0.27 Ca; highest for high coupling × high response. Model (Poisson simulation, σ_P calibrated to median FF ≈ 2,
+private input): ρ(FF, γ) ≈ 0.98 for all TFs; response dependence only for the expansive (Exp) TF.
+
+#### 04-01
+**Calcium mean–variance exponent ≈ 2** · open · Fig 2 · plan 5.1 · `04a`
+
+Calcium FF can't be read as Poisson-like. Use spiking datasets (B, D, E) for absolute FF, and calcium only for
+relative/coupling effects. State this in Methods.
+
 ### 5.2 Conditioning on population rate removes overdispersion
 **Motivation.** The observed mean-variance relationship is largely unconditional and conflates true conditional Poisson variance with variance from rate fluctuations. Removing P-driven variance should bring the Fano factor to about 1.
 
@@ -191,6 +234,16 @@ r_i(k,t) = f_i(u_i(k,t)) + ε_i(k,t)                 # f_i: nonlinear transfer f
 1. Compute the Fano factor within P-quantile bins, per stimulus, and compare to the unconditional Fano factor.
 2. Alternatively, compute the Fano factor of residuals after subtracting the fitted `f(θ(k) + γP + b)`.
 3. Plot the Fano factor vs P quantile, and the reduction in Fano factor vs PC_out. **Falsifiable prediction**: the reduction is largest for choristers.
+
+**Result (2026-12-15, 04c ~230 s → 04d 12 s):** leave-one-out P, deciles; shuffled-P control; FF vs number of
+neurons in P; GLM quasi-Poisson dispersion (+P, +drift, +5 shared dims). Conditioning on P: FF −10–17 % spiking,
+−4 % Ca; reduction ∝ coupling (ρ 0.6–0.8); ρ(FF, PC) → ≈ 0 (e.g. 0.24 → 0.01).
+
+#### 04-02
+**Residual conditional FF ≈ 1.5 after conditioning on P** · decision needed · Fig 2 · plan 5.2 · `04c → 04d`
+
+Conditioning on P lowers FF by 10–17 % (spiking) and 4 % (Ca), and ρ(FF, PC) drops to ≈ 0. The residual FF ≈ 1.5
+is not explained by noise in P, drift or 5 shared dimensions. So the ms claim (FF → ≈ 1) is only partly supported.
 
 ### 5.3 Timescale of gain fluctuations
 **Motivation.** The gain fluctuation timescale should match the P timescale. Autocorrelation increases across the hierarchy (consistent with recurrent interactions).
@@ -200,9 +253,15 @@ r_i(k,t) = f_i(u_i(k,t)) + ε_i(k,t)                 # f_i: nonlinear transfer f
 2. Test whether choristers (high-`γ`) have longer autocorrelation, as predicted for neurons that integrate over larger spatial and temporal scales.
 3. Caveat: calcium imaging is slow. State the frame-rate limit.
 
+**Result (2026-12-15, 04g 69 s):** trial-lag ACF of residual P per area: τ ≈ 8–10 s; PM more persistent than V1
+(p = 0.0005); no hierarchy trend in Neuropixels; choristers more persistent in mouse only.
+
 ### 5.4 Poisson spiking in the model
 **Instructions for Claude Code.**
 1. Add a Poisson likelihood variant of the TF fit and compute Poisson deviance. Compare to the Gaussian fit. Use it on spiking data.
+
+**Result (2026-12-15, 04e 423 s → 04f 10 s):** Poisson ML beats LS on held-out data (2-fold CV deviance);
+Sigmoid/Softplus best; Exp best for 4–13 %; ρ(γ_Exp, PC) 0.64–0.85.
 
 ---
 
@@ -217,6 +276,12 @@ r_i(k,t) = f_i(u_i(k,t)) + ε_i(k,t)                 # f_i: nonlinear transfer f
 3. Compare with simulated data from each fitted TF family (linear, power law, sigmoid) to see which reproduces the shape.
 4. Expected: steepest hockey stick for high-p, weakly driven pairs. Flattening for saturating pairs.
 
+#### 06-04
+**06b simulations need output noise; OSI distribution is not skewed** · open · plan 6.1, 6.4
+
+The hockey stick only appears with an output-noise term in the 06b simulations. The plan expected a skewed OSI
+distribution, but it isn't skewed.
+
 ### 6.2 Stimulus-specific noise correlations (the core test)
 **Motivation.** Stimulus-averaged Pearson noise correlation hides structure. The framework predicts per-stimulus noise correlation as the product of TF-derivative overlap and coupling: `NC_{ij}(k) ∝ γ_i γ_j f_i'(u_i(k)) f_j'(u_j(k)) / (σ_i(k) σ_j(k))`. Noise correlations are therefore not a static pair property.
 
@@ -228,6 +293,14 @@ r_i(k,t) = f_i(u_i(k,t)) + ε_i(k,t)                 # f_i: nonlinear transfer f
 5. Compare sigmoid vs power law fits. If sigmoid predicts better, this argues for saturation lowering correlation in strongly driven pairs.
 6. **Negative correlations**: since `f'` > 0, negative pairwise correlations should come only from negatively coupled neurons. Test this.
 7. Repeat with covariance instead of correlation (z-score responses because dF/F scale differs across neurons), since covariance scales with the variance.
+
+**Result (2026-12-15, 06c long → 06d 250 s):** Sigmoid is the best TF for 92 % of neurons; TF derivative × coupling
+beats either alone (p = 0.0005); Sigmoid 0.31 vs power law 0.27.
+
+#### ms-01
+**Do negative-γ neurons exist in meaningful numbers, and what are they?** · open · plan 6.2.6, 8.1
+
+Needed for the "negative NC only from negatively coupled neurons" test and the predicted information loss in Fig 7.
 
 ### 6.3 Within-pair regression across stimuli (clean TF-slope test)
 **Motivation.** Across pairs, `γ_iγ_j` and `f_i'f_j'` are confounded. For a fixed pair, only the derivative term varies with stimulus.
@@ -244,6 +317,10 @@ r_i(k,t) = f_i(u_i(k,t)) + ε_i(k,t)                 # f_i: nonlinear transfer f
 2. Test whether per-stimulus noise correlation is tuned only for co-tuned, co-coupled pairs.
 3. Repeat in spontaneous activity. Check whether the dependence on signal similarity vanishes while dependence on anatomical or receptive-field distance remains. Also test across areas.
 
+**Result (2026-12-15):** ΔRF: co-tuned near−far covariance V1-V1 p = 1.5e-5, PM-PM p = 0.002, V1-PM n.s.
+SP like-to-like: significant up to ~300–500 µm in spontaneous activity, at all distances in GR noise correlations.
+(Scripts were renumbered since: within-V1 spatial is 06f → 06g; across-area and SP are 08a → 08b.)
+
 ### 6.5 Information-limiting correlations
 **Motivation.** Shared additive modulation creates tuning-dependent noise correlations but does not generate differential (information-limiting) correlations, if the population is approximately translation invariant (Moreno-Bote 2014).
 
@@ -251,6 +328,19 @@ r_i(k,t) = f_i(u_i(k,t)) + ε_i(k,t)                 # f_i: nonlinear transfer f
 1. Estimate the noise covariance structure and its projection onto `f'f'^T` (the differential-correlation direction). Compare to the shared-gain component.
 2. Show that removing the P-explained component leaves differential correlations essentially unchanged.
 3. Check translation invariance (an even spread of preferred orientations and derivatives).
+
+**Result (2026-12-15, 06h 199 s → 06i 7 s):** see 06-01 below.
+
+#### 06-01
+**Info-limiting ε contradicts the ms claim** · decision needed · Fig 3 · plan 6.5 · `06h → 06i`
+
+ε (intercept of 1/FI vs 1/N): original 8.2 ± 0.9 deg², vs ≈ 0 when shuffled or with gain removed (p = 0.002).
+Variance along f' drops from 2.8× to 1.5× after gain removal. But |cos(gain, f')| median 0.16, and gain's
+share is 12 %. This contradicts the ms claim "shared gain is not information limiting" (Moreno-Bote 2014).
+Possible confounds: limited-trial FI bias; gain removal also removes a per-stimulus rate dimension.
+Options: (a) control for FI bias (bias-corrected FI, more trials, split-half) before deciding;
+(b) rephrase the claim as "gain contributes a small information-limiting component";
+(c) drop the claim.
 
 ---
 
@@ -419,34 +509,64 @@ Contributions: tuning slope `s'(θ)²` (zero at peak), change in TF slope `f'²(
 
 ---
 
-## 13. Figure map
+## 13. Figure organization issues
 
-| Fig | Content | Analyses |
-|---|---|---|
-| Graphical abstract | Nonlinear TF at the center with input | n/a |
-| Population rate as gain | P vs locomotion, species comparison | 1.1, 1.2 |
-| TF fits and model comparison | Affine vs nonlinear, TF types, saturation | 2.1–2.5 |
-| Additive vs multiplicative | Modulation vs evoked response, classification, α/β | 3.1–3.4 |
-| Input vs output coupling | `γ` vs PC_out, spontaneous | 4.1–4.3 |
-| Overdispersion | FF vs coupling, conditioned FF | 5.1–5.3 |
-| Pairwise correlations | Hockey stick, per-stimulus NC prediction | 6.1–6.5 |
-| Geometry | Cone, orthogonality, quantile PCA, alignment | 7.1–7.5 |
-| Information and decoding | ΔI_F, decoding vs P, cross-gain, shuffle control | 8.1–8.4 |
-| Multi-area | Local vs across-area coupling, global PCs, layers | 9.1–9.4 |
-| Natural images | LN model with P term, repeated-image validation | 10.1–10.3 |
+Per-panel figure map: [figures.md](figures.md).
 
-### Suggested order of implementation
-1. Shared infrastructure (0.3), TF fits (2.1), and the model-comparison figure.
-2. Additive vs multiplicative (3.1, 3.2). This is the conceptual core.
-3. Overdispersion (5.1, 5.2) and noise correlations (6.1, 6.2). These are the most novel, falsifiable predictions.
-4. Geometry (7.1–7.3) and decoding (8.1, 8.2).
-5. Multi-area (9.1, 9.2), then natural images (10.x), then validation on spiking datasets.
+#### fig-01
+**Where does overdispersion go?** · decision needed
 
----
+The ms has it as a "+" item after the Fig 2 supplement. The old plan had a separate overdispersion figure
+(04a–04g results exist). Options: panels in Fig 2; its own main figure; supplement.
 
-## 14. Open items from the notes (not yet analyses)
+#### fig-02
+**FF/FB projection neurons: Fig 5 or NOT IN?** · decision needed
 
-- Open question flagged in the notes: do *negative* `γ` neurons exist in meaningful numbers, and what are they?
-- Whether the discussion claim "gain fluctuations shared across areas" is novel is marked uncertain in the source. Verify against the literature before including.
-- The Discussion points (function of the heterogeneity, nuisance vs control signal, downstream readout scenarios, why a cone, relationship to the Goris 2014 and Rupasinghe 2026 models, neuromodulatory and inhibitory control of gain) are interpretive. They are not analyses, but 8.3, 9.3 and 7.5 provide their empirical support.
-- Interneuron subtypes and layers/cell types are listed as open questions. They require annotation that may not be available in every dataset.
+The Fig 5 outline lists "Feedforward vs feedback neurons differ in gain modulation", but the ms "NOT IN" section
+excludes it. Plan 9.3.
+
+#### fig-03
+**`fig_1.py` and `fig_8.py` do not follow the panel-function pipeline** · open
+
+`fig_1.py` composes panel PDFs written by 01a/01c. `fig_8.py` rasterizes PNGs from 11g into axes, which breaks
+the vector/editable-PDF rule. Neither uses `sharedgain/plots/` functions (the folder is empty). Decide whether
+PDF composition is an accepted alternative to `plot_xxx(ax, data)` and update CLAUDE.md, or migrate the two
+scripts.
+
+#### fig-04
+**The ms has two Figure 1 captions** · open
+
+One reads "Population rate outperforms locomotion…", the other "Heterogeneous additive and multiplicative
+modulation exists across neurons…". Merge them.
+
+## 14. Manuscript text and claims
+
+The Discussion points (function of the heterogeneity, nuisance vs control signal, downstream readout scenarios,
+why a cone, relationship to the Goris 2014 and Rupasinghe 2026 models, neuromodulatory and inhibitory control of
+gain) are interpretive and not analyses; 8.3, 9.3 and 7.5 provide their empirical support.
+
+#### ms-02
+**Is "gain fluctuations shared across areas" novel?** · open
+
+The source marks this as uncertain. Check the literature before claiming it in the Discussion.
+
+#### ms-03
+**Interneuron subtypes and layers/cell types** · open
+
+Listed as open questions. They need annotation that may not exist in every dataset. Discussion only, unless
+the data allows.
+
+## 15. Code and library
+
+#### lib-01
+**`nonlin_lib` tfd_sigmoid / tfd_exp do not match the nl functions** · open · `sharedgain/utils/nonlin_lib.py`
+
+06c uses numerical derivatives instead. Fix the analytic derivatives, or remove them.
+
+#### lib-02
+**Exponential radial fits partly fail in the library plot function used by 06g** · open
+
+#### lib-03
+**08c_quantification_RF takes 51 min** · open · (06m in the 2026-12-15 session)
+
+Split it into run/ana scripts, following CLAUDE.md (anything over ~3 min).

@@ -1,6 +1,6 @@
 """
 Publication Figure 7 (scaffold): functional consequences of population gain for coding
-(Fisher information, decoding). Panel plan in analysis_plan.md.
+(Fisher information, decoding). Panel plan in docs/figures.md.
 """
 
 import os

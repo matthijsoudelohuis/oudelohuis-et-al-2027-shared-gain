@@ -1,5 +1,5 @@
 """
-Supplementary Figure S4 (scaffold), supports Figure 4. Panel plan in analysis_plan.md.
+Supplementary Figure S4 (scaffold), supports Figure 4. Panel plan in docs/figures.md.
 """
 
 import os

@@ -11,6 +11,34 @@ numbered analysis scripts (`1_scripts/`), all built on top of one importable lib
 research codebase, not an application: there is no test suite, linter, or CLI entry point — scripts
 are run interactively cell-by-cell.
 
+## Project documentation (`docs/`) and how to keep it current
+
+CLAUDE.md covers how to work in the repo. The science and the state of the paper live in `docs/`. Each fact
+is kept in one place:
+
+- `docs/project.md`: model definition, core claims, datasets (A–E), glossary. Read it before any analysis work.
+- `docs/to_do.md`: the analysis plan and the open issues in one file. It has an issue overview table and a
+  status table (section → scripts with runtimes → status → key result). Each analysis section (§1–12) gives the
+  motivation, instructions, result and its open issues (IDs like `06-01`). Figure (`fig-`), manuscript (`ms-`)
+  and code (`lib-`) issues are in §13–15.
+- `docs/figures.md`: per-panel map of the manuscript figures → plan §, script, pipeline output, status.
+- `manuscript/YYYY-MM-DD_ms.docx`: the manuscript. It decides which result goes in which figure.
+
+Working rules:
+- Start a session by reading the issue table and status table in `docs/to_do.md`.
+- When an analysis produces a result, add a `**Result (date, script runtime):**` line under its section and
+  update its row in the status table. When a caveat or a question for Matthijs comes up, add an issue under the
+  relevant section (next free ID in its prefix) and a row in the issue table. When an issue is resolved, mark
+  it `done` with one line saying what was decided and why.
+- When a panel's script, status or figure changes, update `figures.md`.
+- There are no session logs: anything worth keeping goes into these files before the session ends.
+- When in doubt, choose what fits the plan, the manuscript and the existing code base. Keep changes focused
+  and don't refactor unrelated code. Commit or push only when asked.
+- Any computation over ~3 min is split into `NNx_run_` + `NNy_ana_` scripts. An `ana_` script raises an error
+  when the `run_` output is missing. `store/` caches are not in git, so on a new machine re-run the `run_`
+  scripts before the `ana_` scripts. To run a `#%%` script headless, execute its cells in order with
+  `MPLBACKEND=Agg`.
+
 ## Setup and environment
 
 - Environment: conda, defined in `env_trimmed.yml` (name `sharedgain`). Create with
@@ -72,6 +100,8 @@ sessions → analyze/plot.
 1_scripts/<NN_step>/<NNx_name>.py   analysis scripts, numbered by step of the analysis story
 2_pipeline/<NNx_name>/{out,store}   one folder per script, same name as the script
 3_output/figures/                   finished publication figures (from 1_scripts/99_figures)
+docs/                               project.md (science), to_do.md (plan + issues), figures.md (figure map)
+manuscript/                         manuscript copies, YYYY-MM-DD_ms.docx
 sharedgain/                         the only importable package (library code)
 ```
 

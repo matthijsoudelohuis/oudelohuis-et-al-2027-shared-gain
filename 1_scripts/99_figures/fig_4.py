@@ -1,6 +1,6 @@
 """
 Publication Figure 4 (scaffold): nonlinear population gain modulation produces a cone geometry
-of the sensory manifold. Panel plan in analysis_plan.md.
+of the sensory manifold. Panel plan in docs/figures.md.
 """
 
 import os

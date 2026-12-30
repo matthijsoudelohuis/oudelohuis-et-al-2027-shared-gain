@@ -1,6 +1,6 @@
 """
 Publication Figure 8 (scaffold): the principles generalize to natural-image processing.
-Panel plan in analysis_plan.md.
+Panel plan in docs/figures.md.
 """
 
 import os

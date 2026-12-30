@@ -1,5 +1,5 @@
 """
-Supplementary Figure S7 (scaffold), supports Figure 7. Panel plan in analysis_plan.md.
+Supplementary Figure S7 (scaffold), supports Figure 7. Panel plan in docs/figures.md.
 """
 
 import os

@@ -1,6 +1,6 @@
 """
 Publication Figure 3 (scaffold): heterogeneous gain modulation explains tuning-dependent noise
-correlations. Panel plan in analysis_plan.md.
+correlations. Panel plan in docs/figures.md.
 """
 
 import os

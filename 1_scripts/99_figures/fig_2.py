@@ -1,6 +1,6 @@
 """
 Publication Figure 2 (scaffold): nonlinear transfer functions link additive population input to
-heterogeneous output modulation. Panel plan in analysis_plan.md.
+heterogeneous output modulation. Panel plan in docs/figures.md.
 """
 
 import os
