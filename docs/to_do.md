@@ -148,6 +148,8 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
 - **fig-02** **Decision needed.** FF/FB projection neurons: Fig 6 or not in? The ms Fig 5 outline lists
   "feedforward vs feedback neurons differ in gain modulation", but the ms "NOT IN" section excludes it.
 - **fig-03** Fig 1 has no generated legend: 01a/01c need to save `legend_stats.csv`.
+- **fig-05** Default panel is now 4.0 x 4.0 cm (was 4.5; four panels per 183 mm row). Only Fig 4 / S4 were redrawn: re-run the
+  panel scripts of Figs 1, 3 and S3, then put four panels per row (`hgap_mm=1`).
 - **fig-04** The ms has two Figure 1 captions ("Population rate outperforms locomotion…" and "Heterogeneous additive
   and multiplicative modulation…"): merge them.
 - Compose the remaining figures from panel PDFs with generated legends (status per panel in figures.md).

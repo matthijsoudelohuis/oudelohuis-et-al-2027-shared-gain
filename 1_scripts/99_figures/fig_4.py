@@ -21,11 +21,11 @@ dir_05e = pipeline_dir('05e_NC_crosssession', 'out')
 rows = [
     [('a', os.path.join(dir_05k, 'Schematic_TFslope_product.pdf')),
      ('b', os.path.join(dir_05a, 'NC_deltaOri_tuned_coupled_groups_panel.pdf')),
-     ('c', os.path.join(dir_05a, 'NC_map_signalcorr_coupling_V1.pdf'))],
-    [('d', os.path.join(dir_05d, 'Hockeystick_data_vs_TF.pdf')),
-     ('e', os.path.join(dir_05d, 'Example_pair_cov_vs_TFslope.pdf')),
-     ('f', os.path.join(dir_05d, 'NCperstim_prediction_cv.pdf'))],
-    [('g', os.path.join(dir_05d, 'NCperstim_withinpair_cv.pdf')),
+     ('c', os.path.join(dir_05a, 'NC_map_signalcorr_coupling_V1.pdf')),
+     ('d', os.path.join(dir_05d, 'Hockeystick_data_vs_TF.pdf'))],
+    [('e', os.path.join(dir_05d, 'Example_pair_cov_vs_TFslope.pdf')),
+     ('f', os.path.join(dir_05d, 'NCperstim_prediction_cv.pdf')),
+     ('g', os.path.join(dir_05d, 'NCperstim_withinpair_cv.pdf')),
      ('h', os.path.join(dir_05e, 'NC_deltaOri_crosssession_vs_within.pdf'))],
 ]
 
@@ -34,7 +34,7 @@ missing = [p for row in rows for _, p in row if not os.path.exists(p)]
 if missing:
     raise FileNotFoundError('Panel PDFs missing, run the numbered scripts first:\n  ' + '\n  '.join(missing))
 outpath = os.path.join(FIGDIR, 'Figure_4.pdf')
-w, h = compose_pdf_panels(rows, outpath, margin_mm=3, hgap_mm=3, vgap_mm=3)
+w, h = compose_pdf_panels(rows, outpath, margin_mm=3, hgap_mm=1, vgap_mm=3)
 print('Saved %s (%.0f x %.0f mm)' % (outpath, w, h))
 
 #%% Figure legend, numbers from the legend_stats.csv of 05a, 05d and 05e:

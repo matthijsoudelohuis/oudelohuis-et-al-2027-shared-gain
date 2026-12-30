@@ -40,7 +40,7 @@ params = dict(
             prePCA_dim = 25, #number of PCA dimensions to reduce each population to before fitting CCA (None = no prePCA)
 
             # Default figure panel size (cm), used via plot_lib.panel_figsize(ncols,nrows) for every figure:
-            panel_width  = 4.5,
+            panel_width  = 4.0, #four panels with their letters fit on one row of the 183 mm page
             panel_height = 4.0,
 
             # Default parameters for statistical testing:

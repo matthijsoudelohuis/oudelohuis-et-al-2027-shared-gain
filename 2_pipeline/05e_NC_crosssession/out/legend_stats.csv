@@ -8,7 +8,7 @@ A2_V1,cross_sorted_mean,0.053574595047186056
 A2_V1,cross_sorted_sem,0.004159109738566123
 A2_V1,cross_sorted_p,0.00048828125
 A2_V1,cross_shuffled_mean,-1.922330365996576e-05
-A2_V1,cross_shuffled_sem,0.0002432754866790003
+A2_V1,cross_shuffled_sem,0.00024327548667900029
 A2_V1,cross_shuffled_p,0.9697265625
 A2_V1,cross_sorted_allP_mean,0.08974313901433095
 A2_V1,cross_sorted_allP_sem,0.006709052577307126

@@ -128,10 +128,11 @@ other). Composed by `fig_4.py` / `fig_s4.py` with generated legends. Runtimes: 0
 | g | Within-pair r across stimuli: TF slope, response product, shuffle | 6.3 | 05c → 05d `NCperstim_withinpair_cv` | composed (PDF), 05-05 |
 | h | NC vs Δ pref. ori. between sessions, trials matched by P | 6.4 / 7.5 | 05e `NC_deltaOri_crosssession_vs_within` | composed (PDF) |
 
-**Fig S4:** a, b example pairs (05d); c all TF families, d by response and exponent (05d); e all predictors × TFs,
-f observed vs predicted (05d); g by sign of γ (05d); h per session pair (05e); i near − far ΔRF (07b). All composed.
+**Fig S4:** a, c example pairs (05d); b all TF families; d observed vs predicted; e gOSI of the per-stimulus NC profile vs
+signal correlation × joint coupling (05d `NCprofile_gOSI_vs_SCxJC`); f all predictors × TFs; g by sign of γ (all 05d);
+h per session pair (05e); i near − far ΔRF (07b). All composed.
 
-Not in Fig 4: like-to-like NC beyond P (05d `Hockeystick_beyond_P`, 05-06), spontaneous / anatomical distance (05g, kept for later), information-limiting correlations (05i, 05-01).
+Not in Fig 4 / S4: hockey stick by response and exponent (05d `Hockeystick_by_response_exponent`), like-to-like NC beyond P (05d `Hockeystick_beyond_P`, 05-06), spontaneous / anatomical distance (05g, kept for later), information-limiting correlations (05i, 05-01).
 
 ## Figure 5: cone geometry predicted by the gain framework
 

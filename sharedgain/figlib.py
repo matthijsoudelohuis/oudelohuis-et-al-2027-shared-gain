@@ -91,7 +91,7 @@ def save_pdf(fig, path):
     return path
 
 
-def compose_pdf_panels(rows, path, width_mm=PAGE_WIDTH_MM, margin_mm=5, hgap_mm=4, vgap_mm=4,
+def compose_pdf_panels(rows, path, width_mm=PAGE_WIDTH_MM, margin_mm=3, hgap_mm=1, vgap_mm=3,
                        label_fontsize=8):
     """Assemble a figure from existing panel PDFs, placed at their native (print) size.
 

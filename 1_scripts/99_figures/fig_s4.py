@@ -16,12 +16,12 @@ dir_05e = pipeline_dir('05e_NC_crosssession', 'out')
 dir_07b = pipeline_dir('07b_ana_NC_interarea', 'out')
 
 rows = [
-    [('a', os.path.join(dir_05d, 'Example_pair_cotuned.pdf'))],
-    [('b', os.path.join(dir_05d, 'Example_pair_orthogonal.pdf'))],
-    [('c', os.path.join(dir_05d, 'Hockeystick_all_TFs.pdf')),
-     ('d', os.path.join(dir_05d, 'Hockeystick_by_response_exponent.pdf'))],
-    [('e', os.path.join(dir_05d, 'NCperstim_prediction_cv_allTF.pdf')),
-     ('f', os.path.join(dir_05d, 'NCperstim_observed_vs_predicted_cv.pdf'))],
+    [('a', os.path.join(dir_05d, 'Example_pair_cotuned.pdf')),
+     ('b', os.path.join(dir_05d, 'Hockeystick_all_TFs.pdf'))],
+    [('c', os.path.join(dir_05d, 'Example_pair_orthogonal.pdf')),
+     ('d', os.path.join(dir_05d, 'NCperstim_observed_vs_predicted_cv.pdf'))],
+    [('e', os.path.join(dir_05d, 'NCprofile_gOSI_vs_SCxJC.pdf')),
+     ('f', os.path.join(dir_05d, 'NCperstim_prediction_cv_allTF.pdf'))],
     [('g', os.path.join(dir_05d, 'NC_by_couplingsign_cv.pdf')),
      ('h', os.path.join(dir_05e, 'NC_crosssession_tuningmod_perpair.pdf')),
      ('i', os.path.join(dir_07b, 'NearFar_deltaRF_GR_V1V1.pdf'))],
@@ -32,7 +32,7 @@ missing = [p for row in rows for _, p in row if not os.path.exists(p)]
 if missing:
     raise FileNotFoundError('Panel PDFs missing, run the numbered scripts first:\n  ' + '\n  '.join(missing))
 outpath = os.path.join(FIGDIR, 'Figure_S4.pdf')
-w, h = compose_pdf_panels(rows, outpath, margin_mm=3, hgap_mm=3, vgap_mm=3)
+w, h = compose_pdf_panels(rows, outpath, margin_mm=3, hgap_mm=1, vgap_mm=3)
 print('Saved %s (%.0f x %.0f mm)' % (outpath, w, h))
 
 #%% Figure legend, numbers from the legend_stats.csv of 05d, 05e and 07b:
@@ -45,22 +45,29 @@ legend = f"""
 Fig. 4; mouse V1).**
 
 **a**, Example co-tuned pair (same pair as Fig. 4e). Left, tuning curves (mean ± s.e.m. across trials); middle, residual
-responses of the two neurons (one dot per trial, coloured by orientation); right, noise correlation at each grating
-direction (mean {st['ex_nc_co']:.2f}).
-**b**, As **a**, for a pair with orthogonal preferred orientations (mean noise correlation {st['ex_nc_orth']:.2f}). Pairs
-in **a** and **b** were taken at a fixed percentile among well-tuned, coupled pairs, not as the best examples.
-**c**, Noise correlation versus signal correlation in the data (black) and as predicted by each transfer-function (TF)
+responses of the two neurons (one dot per trial, coloured by orientation); right, per-stimulus noise correlation at
+each grating direction, same colours (mean {st['ex_nc_co']:.2f}).
+**b**, Noise correlation versus signal correlation in the data (black) and as predicted by each transfer-function (TF)
 family, as in Fig. 4d. Mean across sessions. Rise from uncorrelated to similarly tuned pairs: data {ms('rise_Data')};
 {'; '.join('%s %s' % (n, ms('rise_' + n)) for n in tfs)}.
-**d**, Noise versus signal correlation in the data, for pairs in which both neurons are below (low) or above (high) the
-session median of the response at the preferred orientation (left) or of the fitted power-law exponent (right). Mean ±
-s.e.m. across sessions.
-**e**, Cross-validated prediction of per-stimulus noise covariance (left) and noise correlation (right) from coupling
+**c**, As **a**, for a pair with orthogonal preferred orientations (mean noise correlation {st['ex_nc_orth']:.2f}). Pairs
+in **a** and **c** were taken at a fixed percentile among well-tuned, coupled pairs, not as the best examples.
+**d**, Observed versus predicted per-stimulus noise correlation in held-out trials, in 20 quantile bins of the
+prediction. Dashed, identity. The highest bins of the linear TF fall outside the axis.
+**e**, Orientation tuning of the per-stimulus noise correlation of a pair. Left, global orientation selectivity index
+(gOSI) of the noise-correlation profile across directions (negative values set to 0) versus the product of signal
+correlation and joint population coupling (quantile bins; up to {fmt_n(st['gosi_n_pairs'])} random pairs per session).
+Black, data; grey, same profiles with shuffled directions, the gOSI expected from noise. Mean ± s.e.m. across sessions.
+gOSI above shuffle: {ms('gosi_ex_high')} in the highest bin, {ms('gosi_ex_mid')} around zero
+({fmt_p(st['gosi_high_vs_mid_p'])}) and {ms('gosi_ex_low')} in the lowest bin ({fmt_p(st['gosi_high_vs_low_p'])}). Right,
+Spearman correlation over pairs between gOSI above shuffle and signal correlation ({ms('gosi_rho_sc', 2)},
+{fmt_p(st['gosi_rho_sc_p'])}), joint coupling ({ms('gosi_rho_jc', 2)}, {fmt_p(st['gosi_rho_jc_p'])}) and their product
+({ms('gosi_rho_scjc', 2)}, {fmt_p(st['gosi_rho_scjc_p'])}). Dots, sessions. In a joint regression, the product adds to the
+two factors (standardized β = {ms('gosi_beta_scjc')}, {fmt_p(st['gosi_beta_scjc_p'])}).
+**f**, Cross-validated prediction of per-stimulus noise covariance (left) and noise correlation (right) from coupling
 (γᵢγⱼ), TF slope (f′ᵢf′ⱼ) or both, per TF family. Dotted, product of the mean responses; dashed, coupling × response
 (purely multiplicative modulation). Mean ± s.e.m. across sessions. TF family with the highest held-out R², % of neurons:
 {'; '.join('%s %s' % (n, fmt_pct(st['best_' + n])) for n in tfs)}.
-**f**, Observed versus predicted per-stimulus noise correlation in held-out trials, in 20 quantile bins of the
-prediction. Dashed, identity. The highest bins of the linear TF fall outside the axis.
 **g**, Noise correlation by the sign of the input couplings γ of the two neurons, estimated on the other half of the
 trials. Since f′ ≥ 0, the model predicts negative noise correlations only for couplings of opposite sign. Dots, sessions;
 black, mean ± s.e.m. Both positive {ms('sign_pp')} ({fmt_p(st['sign_pp_p'])}); opposite {ms('sign_pm')}

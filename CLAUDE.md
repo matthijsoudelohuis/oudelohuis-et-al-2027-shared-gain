@@ -242,7 +242,7 @@ Build every figure at **final print size**, not scaled up in Illustrator/Affinit
 ## Conventions to follow when editing analysis scripts
 
 - Figure size: every figure is a grid of standard panels of `params['panel_width']` x `params['panel_height']`
-  (4.5 x 4.0 cm, `sharedgain/utils/params.py`). Create figures with
+  (4.0 x 4.0 cm, `sharedgain/utils/params.py`; four panels with letters fit on one 183 mm row). Create figures with
   `plt.subplots(nrows, ncols, figsize=panel_figsize(ncols, nrows))` (`panel_figsize` in `sharedgain/utils/plot_lib.py`;
   note the (ncols, nrows) order, matching width x height); `plt.figure(figsize=panel_figsize(...))` for figures
   built with `add_subplot`. Never hard-code a figsize in cm or inches. Exception: `99_figures/` composes final
