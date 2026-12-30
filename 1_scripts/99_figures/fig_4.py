@@ -67,6 +67,10 @@ from TF fits with a linear or a sigmoid TF, driven by the measured population ra
 Mean ± s.e.m. across sessions. Rise from uncorrelated (|signal correlation| < 0.1) to similarly tuned pairs (> 0.6):
 data {ms('rise_Data')}, sigmoid TF {ms('rise_Sigmoid')}, linear TF {ms('rise_Linear')} (sigmoid versus linear
 {fmt_p(st['rise_tf_vs_linear_p'])}, n = {st['rise_n']:.0f} sessions with enough pairs in all bins).
+Dashed, ceiling for any TF of P: a free slope on P for each neuron and stimulus, fitted and tested on separate trials;
+{ms('rise_ceiling')} (versus sigmoid {fmt_p(st['rise_ceiling_vs_tf_p'])}, versus data
+{fmt_p(st['rise_data_vs_ceiling_p'])}). At signal correlations > 0.9: data {ms('top_data')}, sigmoid {ms('top_tf')},
+ceiling {ms('top_ceiling')}.
 **e**, Example co-tuned pair. Top, noise covariance of the z-scored responses at each grating direction (black) and the
 product of the fitted TF slopes, scaled to the data (orange; r = {st['ex_r']:.2f}). Bottom, tuning curves of the two
 neurons.

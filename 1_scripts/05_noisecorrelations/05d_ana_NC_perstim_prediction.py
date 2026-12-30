@@ -6,6 +6,8 @@ All predictions are cross-validated: every quantity in a prediction comes from o
 noise correlation or covariance it is compared with from the other half (test); both directions are averaged.
 Controls: the product of the mean responses (covariance grows with the response, whatever the mechanism) and a
 purely multiplicative gain (coupling x response).
+Ceiling (Fig 4d): a free slope on P per neuron and stimulus, the best that any TF of P can do to first order. What it
+leaves unexplained is tested with the activity of other, similarly tuned neurons (not in a figure).
 """
 
 #%% ###################################################
@@ -108,11 +110,36 @@ def train_params(d,fo):
     return dict(m=m,sd=sd,sdP=sdP,sd_tot=sd_tot,g_mult=g_mult,
                 gamma=d['fit']['tf_gamma'][:,fo],fprime=d['fit']['tf_fprime'][:,fo])
 
+def free_slopes(R,Xs,sid,tr,S):
+    """Residual responses on the test trials predicted from the regressors Xs (list of neurons x trials), with a free
+    slope per neuron, stimulus and regressor, fitted on the training trials tr."""
+    te          = ~tr
+    out         = np.zeros((len(R),np.sum(te)))
+    for k in range(S):
+        a           = tr & (sid==k)
+        y           = R[:,a]-R[:,a].mean(axis=1,keepdims=True)
+        X           = np.stack([x[:,a]-x[:,a].mean(axis=1,keepdims=True) for x in Xs],axis=2)
+        w           = np.linalg.solve(np.einsum('nti,ntj->nij',X,X)+1e-6*np.eye(len(Xs)),np.einsum('nti,nt->ni',X,y)[...,None])
+        Xt          = np.stack([x[:,te][:,sid[te]==k] for x in Xs],axis=2)
+        out[:,sid[te]==k] = np.einsum('nti,ni->nt',Xt,w[...,0])
+    return out
+
+def sc_curve(sc,nc):
+    """Mean noise correlation per signal-correlation bin (upper triangle of the pair matrices)."""
+    iu          = np.triu_indices(len(sc),k=1)
+    x,y         = sc[iu],nc[iu]
+    ok          = np.isfinite(x) & np.isfinite(y)
+    c           = binned_statistic(x[ok],y[ok],statistic='count',bins=sc_binedges)[0]
+    return np.where(c>=min_pairs,binned_statistic(x[ok],y[ok],statistic='mean',bins=sc_binedges)[0],np.nan)
+
 #%% Loop over sessions: (1) noise vs signal correlation, data and TF predictions; (2) prediction of per-stimulus
 # noise covariance and correlation; (3) within-pair correlation across stimuli; (4) noise correlation by sign of gamma
 predictors  = ['PC','DT','Full']            #gamma*gamma, f'*f', and both
 controls    = ['Resp','CoupResp']           #response product, coupling x response (multiplicative gain)
 hockey      = np.full((nSes,1+nNL,len(sc_bins)),np.nan)             #data, then the prediction of each TF
+hockey_ceil = np.full((nSes,len(sc_bins)),np.nan)                   #free slope on P per stimulus
+l2l_names   = ['Data','P','P + co-tuned','P + orthogonal']          #regressors from the other half of the neurons
+hockey_l2l  = np.full((nSes,len(l2l_names),len(sc_bins)),np.nan)
 hockey_split = np.full((nSes,2,2,len(sc_bins)),np.nan)              #split by response / exponent x low, high
 r_pred      = np.full((2,nSes,nNL,len(predictors)),np.nan)          #covariance / correlation
 r_ctrl      = np.full((2,nSes,len(controls)),np.nan)
@@ -167,6 +194,29 @@ for ises,ses in enumerate(tqdm(sessions,desc='Sessions')):
             sh          = [d['fit']['tf_nlpar'][:,fo,inl,q][:,None] for q in range(ns)]
             lam         = f(d['fit']['tf_v'][:,fo,inl][:,ste]+d['fit']['tf_gamma'][:,fo,inl][:,None]*Pte,*sh)
             nc[1+inl]  += pooled_corr(np.clip(lam,-1,1),ste,sd_te)/2     #responses are normalised to a maximum of 1
+    #Ceiling, and shared input beyond P. For the latter, neurons are split in two random halves: regressors are the
+    # mean activity of all neurons of half A (P), and of those in A with the same or the orthogonal preferred
+    # orientation as the predicted neuron; predictions are for pairs in half B, so no neuron predicts itself or its partner.
+    inA         = rng.random(N)<0.5
+    B           = np.where(~inA)[0]
+    Zr          = zscore(R,axis=1)
+    Zr          = Zr-stim_stats(Zr,sid,S)[0][:,sid]
+    hockey_l2l[ises,0] = sc_curve(sc[np.ix_(B,B)],nc[0][np.ix_(B,B)])
+    ceil,l2l    = [],[]
+    for fo in range(2):
+        tr          = d['fold']==fo
+        ste         = sid[~tr]
+        sd_te       = (R[:,~tr]-stim_stats(R[:,~tr],ste,S)[0][:,ste]).std(axis=1)
+        ceil.append(sc_curve(sc,pooled_corr(free_slopes(R,[P],sid,tr,S),ste,sd_te)))
+        nori        = S//2      #directions 180 deg apart are the same orientation
+        pori        = np.argmax([m0,m1][fo],axis=1) % nori
+        PA          = Zr[inA].mean(axis=0)
+        grp         = np.stack([Zr[inA & (pori==o)].mean(axis=0) if np.sum(inA & (pori==o))>=5 else PA for o in range(nori)])
+        XP          = np.tile(PA,(len(B),1))
+        l2l.append([sc_curve(sc[np.ix_(B,B)],pooled_corr(free_slopes(R[B],Xs,sid,tr,S),ste,sd_te[B]))
+                    for Xs in ([XP],[XP,grp[pori[B]]],[XP,grp[(pori[B]+nori//2)%nori]])])
+    hockey_ceil[ises],hockey_l2l[ises,1:] = np.mean(ceil,axis=0),np.mean(l2l,axis=0)
+
     x_sc        = sc[iu]
     for im in range(1+nNL):
         y           = nc[im][iu]
@@ -292,7 +342,32 @@ for im,name in enumerate(['Data']+nl_labels):
     print('Hockey stick %-9s NC(SC>0.6)-NC(SC~0) = %.4f +- %.4f, p=%.2g; rmse to data %.4f' % (name,*ms(rise[:,im]),wil(rise[:,im]),err.mean()))
     leg_ms('rise_%s' % name,rise[:,im]); leg('rise_%s_p' % name,wil(rise[:,im]))
 leg('rise_n',np.sum(np.isfinite(rise[:,0]))); leg('rise_tf_vs_linear_p',wil(rise[:,1+imain],rise[:,1+ilin]))
+risef       = lambda x: np.nanmean(x[:,hi],axis=1)-np.nanmean(x[:,lo],axis=1)
+rise_ceil   = risef(hockey_ceil)
+top         = len(sc_bins)-1        #signal correlation > 0.9
+print('Ceiling (free slope on P per stimulus): rise %.4f +- %.4f; vs data p=%.2g, vs %s p=%.2g' % (*ms(rise_ceil),wil(rise[:,0],rise_ceil),main_tf,wil(rise_ceil,rise[:,1+imain])))
+print('Signal correlation > 0.9: data %.3f, %s %.3f, ceiling %.3f' % (np.nanmean(hockey[:,0,top]),main_tf,np.nanmean(hockey[:,1+imain,top]),np.nanmean(hockey_ceil[:,top])))
+leg_ms('rise_ceiling',rise_ceil); leg('rise_data_vs_ceiling_p',wil(rise[:,0],rise_ceil)); leg('rise_ceiling_vs_tf_p',wil(rise_ceil,rise[:,1+imain]))
+leg_ms('top_data',hockey[:,0,top]); leg_ms('top_tf',hockey[:,1+imain,top]); leg_ms('top_ceiling',hockey_ceil[:,top])
+rise_l2l    = np.stack([risef(hockey_l2l[:,q]) for q in range(len(l2l_names))],axis=1)
+for q,(name,key) in enumerate(zip(l2l_names,['data','P','cotuned','orth'])):
+    print('Held-out neurons, %-15s rise %.4f +- %.4f; SC > 0.9: %.3f' % (name,*ms(rise_l2l[:,q]),np.nanmean(hockey_l2l[:,q,top])))
+    leg_ms('l2l_%s' % key,rise_l2l[:,q])
+for key,a,b in [('cotuned_vs_P',2,1),('orth_vs_P',3,1),('cotuned_vs_orth',2,3),('data_vs_cotuned',0,2)]:
+    diff        = rise_l2l[:,a]-rise_l2l[:,b]; diff = diff[np.isfinite(diff)]
+    print('  %s: %.4f, p=%.2g, higher in %d/%d' % (key,diff.mean(),wil(diff),np.sum(diff>0),len(diff)))
+    leg('l2l_%s_p' % key,wil(diff)); leg('l2l_%s_npos' % key,np.sum(diff>0)); leg('l2l_n',len(diff))
 save_legend_stats(legend_rows,os.path.join(figdir,'legend_stats.csv'))
+
+#%% Not in a figure (removed from Fig 4, 2026-12-30): tuning-dependent noise correlation beyond P
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
+clrs_l2l    = ['k','grey','#CC79A7']
+h = [shaded_error(ax=ax,x=sc_bins,y=hockey_l2l[:,q],center='mean',error='sem',color=c,linewidth=1) for q,c in enumerate(clrs_l2l)]
+ax.set_xlabel('Signal correlation'); ax.set_ylabel('Noise correlation'); ax.set_ylim(bottom=0)
+ax.legend(h,['Data','P (any TF)','P + co-tuned neurons'],loc='upper left')
+sns.despine(fig=fig,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'Hockeystick_beyond_P')
 
 #%% Fig 4d: noise vs signal correlation, data and the predictions of a linear and the nonlinear TF
 fig,ax = plt.subplots(1,1,figsize=panel_figsize())
@@ -300,7 +375,8 @@ h = [shaded_error(ax=ax,x=sc_bins,y=hockey[:,0],center='mean',error='sem',color=
 for name in ['Linear',main_tf]:
     h.append(shaded_error(ax=ax,x=sc_bins,y=hockey[:,1+nl_names.index(name)],center='mean',error='sem',color=clrs_nl[name],linewidth=1))
 ax.set_xlabel('Signal correlation'); ax.set_ylabel('Noise correlation'); ax.set_ylim(bottom=0)
-ax.legend(h,['Data','Linear TF','%s TF' % main_tf],loc='upper left')
+h += ax.plot(sc_bins,np.nanmean(hockey_ceil,axis=0),color='grey',ls='--',lw=1)
+ax.legend(h,['Data','Linear TF','%s TF' % main_tf,'Ceiling, any TF of P'],loc='upper left')
 sns.despine(fig=fig,top=True,right=True,offset=3)
 plt.tight_layout()
 my_savefig(fig,figdir,'Hockeystick_data_vs_TF')

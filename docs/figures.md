@@ -112,7 +112,8 @@ Poisson vs LS TF fits (03e → 03f), gain timescale (03g), dataset B and E versi
 ## Figure 4: shared gain through a nonlinear TF explains tuning-dependent noise correlations
 
 Claim: tuning-dependent noise correlations require a nonlinear TF (a linear TF predicts none); per-stimulus covariance
-follows coupling × TF slope; shared gain is sufficient without connectivity. Not separated from a multiplicative gain
+follows coupling × TF slope; shared gain is sufficient without connectivity. The TF explains just over half of the rise
+with signal correlation, any TF of P at most about three quarters; the rest is in strongly co-tuned pairs (05-06). Not separated from a multiplicative gain
 (05-05). Mouse V1 (A_2). Predictions are two-fold cross-validated (05c fits one half of the trials, 05d tests on the
 other). Composed by `fig_4.py` / `fig_s4.py` with generated legends. Runtimes: 05c 10 min (4 workers), 05d ~2 min.
 
@@ -121,7 +122,7 @@ other). Composed by `fig_4.py` / `fig_s4.py` with generated legends. Runtimes: 0
 | a | Schematic: TF slopes and their product, co-tuned vs orthogonal pair | 6.1 | 05k `Schematic_TFslope_product` | composed (PDF) |
 | b | NC vs Δ pref. ori., tuned/untuned × coupled/uncoupled | 6.4 | 05a `NC_deltaOri_tuned_coupled_groups_panel` | composed (PDF) |
 | c | NC by signal correlation × joint coupling | 6.1 | 05a `NC_map_signalcorr_coupling_V1` | composed (PDF) |
-| d | NC vs signal correlation: data, linear and sigmoid TF prediction | 6.1 | 05d `Hockeystick_data_vs_TF` | composed (PDF) |
+| d | NC vs signal correlation: data, linear and sigmoid TF prediction, ceiling for any TF of P | 6.1 | 05d `Hockeystick_data_vs_TF` | composed (PDF) |
 | e | Example pair: covariance per direction and f′f′ | 6.3 | 05d `Example_pair_cov_vs_TFslope` | composed (PDF) |
 | f | Held-out per-stimulus covariance: predictors and controls | 6.2 | 05c → 05d `NCperstim_prediction_cv` | composed (PDF), 05-05 |
 | g | Within-pair r across stimuli: TF slope, response product, shuffle | 6.3 | 05c → 05d `NCperstim_withinpair_cv` | composed (PDF), 05-05 |
@@ -130,7 +131,7 @@ other). Composed by `fig_4.py` / `fig_s4.py` with generated legends. Runtimes: 0
 **Fig S4:** a, b example pairs (05d); c all TF families, d by response and exponent (05d); e all predictors × TFs,
 f observed vs predicted (05d); g by sign of γ (05d); h per session pair (05e); i near − far ΔRF (07b). All composed.
 
-Not in Fig 4: spontaneous / anatomical distance (05g, kept for later), information-limiting correlations (05i, 05-01).
+Not in Fig 4: like-to-like NC beyond P (05d `Hockeystick_beyond_P`, 05-06), spontaneous / anatomical distance (05g, kept for later), information-limiting correlations (05i, 05-01).
 
 ## Figure 5: cone geometry predicted by the gain framework
 

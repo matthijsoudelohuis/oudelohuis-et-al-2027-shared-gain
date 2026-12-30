@@ -78,6 +78,13 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
   (saturating neurons, or untuned neurons whose operating point is set by P).
 - Main TF of Fig 4: sigmoid was chosen on training R² (best for 92 % of neurons). On held-out trials it is best for
   30 %, linear also 30 %, and softplus predicts the covariance slightly better. Keep sigmoid or switch (`main_tf` in 05d).
+- **05-06** Source of the like-to-like noise correlations that P does not explain (05d
+  `Hockeystick_beyond_P`, removed from Fig 4). Rise with signal
+  correlation: data 0.104, sigmoid 0.059, ceiling for any TF of P 0.076. The mean activity of other co-tuned neurons adds
+  only 0.005, and of orthogonally tuned neurons 0.0025, so a shared signal per preferred orientation is not the main
+  source (lower bound: these group means are noisy). Pairs > 100 µm apart show the same rise, so it is not duplicate
+  or neighbouring cells. Next: finer groups (similar tuning curve, RF position, spontaneous coupling), and the
+  spontaneous like-to-like panel (05g).
 - **05-04** The 05b hockey-stick simulations need an output-noise term. 05b is no longer used in Fig 4 / S4 (05d predicts
   the curve from the fitted parameters instead): keep or remove. The OSI distribution is not skewed (the plan expected
   skewed).
@@ -149,7 +156,9 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
 - Rewrite the overdispersion text in the ms (still says FF → 1). New claims: the FF is strongly reduced by holding the
   population rate fixed, more so for choristers; the P-driven variance follows f′² of an expansive/saturating TF
   (03k); the residual FF | P > 1 is private input through the same TF (03l).
-- Noise-correlation text: claim "requires a nonlinear TF", not "supralinear regime" (Matthijs, 2026-12-30). Tuning
+- Noise-correlation text: claim "requires a nonlinear TF", not "supralinear regime" (Matthijs, 2026-12-30), and add that
+  it explains just over half of the rise with signal correlation; the rest is in strongly co-tuned pairs and exceeds
+  what any TF of the population rate can explain (Fig 4d). Tuning
   dependence needs only p > 1 (p > 2 makes f′ superlinear in the input), and for a power law f′ ∝ r^((p−1)/p). The
   linear TF predicts no tuning dependence for the covariance, or for correlations of residuals pooled over stimuli; for
   averaged per-stimulus correlations it does not hold, because σ depends on the stimulus.
