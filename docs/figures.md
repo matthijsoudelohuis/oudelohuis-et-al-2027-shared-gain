@@ -101,6 +101,8 @@ by `fig_3.py` / `fig_s3.py` from the panel PDFs.
 | e | Variability over all trials vs within P bins, per neuron | 5.2 | 03d `ConditionalCV_scatter_A2_V1` | 03d `ConditionalFano_scatter_D` | composed (PDF) |
 | f | Reduction by conditioning on P vs coupling, shuffled-P control | 5.2 | 03d `CVReduction_vs_coupling_A2_V1` | 03d `FanoReduction_vs_coupling_D` | composed (PDF), [03-02](to_do.md#03-02) |
 | g | GLM dispersion: stimulus, +P, +drift, +5 shared dims, per coupling tercile | 5.2 | 03d `GLMdispersion_steps_A2_V1` | 03d `GLMdispersion_steps_D` | composed (PDF) |
+| h | Example strongly coupled unit: (Var − Var \| P)/Var(P) per stimulus vs mean, predicted (f′γ)² for linear and sigmoid TF | 5.4, [03-03](to_do.md#03-03) | 03k `FFpred_example_unit_A2_V1` (least squares) | 03k `FFpred_example_unit_D` (Poisson ML) | composed (PDF); subset of units |
+| i | Within-unit ρ across stimuli, predicted vs measured P-driven variance, per TF family | 5.4, [03-03](to_do.md#03-03) | 03k `FFpred_withinunit_rho_A2_V1` | 03k `FFpred_withinunit_rho_D` | composed (PDF); subset of units |
 
 Not in Fig 3 / S3 for now: coupling × response heatmaps of the reduction and the multi-dataset versions (03d),
 Poisson vs LS TF fits (03e → 03f), gain timescale (03g), dataset B and E versions.

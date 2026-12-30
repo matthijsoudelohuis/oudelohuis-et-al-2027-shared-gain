@@ -20,7 +20,7 @@ what was decided and why; strike through the row in the table).
 | ~~[03-02](#03-02)~~ | ~~Residual conditional FF ≈ 1.5~~ | done | 5.2 | 3 |
 | [fig-02](#fig-02) | FF/FB projection neurons: Fig 6 or NOT IN? | decision needed | figures | 6 |
 | [03-01](#03-01) | Calcium mean–var exponent ≈ 2 | open | 5.1 | 3 |
-| [03-03](#03-03) | Per-neuron FF predicted from fitted γ and TF | open | 5.4 | 3 |
+| [03-03](#03-03) | Per-neuron FF predicted from fitted γ and TF | in progress | 5.4 | 3 |
 | [03-04](#03-04) | Mean–variance curve per neuron (FF alone not enough) | open | 5.1 | 3 |
 | [02-01](#02-01) | Power-law exponent at upper bound | open | 2.3 | 2 |
 | [05-04](#05-04) | Output noise in 05b; OSI not skewed | open | 6.1 | 4 |
@@ -291,12 +291,29 @@ reported as is (03b: private slow input to each neuron reproduces it).
 Sigmoid/Softplus best; Exp best for 4–13 %; ρ(γ_Exp, PC) 0.64–0.85.
 
 #### 03-03
-**Predict each neuron's Fano factor from its fitted γ and TF** · open · Fig 3 / S3 · plan 5.4 · `03e → 03f`
+**Predict each neuron's Fano factor from its fitted γ and TF** · in progress · Fig 3 / S3 · plan 5.4 · `03e → 03f`
 
 Most direct test of the framework: FF_pred = 1 + f′(u)²γ²σ_P²/f(u), per neuron × stimulus from the Poisson TF fit,
 against the measured FF and against its reduction when conditioning on P (03c). So far only ρ(FF, PC) is shown.
 03e stores only the deviances and γ_Exp: it also needs to save θ_k, γ, b and the shape parameter per family
 (also gives the distribution of fitted power-law exponents across neurons, cf. Charles et al. 2018).
+
+**Result (2026-12-30, 03j 69 s → 03k 5 s; D only, 40 random units per session = 120 units):** new scripts
+03j/03k instead of 03e (Poisson TF fit on all trials, parameters stored). Sigmoid best by likelihood for 53 % of
+units (Softplus 23 %, power law 21 %). (1) Predicted FF (Sigmoid, 1 + Var_t λ/λ) tracks the measured FF across
+units (ρ = 0.78) but is lower (median 1.34 vs 2.09): γP accounts for about a third of the excess, the rest is the
+residual FF | P ≈ 1.6 (03-02). (2) The predicted P-driven excess matches the part removed by binning on P
+(0.34 vs 0.35, ρ = 0.99; expected, both measure variance explained by P). The γ² formula agrees with the exact
+prediction (ρ = 0.99). (3) Within a unit, across stimuli, predicted vs measured P-driven variance (Var − Var | P):
+median ρ 0.78 for Sigmoid/Softplus/power law (93 % of units positive) vs 0.53 Exp, 0.31 ReLU, 0.23 Linear. So the
+stimulus dependence of the shared variability follows f′² of an expansive/saturating TF, not a linear or
+exponential one.
+
+**Result (2026-12-30, 03j 6 min 48 s → 03k; + A_2, 50 random neurons per session = 600, least-squares fits, P-driven
+variance only):** same ranking in mouse V1: median within-unit ρ 0.51 Sigmoid, 0.50 Softplus, 0.49 power law, 0.24
+Exp, 0.17 ReLU, 0.08 Linear (Sigmoid best R² for 93 % of neurons). Example unit + within-unit ρ are now Fig 3h–i
+(A) and S3h–i (D); the example plots (Var − Var | P)/Var(P) = (f′γ)², which removes the stimulus-to-stimulus
+differences in Var(P). To do: all units (D ~1 min, A ~1.5 h for 10,263 neurons at 600 per 5 min), B; compare in FF units.
 
 ---
 
