@@ -1,309 +1,137 @@
 """
-What is needed for the cone geometry: PCA for differently coupled neurons, for neurons
-with multiplicative vs additive modulation, for trials with little or much variance, and for
-trials without locomotion.
+What is needed for the cone geometry (Fig S5a-d): PCA of single-trial V1 responses for untuned vs tuned neurons, weakly
+vs strongly coupled neurons, trials with little vs much variation in population rate, and trials without locomotion.
+Also cones of other animals (S5f) and of macaque V1 (S5g), and of neurons with additive vs multiplicative modulation
+(not in a figure). These panels are illustrations; the same conditions are quantified in all sessions in 06f/06g.
+Groups that are compared have the same number of neurons and trials and share their axis limits.
 """
 
 #%% Import libs:
 import os
-import itertools
-import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d import proj3d
-from scipy.stats import zscore
+from scipy.stats import zscore,rankdata
 from sklearn.decomposition import PCA
 
-from sharedgain.utils.plot_lib import * #sns, matplotlib, cm, my_savefig, ax_3d_makeup, figure style
-from sharedgain.paths import pipeline_dir
+from sharedgain.utils.plot_lib import * #sns, matplotlib, cm, my_savefig, figure style
 from sharedgain.utils.params import params
-from sharedgain.utils.gain_lib import fitAffine_GR_singleneuron_full, fitAffine_GR_singleneuron_split
+from sharedgain.utils.gain_lib import fitAffine_GR_singleneuron_split
+from sharedgain.figlib import save_legend_stats
+from sharedgain.paths import pipeline_dir
 
-figdir = pipeline_dir('06b_cone_requirements','out')
+figdir      = pipeline_dir('06b_cone_requirements','out')
+datadir     = pipeline_dir('00a_create_datasets','store')
+legend_rows = []
+rng         = np.random.default_rng(0)
 
-#%% Load an example session: 
-data = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_A_1_exampleses' + '.npz'),allow_pickle=True)
-sessions = data['sessions']
-ises = 0
+#%% Functions:
+def cone_projection(Z,poprate):
+    """First 3 PCs of the trials, rotated within PC space so that the population-rate axis is vertical (a rotation
+    leaves the geometry unchanged). Z: z-scored neurons x trials."""
+    pca     = PCA(n_components=3,random_state=0)
+    X       = pca.fit_transform(Z.T)
+    g       = X.T@(poprate-poprate.mean())
+    g       = g/np.linalg.norm(g)
+    e       = np.eye(3)[np.argmin(np.abs(g))]
+    a       = np.cross(g,e); a = a/np.linalg.norm(a)
+    return X@np.stack([a,np.cross(g,a),g],axis=1),pca.explained_variance_ratio_.sum()
 
-#%% PCA for differently coupled neurons: 
-nPopCouplingBins        = 5
-binedges_pop_coupling    = np.percentile(sessions[ises].celldata['pop_coupling'],np.linspace(0,100,nPopCouplingBins+1))
+def plot_cones(clouds,filename,s=1.5,key=False):
+    """key: orientation colour key. clouds: list of (title, X, orientation, limits group). Clouds of one group share their axis limits."""
+    fig     = plt.figure(figsize=panel_figsize(len(clouds),1))
+    for i,(title,X,ori,grp) in enumerate(clouds):
+        ax      = fig.add_subplot(1,len(clouds),i+1,projection='3d')
+        ori     = np.mod(ori,180); uoris = np.unique(ori)
+        pal     = np.array(sns.color_palette('husl',len(uoris)))
+        ax.scatter(*X.T,c=pal[np.searchsorted(uoris,ori)],s=s,alpha=0.75,lw=0,rasterized=True)
+        ref     = np.concatenate([c[1] for c in clouds if c[3]==grp])
+        lim     = np.percentile(ref,[0.5,99.5],axis=0)
+        half    = np.max(np.ptp(lim,axis=0))/2; mid = lim.mean(axis=0)     #equal scaling of the three axes
+        for setlim,m in zip((ax.set_xlim,ax.set_ylim,ax.set_zlim),mid): setlim(m-half,m+half)
+        ax.set_box_aspect((1,1,1),zoom=1.45)
+        ax.view_init(elev=15,azim=35)
+        ax.set_axis_off()
+        ax.set_title(title,fontsize=6,y=0.97)
+        if key and i==0:
+            for j in range(0,len(uoris),2): ax.text2D(0.02,0.36-0.045*j,'%d°' % uoris[j],color=pal[j],transform=ax.transAxes,fontsize=6)
+    fig.subplots_adjust(left=0,right=1,bottom=0,top=0.92,wspace=0)
+    my_savefig(fig,figdir,filename)
 
-ses = sessions[ises]
+#%% Load an example session:
+ses         = np.load(os.path.join(datadir,'dataset_A_1_exampleses.npz'),allow_pickle=True)['sessions'][0]
+isV1        = ses.celldata['roi_name'].to_numpy()=='V1'
+Z           = zscore(ses.respmat,axis=1)
+poprate     = np.nanmean(Z[isV1],axis=0)
+ori         = ses.trialdata['Orientation'].to_numpy()
+pc          = ses.celldata['pop_coupling'].to_numpy()
+gosi        = ses.celldata['gOSI'].to_numpy()
+tuned       = isV1 & (ses.celldata['tuning_var'].to_numpy()>0.025)
 
-fig = plt.figure(figsize=panel_figsize(nPopCouplingBins,1))
-for iPopCouplingBin in range(nPopCouplingBins):
-    ax = fig.add_subplot(1, nPopCouplingBins, iPopCouplingBin+1, projection='3d')
-    idx_N = np.all((
-                        ses.celldata['roi_name']=='V1',
-                        sessions[ises].celldata['pop_coupling']>binedges_pop_coupling[iPopCouplingBin],
-                        sessions[ises].celldata['pop_coupling']<=binedges_pop_coupling[iPopCouplingBin+1]),axis=0)
-    
-    ########### PCA on trial-averaged responses ############
-    ######### plot result as scatter by orientation ########
-    ori         = ses.trialdata['Orientation']
-    oris        = np.sort(pd.Series.unique(ses.trialdata['Orientation']))
+def cone(idx_N,idx_T=None):
+    """Projection of a subset of neurons and trials."""
+    idx_T   = np.ones(len(poprate),dtype=bool) if idx_T is None else idx_T
+    return cone_projection(Z[idx_N][:,idx_T],poprate[idx_T])[0],ori[idx_T]
 
-    ori_ind     = [np.argwhere(np.array(ori) == iori)[:, 0] for iori in oris]
+#%% S5a: untuned vs tuned neurons (bottom and top tercile of gOSI)
+lo,hi       = np.nanpercentile(gosi[isV1],[100/3,200/3])
+groups      = [np.where(isV1 & (gosi>hi))[0],np.where(isV1 & (gosi<lo))[0]]
+n           = min(len(g) for g in groups)
+plot_cones([(t,*cone(rng.permutation(g)[:n]),0) for t,g in zip(('Tuned','Untuned'),groups)],'Cone_tuned_untuned',key=True)
+legend_rows.append(('A1_example','n_tuning',n))
 
-    # pal         = sns.color_palette('husl', len(oris))
-    pal         = np.tile(sns.color_palette('husl', 8), (2, 1))
+#%% S5b: strongly vs weakly coupled neurons (top and bottom quintile)
+lo,hi       = np.nanpercentile(pc[isV1],[20,80])
+groups      = [np.where(isV1 & (pc>hi))[0],np.where(isV1 & (pc<lo))[0]]
+n           = min(len(g) for g in groups)
+plot_cones([(t,*cone(rng.permutation(g)[:n]),0) for t,g in zip(('Coupled','Uncoupled'),groups)],'Cone_coupled_uncoupled')
+legend_rows.append(('A1_example','n_coupling',n))
 
-    respmat_zsc = zscore(ses.respmat[idx_N, :], axis=1)
+#%% S5c: outer vs central 50% of the trials of each stimulus, ranked by population rate (same number of trials)
+rk          = np.empty(len(poprate))
+for o in np.unique(ori):
+    idx     = ori==o
+    rk[idx] = (rankdata(poprate[idx],method='ordinal')-0.5)/idx.sum()
+central     = np.abs(rk-0.5)<0.25
+plot_cones([(t,*cone(tuned,T),0) for t,T in (('High P variance',~central),('Low P variance',central))],'Cone_high_low_Pvariance')
+legend_rows += [('A1_example','n_tuned',tuned.sum()),('A1_example','n_trials_central',central.sum())]
 
-    # construct PCA object with specified number of components
-    pca = PCA(n_components=3)
-    # fit pca to response matrix (n_samples by n_features)
-    Xp = pca.fit_transform(respmat_zsc.T).T
-    # dimensionality is now reduced from N by K to ncomp by K
+#%% S5d: stationary trials
+still       = np.asarray(ses.respmat_runspeed)<params['thr_still']
+plot_cones([('Stationary trials',*cone(tuned,still),0)],'Cone_stationary')
+legend_rows += [('A1_example','n_trials_still',still.sum()),('A1_example','thr_still',params['thr_still'])]
 
-    # plot orientation separately with diff colors
-    for t, t_type in enumerate(oris):
-        # get all data points for this ori along first PC or projection pairs
-        x = Xp[0, ori_ind[t]]
-        y = Xp[1, ori_ind[t]]  # and the second
-        z = Xp[2, ori_ind[t]]  # and the second
-        # each trial is one dot
-        ax.scatter(x, y, z, color=pal[t], s=0.3, alpha=0.7)
-    ax.set_title('PopCoupling %s' % (params['popcoupling_bins_labels'][iPopCouplingBin]))
-    
-    ax_3d_makeup(ax,Xp.T)
-# my_savefig(fig,figdir,'Cone_High_Low_PopCoupling_%s' % (sessions[ises].session_id))
+#%% S5f: other animals, largest session of each (S5e is made in 06g)
+sessions    = np.load(os.path.join(datadir,'dataset_A_2_V1only.npz'),allow_pickle=True)['sessions']
+largest     = {}
+for s in sessions:
+    if s.animal_id!=ses.animal_id and len(s.respmat)>len(largest.get(s.animal_id,s).respmat)-1: largest[s.animal_id] = s
+others      = sorted(largest.values(),key=lambda s:-len(s.respmat))[:4]
+clouds      = []
+for i,s in enumerate(others):
+    Zs      = zscore(s.respmat,axis=1)
+    X,_     = cone_projection(Zs[s.celldata['tuning_var'].to_numpy()>0.025],Zs.mean(axis=0))
+    clouds.append(('Mouse %d' % (i+2),X,s.trialdata['Orientation'].to_numpy(),i))
+    legend_rows.append(('A2_animals','n_neurons_%d' % (i+2),np.sum(s.celldata['tuning_var']>0.025)))
+plot_cones(clouds,'Cone_other_animals')
 
+#%% S5g: macaque V1, spiking data
+mon         = np.load(os.path.join(datadir,'dataset_D_2_all.npz'),allow_pickle=True)['sessions'][0]
+Zm          = zscore(mon.respmat,axis=1)
+X,ev        = cone_projection(Zm,Zm.mean(axis=0))
+plot_cones([('Macaque V1',X,mon.trialdata['Orientation'].to_numpy(),0)],'Cone_macaque_%s' % mon.session_id,key=True)
+legend_rows += [('D_example','n_neurons',len(Zm)),('D_example','n_trials',Zm.shape[1])]
 
-#%% Fit affine model:
-sessions = fitAffine_GR_singleneuron_full(sessions,recompute_poprate=False)
-sessions = fitAffine_GR_singleneuron_split(sessions,recompute_poprate=False)
+#%% Not in a figure: soloists, additive choristers and multiplicative choristers, same number of neurons
+ses         = fitAffine_GR_singleneuron_split([ses],recompute_poprate=False)[0]
+alpha,beta  = ses.celldata['aff_alpha_grsplit'].to_numpy(),ses.celldata['aff_beta_grsplit'].to_numpy()
+ok          = isV1 & (gosi>np.nanmedian(gosi[isV1]))
+top         = lambda x: x>np.nanpercentile(x[isV1],75)
+groups      = [np.where(ok & (pc<np.nanpercentile(pc[isV1],25)))[0],np.where(ok & top(pc) & top(beta) & ~top(alpha))[0],
+               np.where(ok & top(pc) & top(alpha) & ~top(beta))[0]]
+n           = min(len(g) for g in groups)
+print('Neurons per group before matching:',[len(g) for g in groups])
+plot_cones([('%s (n=%d)' % (t,n),*cone(rng.permutation(g)[:n]),i) for i,(t,g) in
+            enumerate(zip(('soloists','add. choristers','mult. choristers'),groups))],'Cone_Affine_Pops_%s' % ses.session_id)
 
-#%% Get good unmodulated cells, multiplicative and additively modulated neurons: 
-N           = len(sessions[ises].celldata)
-idx_N       = np.zeros((N,3)).astype(bool)
-perc        = 25
-# tuned_thr = 0.025
-OSI_thr     = np.percentile(sessions[ises].celldata['gOSI'],50)
-idx_N[:,0] = np.all((
-                        # sessions[ises].celldata['roi_name']=='V1',
-                        sessions[ises].celldata['pop_coupling']<np.percentile(sessions[ises].celldata['pop_coupling'],perc),
-                        # sessions[ises].celldata['tuning_var']>tuned_thr,
-                        sessions[ises].celldata['gOSI']>OSI_thr,
-                        # sessions[ises].celldata['Affine_Mult']<np.percentile(sessions[ises].celldata['Affine_Mult'],perc),
-                        # sessions[ises].celldata['Affine_Add']<np.percentile(sessions[ises].celldata['Affine_Add'],perc),
-                        ),axis=0)
-idx_N[:,1] = np.all((
-                        # sessions[ises].celldata['roi_name']=='V1',
-                        sessions[ises].celldata['pop_coupling']>np.percentile(sessions[ises].celldata['pop_coupling'],100-perc),
-                        # sessions[ises].celldata['tuning_var']>tuned_thr,
-                        sessions[ises].celldata['gOSI']>OSI_thr,
-                        # sessions[ises].celldata['aff_alpha_grsplit']<np.percentile(sessions[ises].celldata['aff_alpha_grsplit'],perc),
-                        sessions[ises].celldata['aff_beta_grsplit']>np.percentile(sessions[ises].celldata['aff_beta_grsplit'],100-perc),
-                        ),axis=0)
-idx_N[:,2] = np.all((
-                        # sessions[ises].celldata['roi_name']=='V1',
-                        sessions[ises].celldata['pop_coupling']>np.percentile(sessions[ises].celldata['pop_coupling'],100-perc),
-                        # sessions[ises].celldata['tuning_var']>tuned_thr,
-                        sessions[ises].celldata['gOSI']>OSI_thr,
-                        sessions[ises].celldata['aff_alpha_grsplit']>np.percentile(sessions[ises].celldata['aff_alpha_grsplit'],100-perc),
-                        # sessions[ises].celldata['aff_beta_grsplit']<np.percentile(sessions[ises].celldata['aff_beta_grsplit'],perc),
-                        ),axis=0)
-
-labels = ['soloists','add. choristers','mult. choristers']
-
-fig = plt.figure(figsize=panel_figsize(3,1))
-for iBin in range(3):
-    ax = fig.add_subplot(1, 3, iBin+1, projection='3d')
-    
-    ########### PCA on trial-averaged responses ############
-    ######### plot result as scatter by orientation ########
-    ori         = sessions[ises].trialdata['Orientation']
-    oris        = np.sort(pd.Series.unique(sessions[ises].trialdata['Orientation']))
-
-    ori_ind     = [np.argwhere(np.array(ori) == iori)[:, 0] for iori in oris]
-
-    pal         = sns.color_palette('husl', len(oris))
-    pal         = np.tile(sns.color_palette('husl', 8), (2, 1))
-
-    respmat_zsc = zscore(sessions[ises].respmat[idx_N[:,iBin], :], axis=1)
-
-    # construct PCA object with specified number of components
-    pca = PCA(n_components=3)
-    # fit pca to response matrix (n_samples by n_features)
-    Xp = pca.fit_transform(respmat_zsc.T).T
-    # dimensionality is now reduced from N by K to ncomp by K
-
-    # plot orientation separately with diff colors
-    for t, t_type in enumerate(oris):
-        # get all data points for this ori along first PC or projection pairs
-        x = Xp[0, ori_ind[t]]
-        y = Xp[1, ori_ind[t]]  # and the second
-        z = Xp[2, ori_ind[t]]  # and the second
-        # each trial is one dot
-        ax.scatter(x, y, z, color=pal[t], s=0.3, alpha=0.7)
-    ax.set_title('%s (n=%d)' % (labels[iBin],np.sum(idx_N[:,iBin])))
-    ax_3d_makeup(ax,Xp.T)
-my_savefig(fig,figdir,'Cone_Affine_Pops_%s' % (sessions[ises].session_id))
-
-#%% PCA for different subsets of trials with little or a lot of variance: 
-nPopRateVarianceBins    = 2
-
-idx_N   = np.all((
-                    ses.celldata['roi_name']=='V1',
-                    ses.celldata['tuning_var']>0.025,
-                    # ses.celldata['gOSI']>0.3,
-                    ),axis=0)
-
-ses                 = sessions[ises]
-data                = zscore(sessions[ises].respmat[idx_N,:].T, axis=0)
-poprate             = np.nanmean(data,axis=1)
-nTrials             = 750
-
-fig,ax = plt.subplots(1,1,figsize=panel_figsize())
-ax.hist(poprate,bins=np.arange(-0.5,1,0.02),density=False,alpha=0.3)
-pexp = 1e25
-p = pexp**-np.abs(poprate) #sample according to how close the activity is to zero
-p = p/np.sum(p) #normalize
-idx_T_low = np.random.choice(np.arange(len(poprate)),size=nTrials,replace=False,p=p)
-ax.hist(poprate[idx_T_low],bins=np.arange(-0.5,1,0.02),density=False,alpha=0.3)
-p = np.abs(poprate)/np.sum(np.abs(poprate)) #sample according to how far the activity is different from zero
-idx_T_high = np.random.choice(np.arange(len(poprate)),size=nTrials,replace=False,p=p)
-
-ax.hist(poprate[idx_T_high],bins=np.arange(-0.5,1,0.02),density=False,alpha=0.3)
-ax.set_ylabel('Trial Count')
-ax.set_xlabel('Z-scored population activity')
-ax.legend(['All','Low Variance','High Variance'],frameon=False,
-          loc='upper right',title='Trials')
-idx_T_both = np.column_stack((idx_T_low,idx_T_high))
-sns.despine(fig=fig,top=True,right=True,offset=3)
-my_savefig(fig,figdir,'Hist_High_Low_PopRateVariance_%s' % (sessions[ises].session_id))
-
-#%% Show PCA for different subsets of trials with little or a lot of variance:
-fig = plt.figure(figsize=panel_figsize(nPopRateVarianceBins,1))
-for iPopRateVarianceBin in range(nPopRateVarianceBins):
-    ax = fig.add_subplot(1, nPopRateVarianceBins, iPopRateVarianceBin+1, projection='3d')
-    
-    idx_T = idx_T_both[:,iPopRateVarianceBin]
-
-    ########### PCA on trial-averaged responses ############
-    ######### plot result as scatter by orientation ########
-    ori         = ses.trialdata['Orientation'][idx_T]
-    oris        = np.sort(pd.Series.unique(ses.trialdata['Orientation'][idx_T]))
-
-    ori_ind     = [np.argwhere(np.array(ori) == iori)[:, 0] for iori in oris]
-
-    pal         = sns.color_palette('husl', len(oris))
-    pal         = np.tile(sns.color_palette('husl', 8), (2, 1))
-
-    respmat_zsc = zscore(ses.respmat[np.ix_(idx_N, idx_T)], axis=1)
-
-    # construct PCA object with specified number of components
-    pca = PCA(n_components=3)
-    # fit pca to response matrix (n_samples by n_features)
-    Xp = pca.fit_transform(respmat_zsc.T).T
-    # dimensionality is now reduced from N by K to ncomp by K
-
-    # plot orientation separately with diff colors
-    for t, t_type in enumerate(oris):
-        # get all data points for this ori along first PC or projection pairs
-        x = Xp[0, ori_ind[t]]
-        y = Xp[1, ori_ind[t]]  # and the second
-        z = Xp[2, ori_ind[t]]  # and the second
-        # each trial is one dot
-        ax.scatter(x, y, z, color=pal[t], s=0.6, alpha=0.7)
-    
-    ax_3d_makeup(ax,Xp.T)
-    ax.set_title('Low rate variance' if iPopRateVarianceBin==0 else 'High rate variance')
-my_savefig(fig,figdir,'Cone_High_Low_Variance%s' % (sessions[ises].session_id))
-
-
-#%% PCA for trials without locomotion:
-nBins        = 5
-binedges    = np.percentile(sessions[ises].celldata['OSI'],np.linspace(0,100,nBins+1))
-tunefield = 'gOSI'
-binedges    = np.percentile(sessions[ises].celldata[tunefield],np.linspace(0,100,nBins+1))
-
-ses = sessions[ises]
-
-fig = plt.figure(figsize=panel_figsize(nBins,1))
-for ibin in range(nBins):
-    ax = fig.add_subplot(1, nBins, ibin+1, projection='3d')
-    idx_N = np.all((
-                        ses.celldata['roi_name']=='V1',
-                        sessions[ises].celldata[tunefield]>binedges[ibin],
-                        sessions[ises].celldata[tunefield]<=binedges[ibin+1]),axis=0)
-    
-    ########### PCA on trial-averaged responses ############
-    ######### plot result as scatter by orientation ########
-    ori         = ses.trialdata['Orientation']
-    oris        = np.sort(pd.Series.unique(ses.trialdata['Orientation']))
-
-    ori_ind     = [np.argwhere(np.array(ori) == iori)[:, 0] for iori in oris]
-
-    pal         = sns.color_palette('husl', len(oris))
-    pal         = np.tile(sns.color_palette('husl', 8), (2, 1))
-
-    respmat_zsc = zscore(ses.respmat[idx_N, :], axis=1)
-
-    # construct PCA object with specified number of components
-    pca = PCA(n_components=3)
-    # fit pca to response matrix (n_samples by n_features)
-    Xp = pca.fit_transform(respmat_zsc.T).T
-    # dimensionality is now reduced from N by K to ncomp by K
-
-    # plot orientation separately with diff colors
-    for t, t_type in enumerate(oris):
-        # get all data points for this ori along first PC or projection pairs
-        x = Xp[0, ori_ind[t]]
-        y = Xp[1, ori_ind[t]]  # and the second
-        z = Xp[2, ori_ind[t]]  # and the second
-        # each trial is one dot
-        ax.scatter(x, y, z, color=pal[t], s=0.3, alpha=0.7)
-    
-    ax_3d_makeup(ax,Xp.T)
-my_savefig(fig,figdir,'Cone_High_Low_Tuning_%s' % (sessions[ises].session_id))
-
-
-#%% PCA for trials without locomotion:
-fig = plt.figure(figsize=panel_figsize())
-ax = fig.add_subplot(1, 1, 1, projection='3d')
-idx_N   = np.all((
-                    ses.celldata['roi_name']=='V1',
-                    # ses.celldata['tuning_var']>0.02,
-                    # sessions[ises].celldata['pop_coupling']>binedges_pop_coupling[iPopCouplingBin]
-                    ),axis=0)
-
-idx_T = sessions[ises].respmat_runspeed<0.5   
-# idx_T = sessions[ises].respmat_runspeed>0.5   
-
-########### PCA on trial-averaged responses ############
-######### plot result as scatter by orientation ########
-ori         = ses.trialdata['Orientation'][idx_T]
-oris        = np.sort(pd.Series.unique(ses.trialdata['Orientation'][idx_T]))
-
-ori_ind     = [np.argwhere(np.array(ori) == iori)[:, 0] for iori in oris]
-
-pal         = sns.color_palette('husl', len(oris))
-pal         = np.tile(sns.color_palette('husl', 8), (2, 1))
-
-respmat_zsc = zscore(ses.respmat[np.ix_(idx_N, idx_T)], axis=1)
-
-# construct PCA object with specified number of components
-pca = PCA(n_components=3)
-# fit pca to response matrix (n_samples by n_features)
-Xp = pca.fit_transform(respmat_zsc.T).T
-# dimensionality is now reduced from N by K to ncomp by K
-
-# plot orientation separately with diff colors
-for t, t_type in enumerate(oris):
-    # get all data points for this ori along first PC or projection pairs
-    x = Xp[0, ori_ind[t]]
-    y = Xp[1, ori_ind[t]]  # and the second
-    z = Xp[2, ori_ind[t]]  # and the second
-    # each trial is one dot
-    ax.scatter(x, y, z, color=pal[t], s=0.6, alpha=0.7)
-
-ax_3d_makeup(ax,Xp.T)
-ax.set_title('No locomotion')
-my_savefig(fig,figdir,'Cone_NoLocomotion_%s' % (sessions[ises].session_id))
-
-
-
+#%% Save statistics for the figure legends:
+save_legend_stats(legend_rows,os.path.join(figdir,'legend_stats.csv'))

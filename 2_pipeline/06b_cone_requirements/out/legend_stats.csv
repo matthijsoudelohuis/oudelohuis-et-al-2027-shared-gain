@@ -1,0 +1,13 @@
+tag,key,value
+A1_example,n_tuning,350.0
+A1_example,n_coupling,210.0
+A1_example,n_tuned,628.0
+A1_example,n_trials_central,1600.0
+A1_example,n_trials_still,2362.0
+A1_example,thr_still,0.5
+A2_animals,n_neurons_2,1184.0
+A2_animals,n_neurons_3,842.0
+A2_animals,n_neurons_4,869.0
+A2_animals,n_neurons_5,771.0
+D_example,n_neurons,106.0
+D_example,n_trials,2400.0

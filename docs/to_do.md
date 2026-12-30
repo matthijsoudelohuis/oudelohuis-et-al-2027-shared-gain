@@ -99,11 +99,16 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
 - Spatial and spontaneous like-to-like panel (05g `LikeToLike_SP_vs_GR_distance_V1`): kept out of Fig 4 for now, for later
   use (Matthijs, 2026-12-30).
 
-## 06 Population geometry (*exploring*: 06a–06e)
-- Cone geometry *(plan 7.1)*: PCA per stimulus and P quantile; cone-ness (radial vs stimulus axes, spread vs
-  distance from origin); data vs the fitted model, multiplicative-only and additive-only simulations.
+## 06 Population geometry (Fig 5, S5)
+- **06-01** The fitted TF explains only part of the cone's shape (06g): the sigmoid has the right sign of curvature (11/12
+  sessions) but about half the size, overestimates the ring at low P, and its error is larger than that of the affine model
+  in 12/12 mouse sessions. Find a TF (or fit) that is better at low P; the claim "directly predicted by the gain framework"
+  needs this. Macaque (n = 3): sigmoid and affine errors are similar.
+- **06-02** The curvature of the mouse cone comes from the top P decile (without it 7/12 sessions, not significant). Calcium
+  saturation is a possible cause: macaque spikes are curved in 2 of 3 monkeys, close to straight in one. Test in more spiking
+  data (B, E).
+- 06d, 06e (synthetic populations) and 06c (in-sample slice fits) are no longer used: keep or remove.
 - Gain axis orthogonal to the stimulus axes (≈ 90°, vs shuffles) *(plan 7.2)*.
-- Cone strength per coupling quintile, matched neuron count and rate *(plan 7.3)*.
 - s.d. vs mean scaling (Montijn & Heimel 2024) *(plan 7.4, no code yet)*: reproduce in our data; simulate power-law
   TFs with heterogeneous coupling plus a short derivation; does it hold after conditioning on P? (03n: per-neuron
   s.d. slope median 1.02 in A.)
@@ -162,6 +167,9 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
 - Compose the remaining figures from panel PDFs with generated legends (status per panel in figures.md).
 
 ## Manuscript
+- Cone text (Fig 5): claim "P scales the manifold into a cone; its curvature rules out purely affine gain, and a saturating TF
+  explains part of it" (Matthijs, 2026-12-30). Non-negative rates explain the apex, not the cone (additive modulation can stay
+  positive and gives a cylinder). Write "saturating" instead of "exponential fit". Remove cross-session alignment and PCA variance.
 - Rewrite the overdispersion text in the ms (still says FF → 1). New claims: the FF is strongly reduced by holding the
   population rate fixed, more so for choristers; the P-driven variance follows f′² of an expansive/saturating TF
   (03k); the residual FF | P > 1 is private input through the same TF (03l).

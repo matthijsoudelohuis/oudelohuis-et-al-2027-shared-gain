@@ -12,7 +12,7 @@ the layout is fixed.
 
 **Status per panel:** `todo` (no analysis yet) · `explore` (exists in a numbered script) ·
 `composed` (panel PDF placed by `fig_*.py`).
-**Current state:** `fig_1.py`, `fig_3.py`, `fig_s3.py`, `fig_4.py` and `fig_s4.py` compose panel PDFs (all but Fig 1
+**Current state:** `fig_1.py` and `fig_3.py`–`fig_5.py`, `fig_s3.py`–`fig_s5.py` compose panel PDFs (all but Fig 1
 also write their legend); all other `fig_*.py` / `fig_s*.py` are empty scaffolds.
 
 Plan § = section of the analysis plan as of 2026-12-30 (`git show f4b7943:docs/to_do.md`); open items in
@@ -134,16 +134,32 @@ h per session pair (05e); i near − far ΔRF (07b). All composed.
 
 Not in Fig 4 / S4: hockey stick by response and exponent (05d `Hockeystick_by_response_exponent`), like-to-like NC beyond P (05d `Hockeystick_beyond_P`, 05-06), spontaneous / anatomical distance (05g, kept for later), information-limiting correlations (05i, 05-01).
 
-## Figure 5: cone geometry predicted by the gain framework
+## Figure 5: population rate scales the orientation manifold into a curved cone
+
+Claim (Matthijs, 2026-12-30): P scales the manifold into a cone; its curvature rules out purely affine gain, and a
+saturating TF explains part of it. Every model that is linear in P gives a straight line of ring size vs position along
+the P axis, so curvature separates the TF from multiplicative gain (cf. 05-05). Not claimed: that the fitted TF predicts
+the full shape (06-01). Mouse V1 (A_2); trials sorted by P of one half of the neurons, geometry measured in the other half,
+models two-fold cross-validated (fits of 05c). Runtimes: 06f ~2 min (30 s with cached macaque fits), others < 1 min.
 
 | Panel | Content | Plan § | Script / source | Status |
 |---|---|---|---|---|
-| – | Cone in PCA space, example session | 7.1 | 06a | explore |
-| – | Multiplicative → cone, additive → orthogonal; actual "bullet" shape | 7.2 | 06d, 06e | explore |
-| – | Nonlinear slice, exponential vs linear fit | 7.2 | 06c | explore |
+| a | Schematic: linear TF → cylinder, multiplicative → cone, saturating TF → bullet | 7.1 | 06h `Schematic_cone_shapes` | composed (PDF) |
+| b | Cone in PCA space, example session, by orientation | 7.1 | 06a `Example_Cone_3D_V1_*` | composed (PDF) |
+| c | Top view along the P axis: orientation ring per P bin | 7.1 | 06a `Example_Cone_topview_*` | composed (PDF) |
+| d | Ring size vs z-scored P, all sessions, shuffled P | 7.1 | 06f → 06g `RingSize_vs_poprate_A2_V1` | composed (PDF) |
+| e | Ring growth per coupling quintile, matched for number and rate | 7.3 | 06f → 06g `RingGrowth_vs_coupling_A2_V1` | composed (PDF) |
+| f | Slice: ring size vs position along the P axis, data and models | 7.1 | 06f → 06g `ConeSlice_example_A2_V1` | composed (PDF) |
+| g | Curvature per session, data and models | 7.1 | 06f → 06g `ConeCurvature_models_A2_V1` | composed (PDF), 06-01, 06-02 |
+| h | Held-out error of the ring size per model | 7.1 | 06f → 06g `ConeError_models_A2_V1` | composed (PDF), 06-01 |
 
-**Fig S5a:** cone independent of locomotion; three conditions for a cone (ablations, 06b); PCA variance decomposition.
-**Fig S5b:** cone across animals/sessions; cross-session alignment (MultiView CCA, 07f).
+**Fig S5:** a tuned vs untuned, b coupled vs uncoupled, c high vs low P variance, d stationary trials (06b); e the same
+conditions in all sessions (06g); f four other mice, g macaque V1 (D) (06b); h slice, i curvature, j error in macaque (06g).
+All composed.
+
+Not in Fig 5 / S5: 3D cone coloured by P (06a `Example_Cone_3D_PopRate_*`); cross-session alignment (07f) and PCA variance per TF (06e) (Matthijs, 2026-12-30); in-sample linear vs
+exponential fits of the slice (06c, replaced by 06f/06g); synthetic populations (06d, 06e); additive vs multiplicative
+choristers (06b).
 
 ## Figure 6: inter-area shared variability is dominated by P and carried by choristers
 

@@ -1,4 +1,7 @@
 """
+Exploratory, not in a figure: replaced by 06f/06g (Fig 5f-h). The R2 compared here are in-sample, for fits with 3 (exponential,
+logarithmic) vs 2 (linear) parameters on axes defined from the same trials, and its p value takes orientations of one
+session as independent.
 Tests whether the cone is curved: projects trials onto the gain and orientation axes and
 compares linear vs exponential fits across sessions, and for weakly vs strongly
 population-coupled neurons.
@@ -123,6 +126,8 @@ for iori,ori in enumerate(uoris):
     ax = axes[iori]
     #Get the population vector for a specific orientation:
     W_ori = np.nanmean(respmat[:,oris==ori],axis=1)
+    Q, R = np.linalg.qr(np.column_stack([G, W_ori])) #orthogonal to the population-rate axis, as above
+    W_ori = Q[:, 1] * R[1, 1]
 
     #Get the projection of the population data onto the gain axis and the orientation axis:
     X_gain = G @ respmat[:,oris==ori]
@@ -264,8 +269,7 @@ ax.text(0.05, 0.95, ptext, transform=ax.transAxes,
 ax.set_xlabel('Linear fit R²')
 ax.set_ylabel('Exponential fit R²')
 sns.despine(fig=fig,top=True,right=True,offset=3)
-# my_savefig(fig,figdir,'R2_Linear_vs_Exponential_V1_%dsessions' % nSessions)
-my_savefig(fig,figdir,'R2_Linear_vs_Logarithmic_V1_%dsessions' % nSessions)
+my_savefig(fig,figdir,'R2_Linear_vs_Exponential_V1_%dsessions' % nSessions)
 
 #%% Recompute fits for the bottom and top 20%% population-coupled neurons:
 def compute_group_r2(percentile,top=False):
@@ -329,7 +333,7 @@ plot_min = my_floor(np.nanmin(r2_bottom[0]),-1)
 ax.plot([plot_min,1],[plot_min,1],'k--',linewidth=0.8)
 ax.set_xlim(plot_min,1); ax.set_ylim(plot_min,1)
 ax_nticks(ax,4); ax.set_aspect('equal',adjustable='box')
-ax.set_xlabel('Linear fit R²'); ax.set_ylabel('Exponential fit R²')
+ax.set_xlabel('Linear fit R²'); ax.set_ylabel('Logarithmic fit R²')
 ax.legend(frameon=False,fontsize=5,loc='upper left',title='pop. coupling')
 sns.despine(fig=fig,top=True,right=True,offset=3)
 my_savefig(fig,figdir,'R2_Linear_vs_Logarithmic_Top_Bottom20_%dsessions' % nSessions)
