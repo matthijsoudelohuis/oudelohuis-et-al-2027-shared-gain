@@ -228,13 +228,15 @@ size (06g; D), l V1–V2 correlation of P and covariance left (07j; B). All comp
 | i | Information gain vs coupling, matched for rate | 8.1 | 09g `Info_gain_vs_coupling_A2_V1` | composed |
 | j | Squared tuning slope vs variance, high/low P | 8.1 | 09g `Info_slope_vs_noise_A2_V1` | composed |
 | k | Negatively coupled neurons: lower information at high P (test over neurons) | 8.1 | 09g `Info_vs_poprate_negative_A2_V1` | composed |
-| – | Decoding vs P, by coupling | 8.2 | 09a, 09b | explore |
+| l | Orientation decoding vs P: data, trials shuffled within P bin, P shuffled | 8.2 | 09h `Decoding_vs_poprate_A2_V1` | composed |
+| m | Decoding gain (high − low P) with and without noise correlations | 8.2 | 09h `Decoding_gain_shuffle_A2_V1` | composed |
+| n | Decoding gain vs coupling, matched for rate | 8.2 | 09h `Decoding_gain_vs_coupling_A2_V1` | composed |
 | – | Predicted ΔI_F from TF slope, tuning derivative, coupling | 8.1 | 09c, 09d | explore |
 | – | Cross-gain decoding (train low, test high) | 8.3 | ? | todo |
 
 **Fig S8** (`fig_s8.py`, composed): macaque V1 (D), from 09g: a, information vs P per coupling quintile
 (`Info_vs_poprate_coupling_D`); b, gain per unit vs coupling (`Info_gain_units_vs_coupling_D`); c, squared tuning slope vs
-variance (`Info_slope_vs_noise_D`). Still to add: cross-gain decoding; Fisher information derivation.
+variance (`Info_slope_vs_noise_D`); from 09h: d, decoding vs P (`Decoding_vs_poprate_D`); e, decoding gain (`Decoding_gain_shuffle_D`). Still to add: cross-gain decoding; Fisher information derivation.
 
 ## Figure 9: principles generalize to natural images
 

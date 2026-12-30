@@ -138,7 +138,7 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
 - Mouse vs monkey, rate vs gain effect *(plan 1.2; 04b)*: mean-rate change with P vs gain change (normalized
   slope vs P quantile) in mouse calcium, Allen Neuropixels and macaque; gain scaling in both species.
 
-## 09 Decoding (Fig 8, S8; *exploring*: 09a–09d; schematics in 09f, information vs P in 09g)
+## 09 Decoding (Fig 8, S8; *exploring*: 09a–09d; schematics in 09f, information vs P in 09g, decoding vs P in 09h)
 - **09-01** The predicted information gain depends on the noise law (09f docstring). With variance ∝ mean, information rises
   with P only below 1/3 of the maximum response (sigmoid) or for a power law with p > 2; with variance ∝ mean² (about what the
   calcium data show, 03-01) and no noise floor a sigmoid never gains. So predict ΔI_F with the variance measured at each P, not
@@ -148,8 +148,11 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
   increase in noise with P is left out. Fix before using any ΔI_F panel.
 - Predicted Fisher information change ΔI_F(θ) from the fitted TF, vs PC_out, OSI, TF type and exponent; decode
   small subpopulations of high-ΔI_F neurons vs random ones; predicted vs empirical change *(plan 8.1)*.
-- Decoding per P quantile (equal trials per bin), by coupling sign; trial-shuffle control within P bin and stimulus;
-  negatively coupled neurons should carry less information *(plan 8.2)*.
+- **09-05** **Decision needed.** Shuffling trials within P bins raises decoding by 1.0 ± 0.1 % points in mouse V1 (09h, Fig 8l; 10/10
+  sessions, at every shrinkage tested), but the model of Fig 8g predicts a small loss. So noise correlations at fixed P are slightly
+  harmful in the data, in line with the small information-limiting part in 05-01. Possible reasons: coupling is not independent of tuning, or
+  covariance that is not from P (05-06). Options: (a) keep 8g and say so in the text (now in the legend); (b) use the measured coupling
+  and tuning in the simulation of 8g. Larger populations than 50 neurons are not tested and the cost may grow with size.
 - Cross-gain decoding (train low P, test high P and reverse), decoder-weight similarity, preferred vs non-preferred
   neurons *(plan 8.3)*.
 - Information cost of coupling heterogeneity; dynamic range and spike cost per bit at high vs low P *(plan 8.4)*.
