@@ -76,7 +76,7 @@ def gainvar_nb(r,stim_ids):
 #%% Compute per-neuron metrics for all datasets:
 celldata_all    = []
 ds_info         = {}    #dataset -> number of sessions and animals, for the figure legends
-legend_rows     = []    #(tag, key, value) statistics for the figure legends (fig_3.py, fig_s3.py)
+legend_rows     = []    #(tag, key, value) statistics for the figure legends (fig_3.py, fig_s7.py)
 legend_tags     = {'Mouse V1 (Ca2+)':'A2_V1','Macaque V1 (D)':'D'}
 meanvar_all     = {}    #dataset -> (mean, variance, PC) per neuron x stimulus, for the scatter plots
 for dname,(fname,countfactor) in datasets.items():
@@ -134,14 +134,14 @@ for dname in datasets:
 # - Mouse V1 (A_2), s.d. vs mean: diagonal s.d. = mean (CV = 1); slope 1 is what pure multiplicative gain
 #   predicts, Poisson-like noise gives 0.5. Calcium is in a.u., so only the slope is interpretable. (Fig 3)
 # - Macaque V1 (D), variance vs mean: spike counts, so the diagonal var = mean is the Poisson prediction and
-#   points above it are overdispersed. (Fig S3)
+#   points above it are overdispersed. (Fig S7)
 def plot_spread_vs_mean(dname,quantity,title,units,savename):
     mu,va,pc,wt = meanvar_all[dname]
     ok          = (mu>0) & (va>0) & np.isfinite(pc) & wt.astype(bool)
     mu,va,pc    = mu[ok],va[ok],pc[ok]
     y           = np.sqrt(va) if quantity=='sd' else va
     ylabel      = 's.d.' if quantity=='sd' else 'Variance'
-    difflabel   = 's.d. = mean' if quantity=='sd' else 'var = mean (Poisson)'
+    difflabel   = 's.d. = mean' if quantity=='sd' else 'Poisson'
     lims        = [min(np.percentile(mu,0.5),np.percentile(y,0.5)),max(np.percentile(mu,99.5),np.percentile(y,99.5))]
     a,b         = np.polyfit(np.log10(mu),np.log10(y),1)[::-1]
     xfit        = np.logspace(np.log10(lims[0]),np.log10(lims[1]),50)
@@ -172,25 +172,25 @@ def plot_spread_vs_mean(dname,quantity,title,units,savename):
             ibin    = np.digitize(mu,edges)-1
             xb      = np.sqrt(edges[:-1]*edges[1:])
             yb      = np.array([np.median(y[ibin==k]) if np.sum(ibin==k)>=20 else np.nan for k in range(len(xb))])
-            ax.plot(xb,yb,'o-',color='tab:red',ms=2,lw=1,label='median per bin')
+            ax.plot(xb,yb,'o-',color='tab:red',ms=2,lw=1,label='median')
             lw_diag = 0.625
         ax.plot(lims,lims,color='k',lw=lw_diag,label=difflabel)
-        ax.plot(xfit,10**a*xfit**b,color='tab:orange',ls='--',lw=1,label='fit: slope %.2f' % b)
+        ax.plot(xfit,10**a*xfit**b,color='tab:orange',ls='--',lw=1,label='slope %.2f' % b)
         ax.set_xscale('log'); ax.set_yscale('log')
         ax.set_xlim(lims); ax.set_ylim(lims); ax.set_aspect('equal')
         ax.set_xlabel('Mean (%s)' % units); ax.set_ylabel('%s (%s)' % (ylabel,units if quantity=='sd' else units+'$^2$'))
-        ax.set_title(title,fontsize=7)
-        ax.legend(frameon=False,fontsize=5,loc='upper left' if quantity=='sd' else 'lower right')
+        ax.set_title(title,fontsize=6)
+        ax.legend(frameon=False,fontsize=5,loc='lower right' if version=='density' else 'upper left',handlelength=0.7,borderaxespad=0,labelspacing=0.2)
         sns.despine(ax=ax,top=True,right=True,offset=3)
         plt.tight_layout()
         my_savefig(fig,figdir,'%s_%s' % (savename.split('_',1)[0]+'_'+version,savename.split('_',1)[1]))
 
-plot_spread_vs_mean('Mouse V1 (Ca2+)','sd','Mouse V1, top 50% gOSI','a.u.','MeanSD_A2_V1_welltuned')
-plot_spread_vs_mean('Macaque V1 (D)','var','Macaque V1 (D), top 50% gOSI','spikes','MeanVariance_D_welltuned')
+plot_spread_vs_mean('Mouse V1 (Ca2+)','sd','Mouse V1','a.u.','MeanSD_A2_V1_welltuned')
+plot_spread_vs_mean('Macaque V1 (D)','var','Macaque V1','spikes','MeanVariance_D_welltuned')
 
 #%% Figures: variability vs population coupling per neuron, all neurons. Mouse V1 (A_2): CV = s.d./mean
 # (calcium a.u., so CV instead of the Fano factor; Fig 3). Macaque V1 (D): Fano factor of spike counts, with the
-# Poisson line FF = 1 (Fig S3). Per-neuron values (mean over stimuli), median and IQR per coupling decile.
+# Poisson line FF = 1 (Fig S7). Per-neuron values (mean over stimuli), median and IQR per coupling decile.
 def plot_variability_vs_coupling(dname,metric,ylabel,title,savename,poisson=False):
     cd      = celldata[celldata['dataset']==dname].dropna(subset=[metric,'pop_coupling'])
     x,y     = cd['pop_coupling'].to_numpy(),cd[metric].to_numpy()
@@ -223,7 +223,7 @@ def plot_variability_vs_coupling(dname,metric,ylabel,title,savename,poisson=Fals
     my_savefig(fig,figdir,savename)
 
 plot_variability_vs_coupling('Mouse V1 (Ca2+)','cv','CV (s.d./mean)','Mouse V1','CV_vs_coupling_A2_V1')
-plot_variability_vs_coupling('Macaque V1 (D)','fano','Fano factor','Macaque V1 (D)','Fano_vs_coupling_D',poisson=True)
+plot_variability_vs_coupling('Macaque V1 (D)','fano','Fano factor','Macaque V1','Fano_vs_coupling_D',poisson=True)
 
 #%% Figures: variability as a function of both response level and population coupling. Per neuron x stimulus
 # (all neurons): log-spaced bins of the mean response (x) and quantile bins of population coupling (y); color =
@@ -278,9 +278,9 @@ def plot_variability_by_mean_coupling(dname,quantity,label,title,units,savename,
     my_savefig(fig,figdir,savename)
 
 plot_variability_by_mean_coupling('Mouse V1 (Ca2+)','cv','CV (s.d./mean)','Mouse V1','a.u.','CV_mean_x_coupling_A2_V1',nbins=10)
-plot_variability_by_mean_coupling('Macaque V1 (D)','fano','Fano factor','Macaque V1 (D)','spikes','Fano_mean_x_coupling_D',nbins=6)
+plot_variability_by_mean_coupling('Macaque V1 (D)','fano','Fano factor','Macaque V1','spikes','Fano_mean_x_coupling_D',nbins=6)
 
-#%% Save the statistics for the figure legends (read by 99_figures/fig_3.py and fig_s3.py):
+#%% Save the statistics for the figure legends (read by 99_figures/fig_3.py and fig_s7.py):
 for dname,tag in legend_tags.items():
     for k,v in ds_info[dname].items():
         legend_rows.append((tag,k,v))

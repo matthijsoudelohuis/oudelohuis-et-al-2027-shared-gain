@@ -92,7 +92,7 @@ softplus and sigmoid predictions diverge.
 Data: mouse V1, two-photon calcium imaging (deconvolved activity), {st['n_stim']:.0f} grating directions,
 {fmt_n(st['n_trials_min'])}–{fmt_n(st['n_trials_max'])} trials per session; n = {fmt_n(st['n_neurons'])} neurons from
 {st['n_sessions']:.0f} sessions in {st['n_animals']:.0f} mice. Values are median (interquartile range) or mean ± s.e.m. across
-sessions; all tests are two-sided Wilcoxon signed-rank tests across sessions.
+sessions; all tests are two-sided Wilcoxon signed-rank tests across sessions. Macaque spiking data: Figs. 7e–g and S7j, k.
 """
 legend = re.sub(r'(?<=[ (\n])-(?=\d)', '−', legend)   #typographic minus signs
 save_legend(legend, os.path.join(FIGDIR, 'Figure_5_legend.md'))

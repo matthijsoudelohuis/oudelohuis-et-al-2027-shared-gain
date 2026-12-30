@@ -1,6 +1,6 @@
 """
-Long-running computation for Fig 6 and S6: how much of the variability shared between areas is population rate P, and which
-neurons carry it. Mouse V1-PM (dataset A_3; AL and RSP where recorded) and macaque V1-V2 (dataset B). Per session:
+Long-running computation for Fig 6, S6 and the macaque V1-V2 panels of Fig 7 and S7: how much of the variability shared between areas is population rate P, and which
+neurons carry it. Mouse V1-PM (dataset A_3; AL and RSP where recorded) and macaque V1-V2 (dataset B: (1)-(4) and (6)). Per session:
  (1) correlation of P between areas (also with behaviour removed), and of trial-to-trial changes in P
  (2) coupling of each neuron to P of its own and of the other area, on separate trial halves; also in the epochs in which
      P of the areas is least and most correlated
@@ -332,10 +332,11 @@ def run_session(d,tag):
     if tag=='A3':
         #--- (5) Coupling groups:
         r.update(coupling_groups(E,I,[np.log(d['R'][ix].mean(axis=1)+1e-9) for ix in I],sid,rng))
-        #--- (6) Ring size, trials sorted by P of the other area:
-        Pz          = zsc(np.stack([Z[ix].mean(axis=0) for ix in I]))
-        r['ring_V1'],r['ringP_V1'] = ring_by_other_P(Z[I[0]],Pz[1],sid,rng)
-        r['ring_PM'],r['ringP_PM'] = ring_by_other_P(Z[I[1]],Pz[0],sid,rng)
+    #--- (6) Ring size, trials sorted by P of the other area:
+    Pz          = zsc(np.stack([Z[ix].mean(axis=0) for ix in I]))
+    for j,a in enumerate(names):
+        r['ring_'+a],r['ringP_'+a] = ring_by_other_P(Z[I[j]],Pz[1-j],sid,rng)
+    if tag=='A3':
         ia          = np.where(area=='AL')[0]
         r['ring_AL'] = ring_by_other_P(Z[ia],Pz[0],sid,rng)[0] if len(ia)>=min_area else np.full(nPbins,np.nan)
         #--- (7) TF prediction of the covariance:

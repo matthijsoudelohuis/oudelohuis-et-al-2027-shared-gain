@@ -1,5 +1,5 @@
 """
-Computation for the shape of the cone (Fig 5d, e, g-i, S5): size of the orientation ring and position along the
+Computation for the shape of the cone (Fig 5d, e, g-i, S5; macaque: 7f, S7j, k): size of the orientation ring and position along the
 population-rate axis per bin of the population rate P, for the data and for cross-validated models of each neuron.
 Geometry is measured without PCA, in the space of all (z-scored) neurons:
     axial position a(q) = mean response over neurons and stimuli in P bin q

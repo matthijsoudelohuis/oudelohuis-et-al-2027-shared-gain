@@ -36,16 +36,15 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
   modulation (high-P minus low-P) vs response; neurons whose preferred response decreases with P; counts and an
   example gallery. A strong argument for the framework if present.
 
-## 03 Overdispersion (Fig 3, S3)
+## 03 Overdispersion (Fig 3, S7)
 - **03-01** Methods: the calcium mean–variance relation is not Poisson-like (pooled exponent ≈ 2), so absolute FF
   comes from spiking data and calcium is used for relative and coupling effects only.
-- **03-03** Finish the TF-based prediction of the P-driven variance (Fig 3h–i, S3h–i use subsets: D 120 units, A 600
+- **03-03** Finish the TF-based prediction of the P-driven variance (Fig 3h–i, S7g–h use subsets: D 120 units, A 600
   neurons): run all units (D ~1 min; A ~1.5 h, or via 03-05), add B, and check the within-unit test in FF units
   (in a first check the exponential TF came out negative there). Then update the legends' n.
 - **03-05** One fit set for the single-neuron and pairwise predictions: let 03k read the cross-validated 05c fits for
   A (all 10,263 neurons, no new fitting: training-half fit vs Var − Var | P on the test half), so Fig 3h–i and Fig 4
-  share parameters; add D to 05c/05d (Poisson fits) for a macaque version of the pairwise test. 05c/05d had
-  uncommitted parallel edits on 2026-12-30: coordinate before changing them.
+  share parameters. The macaque pairwise test (08d, Fig 7d) uses least-squares fits (05c), S7g–h Poisson fits (03j).
 - 03e/03f (Poisson vs least-squares TF fits): store missing on this machine and the fits in the figures now come from
   03j. Decide whether 03e/03f stay (Methods: Poisson ML beats LS on held-out data) or are removed.
 - 03n (per-neuron mean–variance slopes): optional supplementary example-pair panel, and a Methods sentence ("FF
@@ -113,7 +112,7 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
   TFs with heterogeneous coupling plus a short derivation; does it hold after conditioning on P? (03n: per-neuron
   s.d. slope median 1.02 in A.)
 - Alignment across subjects, areas and species with four trial sortings (random, orientation, P, orientation + P),
-  Procrustes/hyperalignment/CCA *(plan 7.5; 05e, 07f, 08c)*. Out of scope: single-trial manifold learning.
+  Procrustes/hyperalignment/CCA *(plan 7.5; 05e, 07f)*. Out of scope: single-trial manifold learning.
 
 ## 07 Inter-area (Fig 6, S6; *exploring*: 07c–07f)
 - **07-01** Part of the variability shared by V1 and PM is not P (07j): 20–30% of the covariance is left after removing P,
@@ -133,11 +132,27 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
   *(plan 9.4)*.
 - **lib-03** 07c_quantification_RF takes 51 min: split into run/ana scripts.
 
-## 08 Species (*exploring*: 08a–08c)
-- Mouse vs monkey, rate vs gain effect *(plan 1.2; 04b, 08a)*: mean-rate change with P vs gain change (normalized
+## 08 Species (Fig 7, S7)
+- **08-01** The macaque pairwise test (08d, Fig 7d) has the same limit as the mouse (05-05): coupling × f′ beats coupling alone in
+  8/8 sessions (r 0.56 → 0.73), but a multiplicative gain is nearly as good (0.71; f′ higher in 8/8). Decide together with 05-05.
+- Number of monkeys in dataset B is not stated in the repo: look it up and add it to the legends of Figs 7 and S7.
+- Mouse vs monkey, rate vs gain effect *(plan 1.2; 04b)*: mean-rate change with P vs gain change (normalized
   slope vs P quantile) in mouse calcium, Allen Neuropixels and macaque; gain scaling in both species.
 
-## 09 Decoding (*exploring*: 09a–09d)
+## 09 Decoding (Fig 8, S8; *exploring*: 09a–09d; schematics in 09f, information vs P in 09g)
+- **09-01** The predicted information gain depends on the noise law (09f docstring). With variance ∝ mean, information rises
+  with P only below 1/3 of the maximum response (sigmoid) or for a power law with p > 2; with variance ∝ mean² (about what the
+  calcium data show, 03-01) and no noise floor a sigmoid never gains. So predict ΔI_F with the variance measured at each P, not
+  the mean response as noise (as 09g does for the measured information).
+- **09-03** Negatively coupled neurons (3%, 310 neurons in A_2) do not reliably lose information at high P (09g, Fig 8k): p = 0.77
+  across 10 sessions, bootstrap interval of the change includes 0 (p = 0.005 only when neurons count as independent). **Decision
+  needed:** keep Fig 8k as a null result or drop the claim (see ms-01).
+- **09-04** Macaque (D, 3 sessions; 09g panels `*_D`, not in a figure): information rises 1.5 times with P, but not more in coupled units
+  (rho = 0.02, p = 0.79, 306 units), unlike mouse. Possible reasons: small P range, saturation, few units per quintile. Decide
+  whether this goes in Fig S8.
+- **09-02** ΔI_F in 09c/09d is wrong: `np.gradient` on the rolled tuning curve is one-sided at index 0, so the slope at the
+  preferred stimulus is not ≈ 0 (use a circular derivative), and low and high P are divided by the same mean response, so the
+  increase in noise with P is left out. Fix before using any ΔI_F panel.
 - Predicted Fisher information change ΔI_F(θ) from the fitted TF, vs PC_out, OSI, TF type and exponent; decode
   small subpopulations of high-ΔI_F neurons vs random ones; predicted vs empirical change *(plan 8.1)*.
 - Decoding per P quantile (equal trials per bin), by coupling sign; trial-shuffle control within P bin and stimulus;
@@ -167,13 +182,17 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
 - **fig-02** **Decision needed.** FF/FB projection neurons: Fig 6 or not in? The ms Fig 5 outline lists
   "feedforward vs feedback neurons differ in gain modulation", but the ms "NOT IN" section excludes it.
 - **fig-03** Fig 1 has no generated legend: 01a/01c need to save `legend_stats.csv`.
-- **fig-05** Default panel is now 4.0 x 4.0 cm (was 4.5; four panels per 183 mm row). Only Fig 4 / S4 were redrawn: re-run the
-  panel scripts of Figs 1, 3 and S3, then put four panels per row (`hgap_mm=1`).
+- **fig-05** Default panel is now 4.0 x 4.0 cm (was 4.5; four panels per 183 mm row). Only Fig 1 is left to redraw: re-run its
+  panel scripts, then put four panels per row (`hgap_mm=1`).
 - **fig-04** The ms has two Figure 1 captions ("Population rate outperforms locomotion…" and "Heterogeneous additive
   and multiplicative modulation…"): merge them.
 - Compose the remaining figures from panel PDFs with generated legends (status per panel in figures.md).
 
 ## Manuscript
+- Coding text (Fig 8): "information gain is maximal on the steep part of the TF; saturation reduces gain at the preferred
+  stimulus" needs rewording. Fisher information is zero at the preferred stimulus at any P; saturation lowers it on the flanks
+  and moves its peak outward, and with Poisson-like noise the optimum is at 1/3 of the maximum response, below the steepest
+  point (09f, Fig 8c, d).
 - Cone text (Fig 5): claim "P scales the manifold into a cone; its curvature rules out purely affine gain, and a saturating TF
   explains part of it" (Matthijs, 2026-12-30). Non-negative rates explain the apex, not the cone (additive modulation can stay
   positive and gives a cylinder). Write "saturating" instead of "exponential fit". Remove cross-session alignment and PCA variance.
@@ -183,6 +202,10 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
   changes with the stimulus" (Matthijs, 2026-12-30). At matched coupling, more convex neurons do not share more (S6d). Write
   "P, largely tracking behavioural state" (behaviour alone removes as much covariance as P) and mention the part that P
   does not explain (07-01). Remove the sentence on aligned RFs during spontaneous activity from the S6 outline.
+- Macaque text (Matthijs, 2026-12-30): move all macaque results from the sections on overdispersion, cone and areas to the
+  generalization section (Fig 7), with one sentence in the Fig 3 and Fig 5 sections that points there: "the main results also hold in
+  spiking activity of macaque V1 and V2 (Fig 7)". Add there that V1 neurons of mouse and macaque show tuning-dependent noise
+  correlations when their trials are matched by P (7j). Say that the cone is curved in two of three monkeys.
 - Rewrite the overdispersion text in the ms (still says FF → 1). New claims: the FF is strongly reduced by holding the
   population rate fixed, more so for choristers; the P-driven variance follows f′² of an expansive/saturating TF
   (03k); the residual FF | P > 1 is private input through the same TF (03l).

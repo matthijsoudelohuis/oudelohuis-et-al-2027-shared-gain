@@ -12,7 +12,7 @@ the layout is fixed.
 
 **Status per panel:** `todo` (no analysis yet) · `explore` (exists in a numbered script) ·
 `composed` (panel PDF placed by `fig_*.py`).
-**Current state:** `fig_1.py` and `fig_3.py`–`fig_5.py`, `fig_s3.py`–`fig_s5.py` compose panel PDFs (all but Fig 1
+**Current state:** `fig_1.py`, `fig_3.py`–`fig_7.py`, `fig_8.py` (schematics only) and `fig_s4.py`–`fig_s7.py` compose panel PDFs (all but Fig 1
 also write their legend); all other `fig_*.py` / `fig_s*.py` are empty scaffolds.
 
 Plan § = section of the analysis plan as of 2026-12-30 (`git show f4b7943:docs/to_do.md`); open items in
@@ -89,13 +89,13 @@ only for coupled neurons, highest for high coupling × high response, and holdin
 Kept as a separate figure for now (one figure per concept). It may later merge with Fig 4, since FF and
 noise correlations are the variance and covariance of the same term δr_i ≈ f_i′ γ_i δP.
 
-Fig 3 uses mouse V1 (calcium, A_2) and the CV, because the calcium Fano factor has units. Fig S3 shows the
-same panels for macaque V1 spiking data (D) with the Fano factor and the Poisson reference. Both are composed
-by `fig_3.py` / `fig_s3.py` from the panel PDFs.
+Fig 3 uses mouse V1 (calcium, A_2) and the CV, because the calcium Fano factor has units. The same panels for macaque V1
+spiking data (D), with the Fano factor and the Poisson reference, are in Fig S7a–i (the macaque is introduced in Fig 7;
+there is no Fig S3).
 
-| Panel | Content | Plan § | Fig 3: mouse V1 (A_2) | Fig S3: macaque V1 (D) | Status |
+| Panel | Content | Plan § | Fig 3: mouse V1 (A_2) | Fig S7: macaque V1 (D) (letter − 1) | Status |
 |---|---|---|---|---|---|
-| a | Schematic: sigmoid TF, same additive input fluctuation γδP at foot / steep / saturation; FF ≈ 1 + f′²γ²σ_P²/f | 5.1 | 03h `Schematic_sigmoid_TF_variability` | same | composed (PDF) |
+| a | Schematic: sigmoid TF, same additive input fluctuation γδP at foot / steep / saturation; FF ≈ 1 + f′²γ²σ_P²/f | 5.1 | 03h `Schematic_sigmoid_TF_variability` | – | composed (PDF) |
 | b | Spread vs mean, top 50 % gOSI, 2D density + binned median | 5.1 | 03a `MeanSD_density_A2_V1_welltuned` (s.d.) | 03a `MeanVariance_density_D_welltuned` (variance, Poisson diagonal) | composed (PDF); scatter versions also exist |
 | c | Variability vs population coupling, all neurons | 5.1 | 03a `CV_vs_coupling_A2_V1` | 03a `Fano_vs_coupling_D` | composed (PDF) |
 | d | Median variability per bin of mean response (log-spaced) × coupling, all neurons, clipped to 1st–99th pct, magma | 5.1 | 03a `CV_mean_x_coupling_A2_V1` | 03a `Fano_mean_x_coupling_D` | composed (PDF) |
@@ -104,9 +104,9 @@ by `fig_3.py` / `fig_s3.py` from the panel PDFs.
 | g | GLM dispersion: stimulus, +P, +drift, +5 shared dims, per coupling tercile | 5.2 | 03d `GLMdispersion_steps_A2_V1` | 03d `GLMdispersion_steps_D` | composed (PDF) |
 | h | Example strongly coupled unit: (Var − Var \| P)/Var(P) per stimulus vs mean, predicted (f′γ)² for linear and sigmoid TF | 5.4, 03-03 | 03k `FFpred_example_unit_A2_V1` (least squares) | 03k `FFpred_example_unit_D` (Poisson ML) | composed (PDF); subset of units |
 | i | Within-unit ρ across stimuli, predicted vs measured P-driven variance, per TF family | 5.4, 03-03 | 03k `FFpred_withinunit_rho_A2_V1` | 03k `FFpred_withinunit_rho_D` | composed (PDF); subset of units |
-| j | Shared + private noise model: FF − 1 split into private (σz) and shared (γP) part per coupling tercile | 5.2 | – | 03m `PrivateShared_excess_by_coupling_D` (S3 only) | composed (PDF) |
+| j | Shared + private noise model: FF − 1 split into private (σz) and shared (γP) part per coupling tercile | 5.2 | – | 03m `PrivateShared_excess_by_coupling_D` (S7i only) | composed (PDF) |
 
-Not in Fig 3 / S3 for now: coupling × response heatmaps of the reduction and the multi-dataset versions (03d),
+Not in Fig 3 / S7 for now: coupling × response heatmaps of the reduction and the multi-dataset versions (03d),
 Poisson vs LS TF fits (03e → 03f), gain timescale (03g), dataset B and E versions.
 
 ## Figure 4: shared gain through a nonlinear TF explains tuning-dependent noise correlations
@@ -155,8 +155,7 @@ models two-fold cross-validated (fits of 05c). Runtimes: 06f ~2 min (30 s with c
 | i | Held-out error of the ring size per model | 7.1 | 06f → 06g `ConeError_models_A2_V1` | composed (PDF), 06-01 |
 
 **Fig S5:** a tuned vs untuned, b coupled vs uncoupled, c high vs low P variance, d stationary trials (06b); e the same
-conditions in all sessions (06g); f four other mice, g macaque V1 (D) (06b); h slice, i curvature, j error in macaque (06g).
-All composed.
+conditions in all sessions (06g); f four other mice (06b). All composed. Macaque: Figs 7e, f and S7j, k.
 
 Not in Fig 5 / S5: 3D cone coloured by P (06a `Example_Cone_3D_PopRate_*`); cross-session alignment (07f) and PCA variance per TF (Matthijs, 2026-12-30); in-sample linear vs
 exponential fits of the slice (06c, replaced by 06f/06g); additive vs multiplicative
@@ -186,26 +185,51 @@ trials; the P that is removed comes from other neurons. Runtimes: 05c PM fits ~1
 **Fig S6:** a canonical correlations V1–PM with and without P, b per-stimulus covariance predicted by each TF for all area pairs
 (05c, 07i), c noise correlation vs Δ preferred orientation for V1 and PM neurons of different sessions, trials matched by P
 (07k `NC_deltaOri_crosssession_V1PM`), d convexity at matched coupling, e own vs other coupling in low- and high-correlation
-epochs, f macaque V1–V2 correlation of P and covariance left, g macaque CCA (others 07j). All composed.
+epochs (others 07j). All composed. Macaque: Figs 7g–i and S7l.
 
 Not in Fig 6 / S6: noise correlation map of signal correlation × joint coupling (07b `GR_Signal_Coupling_NC_*`); noise correlation vs ΔRF (Matthijs, 2026-12-30; 07b); FF vs FB neurons (fig-02); MCCA alignment of the areas
 (07d); 07e (one stimulus only, n = sessions × stimuli × resamples; replaced by 07i/07j).
 
-## Figure 7: generalization across species
+## Figure 7: the framework holds in spiking activity of macaque V1 and V2
 
-| Panel | Content | Plan § | Script / source | Status |
+Decision (Matthijs, 2026-12-30): all macaque data are introduced here and not in Figs 3, 5 and 6 or their supplements; Figs 3 and 5
+refer to Fig 7 in one sentence. Panels follow the mouse figures. Datasets D (V1, 3 monkeys) and B (V1–V2, 5 sessions); too few for
+tests across sessions, so ranges and numbers of sessions are given. Not claimed: that every cone is curved (2 of 3 monkeys), that the TF
+is separated from a multiplicative gain (08-01), or that choristers dominate the inter-area CCA (3 of 5 sessions). 08d < 1 min.
+
+| Panel | Content | Follows | Script / source | Status |
 |---|---|---|---|---|
-| – | Primate multi-area cone geometry | 7.5 | 08a | explore |
-| – | Mouse–monkey alignment (CCA) | 7.5 | 08c | explore |
-| – | Choristers dominate inter-area CCA (primate) | 9.2 | 08b | explore |
+| a | P and three example units, 60 trials (B) | Fig 1 | 08d `Poprate_example_units` | composed (PDF) |
+| b | Population coupling per session (D, B) | Fig 1 | 08d `Popcoupling_histogram` | composed (PDF) |
+| c | Fano factor vs coupling, all trials and P held fixed (D) | Fig 3 | 03c → 03d `Fano_withP_vs_coupling_D` | composed (PDF) |
+| d | Held-out per-stimulus covariance: coupling, multiplicative, coupling × f′, free slope, ceiling (D, B) | Fig 4f | 05c → 08d `Covariance_prediction_macaque` | composed (PDF), 08-01 |
+| e | Cone in V1, monkey 1 (D) | Fig 5b | 06b `Cone_macaque_monkey1` | composed (PDF) |
+| f | Curvature of the cone, data and models (D) | Fig 5h | 06f → 06g `ConeCurvature_models_D` | composed (PDF), 06-02 |
+| g | Cones in V1 and V2, one session (B) | Fig 6f | 07j `Cones_V1V2_macaque` | composed (PDF) |
+| h | Ring size vs P of the other area (B) | Fig 6g | 07i → 07j `RingSize_vs_other_poprate_macaque` | composed (PDF) |
+| i | Canonical correlations V1–V2 with and without P (B) | Fig S6a | 07i → 07j `CCA_dims_macaque` | composed (PDF) |
+| j | NC vs Δ preferred orientation, mouse V1 × macaque V1, trials matched by P (A_2, B) | Fig 4h | 08d `NC_deltaOri_mouse_macaque` | composed (PDF) |
+
+**Fig S7:** a–i overdispersion as Fig 3b–i plus the shared + private model (03a, 03d, 03k, 03m; D), j cone slice and k error of the ring
+size (06g; D), l V1–V2 correlation of P and covariance left (07j; B). All composed.
 
 ## Figure 8: heterogeneous gain modulation shapes sensory coding
 
 | Panel | Content | Plan § | Script / source | Status |
 |---|---|---|---|---|
+| a | Schematic: Fisher information = squared tuning slope / variance (flank vs peak) | 8.1 | 09f `Schematic_FI_definition` | composed |
+| b | Schematic: P moves the neuron to a steeper part of the TF | 8.1 | 09f `Schematic_FI_TFslope` | composed |
+| c | Schematic: tuning and information at low/high P, four neuron types | 8.1 | 09f `Schematic_FI_neurontypes` | composed |
+| d | Schematic: information per input slope along the TF | 8.1 | 09f `Schematic_FI_operatingpoint` | composed |
+| e | Schematic: P direction vs stimulus direction, two neurons | 8.1 | 09f `Schematic_FI_pairgeometry` | composed |
+| f | Model: information vs P by coupling | 8.1 | 09f `Schematic_FI_coupling` | composed |
+| g | Model: population information vs P, with/without correlations | 8.2 | 09f `Schematic_FI_population` | composed |
+| h | Information per neuron vs P, per coupling quintile (mouse V1) | 8.1 | 09g `Info_vs_poprate_coupling_A2_V1` | composed |
+| i | Information gain vs coupling, matched for rate | 8.1 | 09g `Info_gain_vs_coupling_A2_V1` | composed |
+| j | Squared tuning slope vs variance, high/low P | 8.1 | 09g `Info_slope_vs_noise_A2_V1` | composed |
+| k | Negatively coupled neurons: no consistent loss | 8.1 | 09g `Info_vs_poprate_negative_A2_V1` | composed |
 | – | Decoding vs P, by coupling | 8.2 | 09a, 09b | explore |
 | – | Predicted ΔI_F from TF slope, tuning derivative, coupling | 8.1 | 09c, 09d | explore |
-| – | Negatively coupled neurons: information loss | 8.1 | ? | todo |
 | – | Cross-gain decoding (train low, test high) | 8.3 | ? | todo |
 
 **Fig S8:** cross-gain decoding; Fisher information derivation.

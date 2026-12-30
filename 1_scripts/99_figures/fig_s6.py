@@ -1,6 +1,7 @@
 """
-Supplementary Figure S6, supports Figure 6: controls for the variability shared between mouse V1 and PM, and macaque V1-V2.
-Composes the panel PDFs made by 07j_ana_interarea_poprate (a, b, d-g, computed in 07i) and
+Supplementary Figure S6, supports Figure 6: controls for the variability shared between mouse V1 and PM (macaque
+V1-V2: Figs 7, S7).
+Composes the panel PDFs made by 07j_ana_interarea_poprate (a, b, d, e, computed in 07i) and
 07k_NC_crosssession_interarea (c) at native print size; to update a panel, re-run that script, then this one.
 """
 
@@ -20,9 +21,7 @@ rows = [
      ('b', os.path.join(dir_07j, 'Covariance_prediction_TFs.pdf')),
      ('c', os.path.join(dir_07k, 'NC_deltaOri_crosssession_V1PM.pdf'))],
     [('d', os.path.join(dir_07j, 'CCA1_convexity.pdf')),
-     ('e', os.path.join(dir_07j, 'Coupling_own_other_epochs.pdf')),
-     ('f', os.path.join(dir_07j, 'Poprate_corr_macaque.pdf')),
-     ('g', os.path.join(dir_07j, 'CCA_dims_macaque.pdf'))],
+     ('e', os.path.join(dir_07j, 'Coupling_own_other_epochs.pdf'))],
 ]
 
 #%% Check that all panels exist, then compose and save the figure:
@@ -35,16 +34,14 @@ print('Saved %s (%.0f x %.0f mm)' % (outpath, w, h))
 
 #%% Figure legend, numbers from the legend_stats.csv of 07j and 07k:
 stats = load_legend_stats(*[os.path.join(d, 'legend_stats.csv') for d in (dir_07j, dir_07k)])
-st, sb, sc = stats['A3'], stats['B'], stats['A3_cross']
+st, sc = stats['A3'], stats['A3_cross']
 med = lambda key, digits=2: '%.*f (%.*f to %.*f)' % (digits, st[key + '_median'], digits, st[key + '_q1'], digits, st[key + '_q3'])
-rngB = lambda key: '%.2f (%.2f to %.2f)' % (sb[key + '_median'], sb[key + '_min'], sb[key + '_max'])
 msc = lambda key: '%.4f ± %.4f (%s)' % (sc[key + '_mean'], sc[key + '_sem'], fmt_p(sc[key + '_p']))
 frac = lambda key: '%d of %d' % (st[key + '_ngreater'], st[key + '_ntest'])
 pred = lambda pair: 'linear %s, sigmoid %s, free slope %s, ceiling %s' % tuple('%.2f' % st['pred_%s_%s_all_median' % (pair, m)] for m in ('Linear', 'Sigmoid', 'Freeslope', 'Ceiling'))
 predw = lambda pair: '%.2f, %.2f, %.2f and %.2f' % tuple(st['pred_%s_%s_within_median' % (pair, m)] for m in ('Linear', 'Sigmoid', 'Freeslope', 'Ceiling'))
 legend = f"""
-**Figure S6 | Shared dimensions, transfer functions and controls for the variability shared between areas, in mouse and
-macaque.**
+**Figure S6 | Shared dimensions, transfer functions and controls for the variability shared between areas.**
 
 **a**, Canonical correlations between V1 and PM on held-out trials ({st['n_cca2_max']:.0f} neurons per area, fewer in small populations,
 minimum {st['n_cca_min']:.0f}; stimulus means removed), before (black) and after (orange) regressing out P of neurons that are not in the
@@ -79,17 +76,10 @@ explain the shared variability of strongly coupled neurons.
 lowest and the highest correlation of P between the areas (a quarter of the epochs each, at least four). Low {med('c_epoch_low')},
 high {med('c_epoch_high')} ({fmt_p(st['c_epoch_p'])}). P was correlated in all epochs used (lowest quarter:
 {med('P_epoch_low')}).
-**f**, Macaque V1–V2: correlation of P between the areas with stimulus means removed ({rngB('P_corr')}) and noise covariance left after
-regressing out P ({rngB('left_P')}) or shuffled P ({rngB('left_ShuffledP')}), as in Fig. 6d.
-**g**, Canonical correlations between macaque V1 and V2 before and after regressing out P, as in **a** ({sb['n_cca1_max']:.0f} V1 and
-{sb['n_cca2_min']:.0f}–{sb['n_cca2_max']:.0f} V2 units). First dimension {rngB('cca_1')}, without P {rngB('cca_noP_1')}.
 
-Data: **a**–**e**, mouse visual cortex, two-photon calcium imaging (deconvolved activity), {st['n_stim']:.0f} grating directions; n =
+Data: mouse visual cortex, two-photon calcium imaging (deconvolved activity), {st['n_stim']:.0f} grating directions; n =
 {fmt_n(st['n1'])} V1 and {fmt_n(st['n2'])} PM neurons from {st['n_sessions']:.0f} sessions in {st['n_animals']:.0f} mice. Values are median
-(interquartile range) or mean ± s.e.m. across sessions; two-sided Wilcoxon signed-rank tests across sessions. **f**, **g**,
-macaque V1 and V2, spike counts, {sb['n_stim']:.0f} grating directions, {fmt_n(sb['n_trials_min'])} trials per session; n =
-{fmt_n(sb['n1'])} V1 and {fmt_n(sb['n2'])} V2 units from {sb['n_sessions']:.0f} sessions; values are median (range), not tested
-statistically because of the number of sessions.
+(interquartile range) or mean ± s.e.m. across sessions; two-sided Wilcoxon signed-rank tests across sessions.
 """
 legend = re.sub(r'(?<=[ (\n])-(?=\d)', '−', legend)   #typographic minus signs
 save_legend(legend, os.path.join(FIGDIR, 'Figure_S6_legend.md'))

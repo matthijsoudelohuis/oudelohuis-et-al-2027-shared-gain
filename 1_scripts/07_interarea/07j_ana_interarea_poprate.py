@@ -1,11 +1,12 @@
 """
-Shared variability between areas is mostly population rate P (panels of Fig 6 and S6; computed in 07i). Example session:
+Shared variability between areas is mostly population rate P (panels of Fig 6, S6, 7g-i and S7l; computed in 07i). Example session:
 P of V1, PM and AL (6a), coupling to the own vs the other area (6c), cones per area (6f). All sessions: correlation of P
 between areas (6b), covariance left after removing P or behaviour (6d), ring size vs P of the other area (6g), correlation of
 the canonical dimensions with P (6h), canonical correlations per coupling quintile (6i), the first one also without P (6j),
 canonical correlations of all neurons with and without P (S6a), prediction of the per-stimulus covariance (S6b), convexity at
-matched coupling (S6d), coupling in epochs with low and high correlation of P (S6e), and macaque V1-V2 (S6f, g). The session
-is the unit of all statistics.
+matched coupling (S6d), coupling in epochs with low and high correlation of P (S6e). Macaque V1-V2: cones (7g), ring size vs
+P of the other area (7h), canonical correlations (7i), correlation of P and covariance left (S7l). The session is the unit
+of all statistics.
 """
 
 #%% ###################################################
@@ -30,6 +31,9 @@ example     = 'LPE12223_2024_06_10'
 legend_rows = []            #(tag, key, value) for the figure legends
 areas       = ['V1','PM','AL']
 clr         = dict(zip(areas,get_clr_areas(areas)))
+example_B   = '106r002p70'  #macaque
+areas_B     = ('V1','V2')
+clr['V2']   = '#0072B2'
 clr_data,clr_noP,clr_shuf = 'k','#D55E00','0.6'
 
 def load(tag):
@@ -179,59 +183,78 @@ def cone_projection(Z,P):
     a       = np.cross(g,e); a = a/np.linalg.norm(a)
     rot     = np.stack([a,np.cross(g,a),g],axis=1)
     return X@rot,rot
-ori180      = np.mod(ori,180); uoris = np.unique(ori180)
-pal         = np.array(sns.color_palette('husl',len(uoris)))
+def plot_cones(Z,P,ori,sel,filename,s=1.5):
+    """One cone per area. Z: z-scored neurons x trials, P: areas x trials, sel: {area: neurons}."""
+    dx      = 0.9/len(sel)
+    ori180  = np.mod(ori,180); uoris = np.unique(ori180)
+    pal     = np.array(sns.color_palette('husl',len(uoris)))
+    fig     = plt.figure(figsize=panel_figsize(2,1))
+    fig.set_layout_engine('none')
+    for i,a in enumerate(sel):
+        X,pcdir = cone_projection(Z[sel[a]],P[i])
+        ax      = fig.add_axes([dx*i,0.17,dx,0.76],projection='3d',proj_type='ortho')
+        ax.scatter(*X.T,c=pal[np.searchsorted(uoris,ori180)],s=s,alpha=0.75,lw=0,rasterized=True,clip_on=False)
+        lim     = np.percentile(X,[0.5,99.5],axis=0)
+        half    = np.max(np.ptp(lim,axis=0))/2; mid = lim.mean(axis=0)     #equal scaling of the three axes
+        for setlim,m in zip((ax.set_xlim,ax.set_ylim,ax.set_zlim),mid): setlim(m-half,m+half)
+        ax.set_box_aspect((1,1,1),zoom=1.45)
+        ax.view_init(elev=15,azim=35); ax.set_axis_off()
+        #Scale bars of the three PCs below the cloud, equal length, with their direction as in the cone (orthographic, as in 06a):
+        fig.canvas.draw()
+        def to_fig(p): return fig.transFigure.inverted().transform(ax.transData.transform(proj3d.proj_transform(*p,ax.get_proj())[:2]))
+        barlen  = float('%.1g' % (0.35*half))
+        vecs    = np.array([to_fig(mid+barlen*v)-to_fig(mid) for v in pcdir])
+        #The sign of a PC is arbitrary: take the signs with the largest angles between the bars, so that the labels do not overlap
+        ang     = lambda w: np.sort(np.angle((w*[2,1])@[1,1j]))         #the figure is twice as wide as high
+        gap     = lambda w: np.min(np.diff(np.append(ang(w),ang(w)[0]+2*np.pi)))
+        vecs    = max((vecs*np.array(sg)[:,None] for sg in ((1,1,1),(1,1,-1),(1,-1,1),(-1,1,1))),key=gap)
+        ends    = np.vstack((np.zeros(2),vecs))
+        origin  = np.array([dx*(i+0.5)-0.03,0.13])-(ends.min(axis=0)+ends.max(axis=0))/2
+        for j,v in enumerate(vecs):
+            fig.add_artist(plt.Line2D(*np.column_stack((origin,origin+v)),color='k',lw=0.75))
+            u       = v*np.array([2,1]); u = u/np.linalg.norm(u)*0.04
+            fig.text(*(origin+v+u*np.array([0.6,1])),'PC%d' % (j+1),fontsize=5,ha='left' if u[0]>0.01 else 'right' if u[0]<-0.01 else 'center',va='center')
+        fig.text(dx*(i+0.5)+0.10,0.13,'%g a.u.' % barlen,fontsize=5,ha='center',va='center')
+        fig.text(dx*(i+0.5),0.97,a,color=clr[a],ha='center',va='top',fontsize=6)
+    for i,o in enumerate(uoris): fig.text(0.99,0.85-0.07*i,('%.1f°' % o).replace('.0',''),color=pal[i],fontsize=5,ha='right',va='top')
+    my_savefig(fig,figdir,filename)
 tuned       = ses.celldata['tuning_var'].to_numpy()>0.025
-fig         = plt.figure(figsize=panel_figsize(2,1))
-fig.set_layout_engine('none')
-for i,a in enumerate(areas):
-    sel     = (roi==a) & tuned
-    X,pcdir = cone_projection(Z[sel],Pex[i])
-    ax      = fig.add_axes([0.3*i,0.17,0.3,0.76],projection='3d',proj_type='ortho')
-    ax.scatter(*X.T,c=pal[np.searchsorted(uoris,ori180)],s=1.5,alpha=0.75,lw=0,rasterized=True,clip_on=False)
-    lim     = np.percentile(X,[0.5,99.5],axis=0)
-    half    = np.max(np.ptp(lim,axis=0))/2; mid = lim.mean(axis=0)     #equal scaling of the three axes
-    for setlim,m in zip((ax.set_xlim,ax.set_ylim,ax.set_zlim),mid): setlim(m-half,m+half)
-    ax.set_box_aspect((1,1,1),zoom=1.45)
-    ax.view_init(elev=15,azim=35); ax.set_axis_off()
-    #Scale bars of the three PCs below the cloud, equal length, with their direction as in the cone (orthographic, as in 06a):
-    fig.canvas.draw()
-    def to_fig(p): return fig.transFigure.inverted().transform(ax.transData.transform(proj3d.proj_transform(*p,ax.get_proj())[:2]))
-    barlen  = float('%.1g' % (0.35*half))
-    vecs    = np.array([to_fig(mid+barlen*v)-to_fig(mid) for v in pcdir])
-    #The sign of a PC is arbitrary: take the signs with the largest angles between the bars, so that the labels do not overlap
-    ang     = lambda w: np.sort(np.angle((w*[2,1])@[1,1j]))         #the figure is twice as wide as high
-    gap     = lambda w: np.min(np.diff(np.append(ang(w),ang(w)[0]+2*np.pi)))
-    vecs    = max((vecs*np.array(s)[:,None] for s in ((1,1,1),(1,1,-1),(1,-1,1),(-1,1,1))),key=gap)
-    ends    = np.vstack((np.zeros(2),vecs))
-    origin  = np.array([0.3*i+0.12,0.13])-(ends.min(axis=0)+ends.max(axis=0))/2
-    for j,v in enumerate(vecs):
-        fig.add_artist(plt.Line2D(*np.column_stack((origin,origin+v)),color='k',lw=0.75))
-        u       = v*np.array([2,1]); u = u/np.linalg.norm(u)*0.04
-        fig.text(*(origin+v+u*np.array([0.6,1])),'PC%d' % (j+1),fontsize=5,ha='left' if u[0]>0.01 else 'right' if u[0]<-0.01 else 'center',va='center')
-    fig.text(0.3*i+0.25,0.13,'%g a.u.' % barlen,fontsize=5,ha='center',va='center')
-    fig.text(0.3*i+0.15,0.97,a,color=clr[a],ha='center',va='top',fontsize=6)
-    leg('A3_example','n_tuned_'+a,sel.sum())
-for i,o in enumerate(uoris): fig.text(0.99,0.85-0.07*i,('%.1f°' % o).replace('.0',''),color=pal[i],fontsize=5,ha='right',va='top')
-my_savefig(fig,figdir,'Cones_V1PMAL')
+sel         = {a:(roi==a) & tuned for a in areas}
+plot_cones(Z,Pex,ori,sel,'Cones_V1PMAL')
 leg('A3_example','n_trials',len(ori))
+for a in areas: leg('A3_example','n_tuned_'+a,sel[a].sum())
 
-#%% Fig 6g: ring size vs P of the other area
-fig,ax      = plt.subplots(figsize=panel_figsize())
-for a,o in (('V1','PM'),('PM','V1')):
-    rg,px   = get('A3','ring_'+a),get('A3','ringP_'+a)
-    for i in range(nSes): ax.plot(px[i],rg[i],color=clr[a],lw=0.4,alpha=0.3)
-    sem     = lambda y: y.std(axis=0,ddof=1)/np.sqrt(nSes)
-    ax.errorbar(px.mean(axis=0),rg.mean(axis=0),yerr=sem(rg),xerr=sem(px),color=clr[a],lw=1,marker='o',ms=2.5,elinewidth=0.75,label='%s ring, P of %s' % (a,o))
-    ratio   = rg[:,-1]/rg[:,0]
-    leg_dist('A3','ring_'+a,ratio); leg_test('A3','ring_'+a,rg[:,-1],rg[:,0])
-rAL         = get('A3','ring_AL'); leg_dist('A3','ring_AL',rAL[:,-1]/rAL[:,0]); leg('A3','n_Pbins',rg.shape[1])
-ax.set_xlabel('P of the other area (z-score)'); ax.set_ylabel('Ring size (norm.)'); ax.set_ylim(0,None)
-ax.legend(frameon=False,loc='upper left',fontsize=5,handlelength=1.2)
-sns.despine(fig=fig,top=True,right=True,offset=3)
-my_savefig(fig,figdir,'RingSize_vs_other_poprate')
+#%% Fig 7g: cones of macaque V1 and V2, example session (all units, as in 06b)
+sesB        = [s for s in np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_B_2_all.npz'),allow_pickle=True)['sessions']
+               if s.session_id==example_B][0]
+roiB        = sesB.celldata['roi_name'].to_numpy()
+ZB          = zscore(sesB.respmat,axis=1)
+selB        = {a:roiB==a for a in areas_B}
+plot_cones(ZB,np.stack([ZB[selB[a]].mean(axis=0) for a in areas_B]),sesB.trialdata['Orientation'].to_numpy(),selB,'Cones_V1V2_macaque')
+leg('B_example','n_trials',ZB.shape[1])
+for a in areas_B: leg('B_example','n_'+a,selB[a].sum())
 
-#%% Fig S6a and S6g: canonical correlations with and without P
+#%% Fig 6g (mouse) and Fig 7h (macaque): ring size vs P of the other area
+def plot_ring(tag,pair,filename):
+    fig,ax  = plt.subplots(figsize=panel_figsize())
+    for a,o in (pair,pair[::-1]):
+        rg,px   = get(tag,'ring_'+a),get(tag,'ringP_'+a)
+        n       = len(rg)
+        for i in range(n): ax.plot(px[i],rg[i],color=clr[a],lw=0.4,alpha=0.3)
+        sem     = lambda y: y.std(axis=0,ddof=1)/np.sqrt(n)
+        ax.errorbar(px.mean(axis=0),rg.mean(axis=0),yerr=sem(rg),xerr=sem(px),color=clr[a],lw=1,marker='o',ms=2.5,elinewidth=0.75,label='%s ring, P of %s' % (a,o))
+        ratio   = rg[:,-1]/rg[:,0]
+        leg_dist(tag,'ring_'+a,ratio); leg_test(tag,'ring_'+a,rg[:,-1],rg[:,0])
+    leg(tag,'n_Pbins',rg.shape[1])
+    ax.set_xlabel('P of the other area (z-score)'); ax.set_ylabel('Ring size (norm.)'); ax.set_ylim(0,None)
+    ax.legend(frameon=False,loc='upper left',fontsize=5,handlelength=1.2)
+    sns.despine(fig=fig,top=True,right=True,offset=3)
+    my_savefig(fig,figdir,filename)
+plot_ring('A3',('V1','PM'),'RingSize_vs_other_poprate')
+plot_ring('B',areas_B,'RingSize_vs_other_poprate_macaque')
+rAL         = get('A3','ring_AL'); leg_dist('A3','ring_AL',rAL[:,-1]/rAL[:,0])
+
+#%% Fig S6a (mouse) and Fig 7i (macaque): canonical correlations with and without P
 def plot_cca(tag,ylabel,filename):
     fig,ax  = plt.subplots(figsize=panel_figsize())
     dims    = np.arange(1,get(tag,'cca').shape[1]+1)
@@ -321,7 +344,7 @@ my_savefig(fig,figdir,'Coupling_own_other_epochs')
 for q,n in enumerate(('low','high')): leg_dist('A3','P_epoch_'+n,pe[:,q]); leg_dist('A3','c_epoch_'+n,ce[:,q])
 leg_test('A3','c_epoch',ce[:,1],ce[:,0])
 
-#%% Fig S6f: macaque V1-V2, correlation of P and covariance left after removing P
+#%% Fig S7l: macaque V1-V2, correlation of P and covariance left after removing P
 clB         = get('B','cov_left')
 fig,ax      = plt.subplots(figsize=panel_figsize())
 strip(ax,[get('B','P_corr'),clB[:,0],clB[:,-1]],['k','#D55E00','0.6'],['Correlation of P','Covariance left:\nP','Covariance left:\nshuffled P'],lines=False)

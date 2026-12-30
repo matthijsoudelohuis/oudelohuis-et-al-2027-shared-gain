@@ -85,7 +85,7 @@ def panel_excess_split(dname,tf,savename):
     ax.bar(x,sh,width=0.6,bottom=pr,color=sns.color_palette('colorblind')[3],label='shared ($\\gamma P$)')
     ax.set_xticks(x); ax.set_xticklabels(['Low','Mid','High'])
     ax.set_xlabel('Population coupling (tercile)'); ax.set_ylabel('Model FF $-$ 1')
-    ax.set_title('%s, %s TF' % (dname,tf_names[tf]),fontsize=7)
+    ax.set_title('%s, %s TF' % (dname.split(' (')[0],tf_names[tf]),fontsize=6)
     ax.legend(frameon=False,fontsize=6,loc='upper left')
     sns.despine(ax=ax,top=True,right=True,offset=3)
     plt.tight_layout()

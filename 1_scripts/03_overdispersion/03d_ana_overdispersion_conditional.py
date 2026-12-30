@@ -2,8 +2,9 @@
 Does conditioning on the population rate remove overdispersion (analysis plan 5.2)? From the 03c results:
 unconditional vs P-conditional Fano factor, the reduction vs population coupling and response level
 (prediction: largest for choristers), and the GLM dispersion after removing P, slow drift and further shared
-dimensions. Single panels for Fig 3 (mouse V1, A_2: CV, since the calcium Fano factor has units) and Fig S3
-(macaque V1, D: Fano factor): metric vs metric | P, reduction vs coupling, GLM dispersion steps.
+dimensions. Single panels for Fig 3 (mouse V1, A_2: CV, since the calcium Fano factor has units) and Fig S7
+(macaque V1, D: Fano factor): metric vs metric | P, reduction vs coupling, GLM dispersion steps. Fig 7c (macaque V1, D):
+Fano factor with and without P held fixed, vs coupling.
 """
 
 #%% ###################################################
@@ -127,10 +128,10 @@ sns.despine(fig=fig,top=True,right=True,offset=3)
 plt.tight_layout()
 my_savefig(fig,figdir,'GLMdispersion_steps_coupling')
 
-#%% Single panels for Fig 3 (mouse V1, CV) and Fig S3 (macaque V1 D, Fano factor)
-legend_rows = []    #(tag, key, value) statistics for the figure legends (fig_3.py, fig_s3.py)
+#%% Single panels for Fig 3 (mouse V1, CV) and Figs 7 and S7 (macaque V1 D, Fano factor)
+legend_rows = []    #(tag, key, value) statistics for the figure legends (fig_3.py, fig_7.py, fig_s7.py)
 panels = {'Mouse V1 (Ca2+)':dict(metric='cv',label='CV',title='Mouse V1',tag='A2_V1'),
-          'Macaque V1 (D)': dict(metric='fano',label='Fano factor',title='Macaque V1 (D)',tag='D')}
+          'Macaque V1 (D)': dict(metric='fano',label='Fano factor',title='Macaque V1',tag='D')}
 
 def panel_conditional_scatter(dname,cfg):
     """Panel d: metric over all trials vs within P bins, per neuron, colored by coupling."""
@@ -185,7 +186,7 @@ def panel_reduction_vs_coupling(dname,cfg):
     ax.plot(x,g[shuf].median(),'o--',color='grey',ms=1.5,lw=0.75,label='shuffled P')
     ax.axhline(0,color='k',lw=0.5)
     ax.set_xlabel('Population coupling'); ax.set_ylabel('%s reduction | P' % cfg['label'])
-    ax.set_title('%s\n' % cfg['title'] + r'$\rho$ = %.2f, p = %.1g' % (r,pval),fontsize=6)
+    ax.set_title('%s\n' % cfg['title'] + r'$\rho$ = %.2f, ' % r + ('p = %.1g' % pval if pval>0 else 'p < 1e-300'),fontsize=6)
     ax.legend(frameon=False,fontsize=5,loc='upper left')
     sns.despine(ax=ax,top=True,right=True,offset=3)
     plt.tight_layout()
@@ -214,10 +215,29 @@ def panel_glm_steps(dname,cfg):
     plt.tight_layout()
     my_savefig(fig,figdir,'GLMdispersion_steps_%s' % cfg['tag'])
 
+def panel_conditional_vs_coupling(dname,cfg):
+    """Fig 7c: Fano factor over all trials and with P held fixed, per coupling decile (median, IQR)."""
+    d       = res[dname].dropna(subset=['fano','fano_cond','pop_coupling'])
+    g       = d.groupby(pd.qcut(d['pop_coupling'].rank(method='first'),10,labels=False))
+    x       = g['pop_coupling'].median()
+    fig,ax  = plt.subplots(figsize=panel_figsize())
+    for key,c,lab,name in (('fano','k','All trials','all'),('fano_cond','#D55E00','P held fixed','P')):
+        ax.fill_between(x,g[key].quantile(0.25),g[key].quantile(0.75),color=c,alpha=0.15,lw=0)
+        ax.plot(x,g[key].median(),'o-',color=c,ms=2.5,lw=1,label=lab)
+        legend_rows.extend([(cfg['tag'],'condpc_%s_low' % name,g[key].median().iloc[0]),(cfg['tag'],'condpc_%s_high' % name,g[key].median().iloc[-1]),
+                            (cfg['tag'],'condpc_%s_rho' % name,stats.spearmanr(d['pop_coupling'],d[key])[0])])
+    ax.axhline(1,color='grey',lw=0.75,ls=':'); ax.text(x.iloc[-1],0.97,'Poisson',color='grey',fontsize=5,ha='right',va='top')
+    ax.set_ylim(0,None)
+    ax.set_xlabel('Population coupling'); ax.set_ylabel('Fano factor')
+    ax.legend(frameon=False,fontsize=5,loc='upper left',handlelength=1.2)
+    sns.despine(ax=ax,top=True,right=True,offset=3)
+    my_savefig(fig,figdir,'Fano_withP_vs_coupling_%s' % cfg['tag'])
+
+panel_conditional_vs_coupling('Macaque V1 (D)',panels['Macaque V1 (D)'])
 for dname,cfg in panels.items():
     panel_conditional_scatter(dname,cfg)
     panel_reduction_vs_coupling(dname,cfg)
     panel_glm_steps(dname,cfg)
 
-#%% Save the statistics for the figure legends (read by 99_figures/fig_3.py and fig_s3.py):
+#%% Save the statistics for the figure legends (read by 99_figures/fig_3.py, fig_7.py and fig_s7.py):
 save_legend_stats(legend_rows,os.path.join(figdir,'legend_stats.csv'))

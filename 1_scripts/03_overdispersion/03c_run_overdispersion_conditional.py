@@ -128,6 +128,8 @@ for dname,(fname,countfactor) in datasets.items():
         #the neurons (random split), so a neuron's own activity never enters its regressors.
         Xstim       = (stim_ids[:,None]==np.arange(1,len(oris))[None,:]).astype(float)  #dummies, intercept in GLM
         tt          = np.linspace(-1,1,K)
+        if np.all(np.diff(stim_ids)>=0):    #trials stored per stimulus (dataset D): time = repeat number within the stimulus
+            tt          = np.concatenate([np.linspace(-1,1,n) for n in np.bincount(stim_ids)])
         drift       = np.column_stack([tt,tt**2,tt**3])
         Zres        = Z - np.stack([Z[:,stim_ids==k].mean(1) for k in range(len(oris))],1)[:,stim_ids]
         half        = rng.permutation(N) < N//2

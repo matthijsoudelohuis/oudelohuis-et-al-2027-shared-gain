@@ -1,5 +1,5 @@
 """
-Shape of the cone, data vs models (Fig 5d, e, g-i, S5e and S5h-j). Loads the output of 06f_run_cone_geometry.
+Shape of the cone, data vs models (Fig 5d, e, g-i, S5e; macaque: Fig 7f, S7j, k). Loads the output of 06f_run_cone_geometry.
 Ring size vs population rate, dependence on population coupling, slice through the cone (ring size vs position along the
 population-rate axis), its curvature and the held-out error of each model; conditions needed for a cone; and the same
 slice, curvature and error for macaque V1 spiking data. The session is the unit of all statistics.
@@ -22,7 +22,7 @@ resultdir   = pipeline_dir('06f_run_cone_geometry','store') #output of 06f_run_c
 
 #%% Parameters and data:
 example     = {'A2_V1':'LPE12223_2024_06_10','D':'monkey1'}
-curv_ylim   = (-1.7,0.6)    #sessions outside are drawn at the edge, as triangles
+curv_ylim   = {'A2_V1':(-1.7,0.6),'D':(-0.8,0.2)}    #sessions outside are drawn at the edge, as triangles
 err_ylim    = {'A2_V1':(0,0.8),'D':(0,0.35)}
 legend_rows = []            #(tag, key, value) for the figure legends
 clrs        = {'Data':'k','Shuffled P':'0.6','Linear':'#0072B2','Multiplicative':'#E69F00','Affine':'#CC79A7',
@@ -132,7 +132,7 @@ for key,g in (('coup',gm),('coupall',gall)):
         legend_rows += [('A2_V1','%s_q%d_mean' % (key,q+1),g[:,q].mean()),('A2_V1','%s_q%d_sem' % (key,q+1),g[:,q].std(ddof=1)/np.sqrt(len(g)))]
     legend_rows += [('A2_V1',key+'_p',signed_rank(g[:,-1],g[:,0])),('A2_V1',key+'_n',len(g))]
 
-#%% Fig 5g and S5h: slice through the cone, example session
+#%% Fig 5g and S7j: slice through the cone, example session
 def plot_slice(tag):
     x       = [x for x in data[tag] if str(x['session_id'])==example[tag]][0]
     fig,ax  = plt.subplots(figsize=panel_figsize())
@@ -146,14 +146,14 @@ def plot_slice(tag):
     my_savefig(fig,figdir,'ConeSlice_example_%s' % tag)
 for tag in data: plot_slice(tag)
 
-#%% Fig 5h and S5i: curvature; Fig 5i and S5j: held-out error of the predicted ring size
+#%% Fig 5h and 7f: curvature; Fig 5i and S7k: held-out error of the predicted ring size
 order       = ['Linear','Multiplicative','Affine','Softplus','Sigmoid']
 short       = {'Multiplicative':'Multipl.'}
 for tag in data:
     fig,ax  = plt.subplots(figsize=panel_figsize())
     ms      = ['Data']+order
     ax.axhline(0,color='grey',ls=':',lw=0.75)
-    strip(ax,[curv[tag][m] for m in ms],[clrs[m] for m in ms],[short.get(m,m) for m in ms],ylim=curv_ylim)
+    strip(ax,[curv[tag][m] for m in ms],[clrs[m] for m in ms],[short.get(m,m) for m in ms],ylim=curv_ylim[tag])
     ax.set_ylabel('Curvature of the cone')
     my_savefig(fig,figdir,'ConeCurvature_models_%s' % tag)
 

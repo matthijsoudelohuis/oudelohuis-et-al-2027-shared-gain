@@ -5,7 +5,7 @@ Composes the panel PDFs made by 03h_schematic_TF_variability (a), 03a_overdisper
 03d_ana_overdispersion_conditional (e-g) and
 03k_ana_TF_FF_prediction (h, i) at native print size; to update a panel, re-run that script, then this
 one. Mouse V1 uses the CV (s.d./mean), because the calcium Fano factor has units.
-Same panels as Fig S3 (macaque V1, dataset D).
+The same panels for macaque V1 spiking data (dataset D) are in Fig S7.
 """
 
 #%%
@@ -106,6 +106,7 @@ by a linear (additive) or an exponential (multiplicative) one.
 
 Data: mouse V1, two-photon calcium imaging (deconvolved activity), {st['n_stim']:.0f} grating orientations,
 {fmt_n(st['n_trials_min'])}–{fmt_n(st['n_trials_max'])} trials per session; n = {fmt_n(st['n_neurons'])} neurons
-from {st['n_sessions']:.0f} sessions in {st['n_animals']:.0f} mice. All tests two-sided.
+from {st['n_sessions']:.0f} sessions in {st['n_animals']:.0f} mice. All tests two-sided. The same
+analyses in macaque spiking data are shown in Figs. 7c and S7a–i.
 """
 save_legend(legend, os.path.join(FIGDIR, 'Figure_3_legend.md'))

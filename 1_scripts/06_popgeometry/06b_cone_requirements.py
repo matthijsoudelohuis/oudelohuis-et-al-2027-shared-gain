@@ -1,7 +1,7 @@
 """
 What is needed for the cone geometry (Fig S5a-d): PCA of single-trial V1 responses for untuned vs tuned neurons, weakly
 vs strongly coupled neurons, trials with little vs much variation in population rate, and trials without locomotion.
-Also cones of other animals (S5f) and of macaque V1 (S5g), and of neurons with additive vs multiplicative modulation
+Also cones of other animals (S5f) and of macaque V1 (Fig 7e), and of neurons with additive vs multiplicative modulation
 (not in a figure). These panels are illustrations; the same conditions are quantified in all sessions in 06f/06g.
 Groups that are compared have the same number of neurons and trials and share their axis limits.
 """
@@ -114,7 +114,7 @@ for i,s in enumerate(others):
     legend_rows.append(('A2_animals','n_neurons_%d' % (i+2),np.sum(s.celldata['tuning_var']>0.025)))
 plot_cones(clouds,'Cone_other_animals')
 
-#%% S5g: macaque V1, spiking data
+#%% Fig 7e: macaque V1, spiking data
 mon         = np.load(os.path.join(datadir,'dataset_D_2_all.npz'),allow_pickle=True)['sessions'][0]
 Zm          = zscore(mon.respmat,axis=1)
 X,ev        = cone_projection(Zm,Zm.mean(axis=0))

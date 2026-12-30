@@ -123,7 +123,8 @@ step numbers should not.
 - `07_interarea/` — across-area analyses: noise correlations within vs across areas (tuning and joint
   signal x coupling dependence, delta RF in GR and SP; `07a_run` → `07b_ana`), RF quantification,
   inter-area CCA/PCA, population rate and coupling across areas (`07i_run` → `07j_ana`, Fig 6).
-- `08_species/` — cross-species (macaque) comparison and CCA.
+- `08_species/` — macaque V1/V2 spiking data vs the mouse results (Fig 7; most macaque panels are drawn by the mouse scripts
+  of steps 03, 06 and 07).
 - `09_decoding/` — population decoding vs. gain, Fisher information.
 - `10_naturalimages/` — natural-image (IM) protocol: RF mapping, LNP fits, gain/decoding.
 - `99_figures/` — publication figure composition (see below).
@@ -182,7 +183,7 @@ duplicating analysis logic, and writes finished PDFs plus their legends to `3_ou
   results. No long recomputation here — if it needs the run script's output and that output is
   missing, it should say so rather than silently recomputing.
 - **`fig_<n>.py`** / **`fig_s<n>.py`** — one script per main or supplementary figure of the paper
-  (e.g. `fig_2.py`, `fig_s3.py`). Each script composes the panel PDFs into a single figure at final print
+  (e.g. `fig_2.py`, `fig_s4.py`). Each script composes the panel PDFs into a single figure at final print
   dimensions with `compose_pdf_panels` (panel labels included), and writes the figure legend
   (`Figure_N_legend.md`) from the statistics the numbered scripts saved. A figure script contains no plotting
   logic and no long-running computation — that belongs in the numbered scripts upstream.

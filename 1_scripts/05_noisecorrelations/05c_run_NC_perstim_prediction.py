@@ -7,6 +7,7 @@ prediction needs (gamma, TF derivative at each orientation, mean response, s.d.,
 Saves one small .npz per session to 2_pipeline/05c_run_NC_perstim_prediction/store (fits and trial folds; the
 noise correlations themselves are fast and are computed in 05d). PM neurons of the same sessions (dataset A_3) are fitted
 in the same way, with the same trial halves, for the prediction across areas (07i): files TFfits_cv_PM_<session>.npz.
+Macaque V1 (spike counts; datasets D and B) for the same test in 08d: files TFfits_cv_D_<session>.npz, TFfits_cv_B_<session>.npz.
 """
 
 #%% ###################################################
@@ -24,7 +25,9 @@ resultdir = pipeline_dir('05c_run_NC_perstim_prediction','store')
 
 #%% Parameters:
 datasets    = [('dataset_A_2_V1only','V1','TFfits_cv_%s.npz'),     #dataset, area, output file
-               ('dataset_A_3_all','PM','TFfits_cv_PM_%s.npz')]
+               ('dataset_A_3_all','PM','TFfits_cv_PM_%s.npz'),
+               ('dataset_D_2_all','V1','TFfits_cv_D_%s.npz'),
+               ('dataset_B_2_all','V1','TFfits_cv_B_%s.npz')]
 nfolds      = 2
 seed        = 0     #seed of the trial split
 n_jobs      = 4     #parallel TF fits over neurons (half of the cores; the run is resumable)
@@ -163,8 +166,9 @@ if __name__ == '__main__':
             fits        = Parallel(n_jobs=n_jobs,batch_size=8)(delayed(fit_neuron)(resp_norm[i],stim_ids,poprate[i],fold,S) for i in range(N))
             stack       = {key:np.stack([f[key] for f in fits]) for key in fits[0]}   #neurons first, then fold x TF (x S)
 
+            cell_id     = ses.celldata['cell_id'].to_numpy().astype(str) if 'cell_id' in ses.celldata else np.arange(len(inarea)).astype(str)  #macaque: row number
             np.savez_compressed(outfile,fold=fold,oris=oris,nl_names=np.array(nl_names),
-                                cell_id=ses.celldata['cell_id'].to_numpy()[inarea].astype(str),missing_poprate=missing,
+                                cell_id=cell_id[inarea],missing_poprate=missing,
                                 **{'tf_'+key:val for key,val in stack.items()})
             print('%s, session %d/%d %s: %d neurons, %d trials, %.0f s, median test R2 %s' % (area,ises+1,len(sessions),ses.session_id,N,K,
                   time.time()-t0,np.round(np.median(stack['r2_test'],axis=(0,1)),4)),flush=True)
