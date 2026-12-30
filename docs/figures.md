@@ -12,8 +12,8 @@ the layout is fixed.
 
 **Status per panel:** `todo` (no analysis yet) · `explore` (exists in a numbered script) ·
 `composed` (panel PDF placed by `fig_*.py`).
-**Current state:** `fig_1.py`, `fig_3.py` and `fig_s3.py` compose panel PDFs (Fig 3 and S3 also write their
-legend); all other `fig_*.py` / `fig_s*.py` are empty scaffolds.
+**Current state:** `fig_1.py`, `fig_3.py`, `fig_s3.py`, `fig_4.py` and `fig_s4.py` compose panel PDFs (all but Fig 1
+also write their legend); all other `fig_*.py` / `fig_s*.py` are empty scaffolds.
 
 Plan § = section of the analysis plan as of 2026-12-30 (`git show f4b7943:docs/to_do.md`); open items in
 [to_do.md](to_do.md) carry the same *(plan x.y)* tag. Scripts marked *(?)* are a best guess from their names.
@@ -109,19 +109,28 @@ by `fig_3.py` / `fig_s3.py` from the panel PDFs.
 Not in Fig 3 / S3 for now: coupling × response heatmaps of the reduction and the multi-dataset versions (03d),
 Poisson vs LS TF fits (03e → 03f), gain timescale (03g), dataset B and E versions.
 
-## Figure 4: heterogeneous gain modulation explains tuning-dependent noise correlations
+## Figure 4: shared gain through a nonlinear TF explains tuning-dependent noise correlations
+
+Claim: tuning-dependent noise correlations require a nonlinear TF (a linear TF predicts none); per-stimulus covariance
+follows coupling × TF slope; shared gain is sufficient without connectivity. Not separated from a multiplicative gain
+(05-05). Mouse V1 (A_2). Predictions are two-fold cross-validated (05c fits one half of the trials, 05d tests on the
+other). Composed by `fig_4.py` / `fig_s4.py` with generated legends. Runtimes: 05c 10 min (4 workers), 05d ~2 min.
 
 | Panel | Content | Plan § | Script / source | Status |
 |---|---|---|---|---|
-| – | Hockey stick: NC vs signal corr, by TF type | 6.1 | 05a, 05b | explore |
-| – | Per-stimulus NC predicted by DT × PC | 6.2 | 05c → 05d | explore |
-| – | Nonlinear TF beats linear | 6.2 | 05d | explore |
-| – | Cross-session NC (no connectivity) | 6.4 / 7.5 | 05e | explore |
-| – | Distance controls: ΔRF, anatomical distance | 6.4 | 05f → 05g, 07a → 07b | explore |
-| – | Spontaneous like-to-like (local) | 6.4 | 07a → 07b *(?)* | explore |
-| – | Information-limiting correlations | 6.5 | 05h → 05i | explore, 05-01 |
+| a | Schematic: TF slopes and their product, co-tuned vs orthogonal pair | 6.1 | 05k `Schematic_TFslope_product` | composed (PDF) |
+| b | NC vs Δ pref. ori., tuned/untuned × coupled/uncoupled | 6.4 | 05a `NC_deltaOri_tuned_coupled_groups_panel` | composed (PDF) |
+| c | NC by signal correlation × joint coupling | 6.1 | 05a `NC_map_signalcorr_coupling_V1` | composed (PDF) |
+| d | NC vs signal correlation: data, linear and sigmoid TF prediction | 6.1 | 05d `Hockeystick_data_vs_TF` | composed (PDF) |
+| e | Example pair: covariance per direction and f′f′ | 6.3 | 05d `Example_pair_cov_vs_TFslope` | composed (PDF) |
+| f | Held-out per-stimulus covariance: predictors and controls | 6.2 | 05c → 05d `NCperstim_prediction_cv` | composed (PDF), 05-05 |
+| g | Within-pair r across stimuli: TF slope, response product, shuffle | 6.3 | 05c → 05d `NCperstim_withinpair_cv` | composed (PDF), 05-05 |
+| h | NC vs Δ pref. ori. between sessions, trials matched by P | 6.4 / 7.5 | 05e `NC_deltaOri_crosssession_vs_within` | composed (PDF) |
 
-**Fig S4:** example neurons and model situations; stimulus dependence of NC, linear vs nonlinear TF.
+**Fig S4:** a, b example pairs (05d); c all TF families, d by response and exponent (05d); e all predictors × TFs,
+f observed vs predicted (05d); g by sign of γ (05d); h per session pair (05e); i near − far ΔRF (07b). All composed.
+
+Not in Fig 4: spontaneous / anatomical distance (05g, kept for later), information-limiting correlations (05i, 05-01).
 
 ## Figure 5: cone geometry predicted by the gain framework
 

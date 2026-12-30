@@ -63,17 +63,27 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
   components orthogonal? *(plan 3.4)*
 
 ## 05 Noise correlations (Fig 4)
-- **05-01** **Decision needed.** The information-limiting ε (intercept of 1/FI vs 1/N) is 8.2 ± 0.9 deg², ≈ 0 when
+- **05-01** Left out of Fig 4 (Matthijs, 2026-12-30); decide whether it goes in the coding figure (Fig 8). The information-limiting ε (intercept of 1/FI vs 1/N) is 8.2 ± 0.9 deg², ≈ 0 when
   shuffled or with gain removed (p = 0.002); variance along f′ drops from 2.8× to 1.5× after gain removal, but
   |cos(gain, f′)| median 0.16 and gain's share is 12 %. This contradicts the ms claim "shared gain is not information
   limiting" (Moreno-Bote 2014). Possible confounds: limited-trial FI bias; gain removal also removes a per-stimulus
   rate dimension. Options: (a) control for FI bias (bias-corrected FI, split-half) before deciding; (b) rephrase as
   "gain contributes a small information-limiting component"; (c) drop the claim. *(05h → 05i)*
-- **05-04** The 05b hockey-stick simulations need an output-noise term; the OSI distribution is not skewed (the plan
-  expected skewed).
-- Within-pair test across stimuli *(plan 6.3; 05d `NCperstim_withinpair_DT`)*: record the result (slopes of
-  per-stimulus covariance on f′_i f′_j, tested against 0); show example sigmoid pairs whose covariance peaks at
-  intermediate rather than preferred stimuli. Pairwise counterpart of the 03k within-unit test.
+- **05-05** **Decision needed.** The cross-validated tests (05d; Fig 4f, g) reject additive modulation (linear TF) but do
+  not separate the nonlinear TF from a purely multiplicative gain (coupling × mean response). Covariance: sigmoid
+  r = 0.38, softplus 0.41, multiplicative 0.41 (above sigmoid in 12/12 sessions), linear 0.19. Correlation: sigmoid 0.22,
+  multiplicative 0.16 (sigmoid higher in 12/12). Within pairs, f′f′ and the response product do equally well (median r
+  0.20 each; partial r 0.06 vs 0.02). Expected, because f′ grows with the response below saturation. Options: (a) claim
+  "nonlinear TF, not additive" and refer to Fig 2 for TF vs multiplicative gain; (b) add a test where they differ
+  (saturating neurons, or untuned neurons whose operating point is set by P).
+- Main TF of Fig 4: sigmoid was chosen on training R² (best for 92 % of neurons). On held-out trials it is best for
+  30 %, linear also 30 %, and softplus predicts the covariance slightly better. Keep sigmoid or switch (`main_tf` in 05d).
+- **05-04** The 05b hockey-stick simulations need an output-noise term. 05b is no longer used in Fig 4 / S4 (05d predicts
+  the curve from the fitted parameters instead): keep or remove. The OSI distribution is not skewed (the plan expected
+  skewed).
+- Example sigmoid pairs whose covariance peaks at intermediate rather than preferred stimuli *(plan 6.3)*.
+- Spatial and spontaneous like-to-like panel (05g `LikeToLike_SP_vs_GR_distance_V1`): kept out of Fig 4 for now, for later
+  use (Matthijs, 2026-12-30).
 
 ## 06 Population geometry (*exploring*: 06a–06e)
 - Cone geometry *(plan 7.1)*: PCA per stimulus and P quantile; cone-ness (radial vs stimulus axes, spread vs
@@ -139,6 +149,10 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
 - Rewrite the overdispersion text in the ms (still says FF → 1). New claims: the FF is strongly reduced by holding the
   population rate fixed, more so for choristers; the P-driven variance follows f′² of an expansive/saturating TF
   (03k); the residual FF | P > 1 is private input through the same TF (03l).
+- Noise-correlation text: claim "requires a nonlinear TF", not "supralinear regime" (Matthijs, 2026-12-30). Tuning
+  dependence needs only p > 1 (p > 2 makes f′ superlinear in the input), and for a power law f′ ∝ r^((p−1)/p). The
+  linear TF predicts no tuning dependence for the covariance, or for correlations of residuals pooled over stimuli; for
+  averaged per-stimulus correlations it does not hold, because σ depends on the stimulus.
 - **ms-01** Do negative-γ neurons exist in meaningful numbers, and what are they? Needed for "negative NC only from
   negatively coupled neurons" (05) and the predicted information loss (09).
 - **ms-02** Is "gain fluctuations shared across areas" novel? Check the literature before claiming it.
@@ -147,6 +161,8 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
 ## Library code
 - **lib-01** `nonlin_lib` tfd_sigmoid / tfd_exp do not match the nl functions (05c uses its own derivatives): fix or
   remove them.
+- **lib-04** 07b stops at the SP section (line ~410) with KeyError 'tuning_var': `tuned_thr` is used on SP celldata
+  before tuning_var is copied from GR. The GR panels (Fig S4i) are saved before that.
 - **lib-02** Exponential radial fits partly fail in the library plot function used by 05g.
 
 ## Model extensions (lower priority)

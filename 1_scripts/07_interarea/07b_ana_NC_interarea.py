@@ -22,6 +22,7 @@ from sharedgain.utils.plot_lib import * #get all the fixed color schemes
 from sharedgain.utils.corr_lib import *
 from sharedgain.utils.arrayop_lib import nanweightedaverage
 from sharedgain.utils.params import params
+from sharedgain.figlib import save_legend_stats
 from sharedgain.paths import pipeline_dir
 
 figdir      = pipeline_dir('07b_ana_NC_interarea','out')
@@ -356,6 +357,24 @@ near_rf,far_rf  = binsdRF<20,(binsdRF>=30) & (binsdRF<50)
 #%% Plot and test: GR
 neardiff_GR = plot_and_test_deltarf_by_deltaori(bin_dist_deltaori_GR,binsdRF,'GR',
                                                 {'noise_corr':'Noise correlation','noise_cov':'Noise covariance'}[corr_type])
+
+#%% Fig S4i: V1-V1 only, one panel, with legend statistics
+d11     = neardiff_GR[:,:,areapairs.index('V1-V1')]
+mu,se   = np.nanmean(d11,axis=1),np.nanstd(d11,axis=1,ddof=1)/np.sqrt(np.sum(~np.isnan(d11),axis=1))
+fig,ax  = plt.subplots(1,1,figsize=panel_figsize())
+ax.plot(deltaoricenters,d11,color='0.8',lw=0.3,zorder=0)
+ax.errorbar(deltaoricenters,mu,yerr=se,color='k',marker='o',ms=3,lw=1)
+ax.axhline(0,color='k',ls=':',lw=0.5)
+ax.set_xticks([0,45,90]); ax.set_xlabel(u'Δ pref. orientation (deg)')
+ax.set_ylabel(u'%s\nnear - far ΔRF' % {'noise_corr':'Noise correlation','noise_cov':'Noise covariance'}[corr_type])
+sns.despine(fig=fig,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'NearFar_deltaRF_GR_V1V1')
+rows    = [('A3_V1V1','corr_type',corr_type)]
+for ig in range(len(deltaoricenters)):
+    v = d11[ig][~np.isnan(d11[ig])]
+    rows += [('A3_V1V1','nearfar_%g_%s' % (deltaoricenters[ig],k),x) for k,x in [('mean',v.mean()),('sem',se[ig]),('n',len(v)),('p',stats.wilcoxon(v)[1])]]
+save_legend_stats(rows,os.path.join(figdir,'legend_stats.csv'))
 
 #%% #####################################################################################################
 # (3b) COVARIANCE VS DELTA RF IN SPONTANEOUS ACTIVITY (SP)

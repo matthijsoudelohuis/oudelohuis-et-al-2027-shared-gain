@@ -192,6 +192,8 @@ def fmt_p(p):
         return '*p* = %.2g' % p
     exp = int(math.floor(math.log10(p)))
     mant = p / 10**exp
+    if round(mant) == 10:  # 9.8e-4 -> 1 x 10^-3, not 10 x 10^-4
+        mant, exp = 1, exp + 1
     return '*p* = %.0f × 10%s' % (mant, str(exp).translate(sup))
 
 

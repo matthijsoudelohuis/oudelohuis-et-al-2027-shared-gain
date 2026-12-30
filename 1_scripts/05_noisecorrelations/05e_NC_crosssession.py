@@ -18,6 +18,7 @@ from scipy.stats import binned_statistic,zscore
 from sharedgain.utils.plot_lib import * #get all the fixed color schemes
 from sharedgain.utils.tuning import mean_resp_gr
 from sharedgain.utils.params import params
+from sharedgain.figlib import save_legend_stats
 from sharedgain.paths import pipeline_dir
 
 figdir = pipeline_dir('05e_NC_crosssession','out')
@@ -147,3 +148,59 @@ sns.despine(fig=fig,top=True,right=True,offset=3)
 plt.tight_layout()
 my_savefig(fig, figdir, 'NC_deltaOri_V1-V1_diffses_allpairs_%dsessions' % nSessions)
 
+#%% Fig 4h and S4h: statistics with the session as the unit. The session pairs share 12 sessions, so they are not
+# independent: average over the partners of each session. Reference: pairs within a session, same tuned neurons.
+# The figure ranks the trials by the population rate P of the non-tuned neurons only, so that no neuron contributes to
+# the rate it is sorted by. Ranking by the rate of all neurons, as above, inflates the effect (0.090 vs 0.054).
+data_within     = np.full((nSessions,len(dori_bins)),np.nan)
+for ises,prep in enumerate(preps):
+    X           = zscore(prep['res'][prep['tuned']],axis=1)
+    nc          = X @ X.T / X.shape[1]
+    pref        = prep['prefori'][prep['tuned']]
+    dori        = np.abs(np.mod(np.abs(np.subtract.outer(pref,pref))+90,180)-90)
+    iu          = np.triu_indices(len(nc),k=1)
+    data_within[ises] = binned_statistic(dori[iu],nc[iu],statistic='mean',bins=dori_binedges)[0]
+
+preps_out       = [dict(prep,poprate=np.nanmean(zscore(ses.respmat,axis=1)[~prep['tuned']],axis=0)) for ses,prep in zip(sessions,preps)]
+data_out        = np.full((len(sespairs),len(dori_bins)),np.nan)
+for ip,(i1,i2) in enumerate(tqdm(sespairs,desc='Session pairs, P from non-tuned neurons')):
+    nc,dpref    = crosssession_nc(preps_out[i1],preps_out[i2],order='poprate')
+    dori        = np.abs(np.mod(dpref+90,180)-90)
+    data_out[ip] = binned_statistic(dori.flatten(),nc.flatten(),statistic='mean',bins=dori_binedges)[0]
+
+persession      = lambda x: np.stack([x[[ises in sp for sp in sespairs]].mean(axis=0) for ises in range(nSessions)])
+curves          = {'within':data_within,'sorted':persession(data_out),'shuffled':persession(data_pairs[:,1]),'sorted_allP':persession(data_pairs[:,0])}
+legend_rows     = [('A2_V1','cross_n_pairs',len(sespairs)),('A2_V1','cross_n_sessions',nSessions)]
+tunemod_out     = np.column_stack([data_out[:,0]-data_out[:,-1],tunemod[:,1]])     #session pairs x (sorted, shuffled)
+mod             = {key:c[:,0]-c[:,-1] for key,c in curves.items()}
+for key,m in mod.items():
+    p           = stats.wilcoxon(m)[1]
+    print('%-18s NC(0) %.4f, NC(90) %.4f, difference %.4f +- %.4f, Wilcoxon p=%.2g (n=%d sessions), positive in %d' % (
+          key,curves[key][:,0].mean(),curves[key][:,-1].mean(),m.mean(),m.std(ddof=1)/np.sqrt(nSessions),p,nSessions,np.sum(m>0)))
+    legend_rows += [('A2_V1','cross_%s_mean'%key,m.mean()),('A2_V1','cross_%s_sem'%key,m.std(ddof=1)/np.sqrt(nSessions)),('A2_V1','cross_%s_p'%key,p)]
+p               = stats.wilcoxon(mod['sorted'],mod['shuffled'])[1]
+legend_rows    += [('A2_V1','cross_sorted_vs_shuffled_p',p),('A2_V1','cross_npairs_positive',np.sum(tunemod_out[:,0]>0))]
+print('sorted vs shuffled p=%.2g; sorted > 0 in %d of %d session pairs' % (p,np.sum(tunemod_out[:,0]>0),len(sespairs)))
+save_legend_stats(legend_rows,os.path.join(figdir,'legend_stats.csv'))
+
+#%% Fig 4h:
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
+h = [shaded_error(ax=ax,x=dori_bins,y=curves[key],center='mean',error='sem',color=c,linewidth=1) for key,c in [('within','k'),('sorted','#D55E00'),('shuffled','grey')]]
+ax.axhline(0,color='k',ls=':',lw=0.5)
+ax.set_xlabel(r'$\Delta$ pref. orientation (deg)'); ax.set_ylabel('Noise correlation'); ax.set_xticks([0,45,90])
+ax.set_ylim(top=ax.get_ylim()[1]*1.35)
+ax.legend(h,['Same session','Different sessions, sorted by P','Different sessions, shuffled'],loc='upper right',fontsize=4.5,handlelength=1)
+sns.despine(fig=fig,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'NC_deltaOri_crosssession_vs_within')
+
+#%% Fig S4h: tuning dependence for every pair of sessions
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
+ax.plot([0,1],tunemod_out.T,color='grey',lw=0.3,alpha=0.5)
+for io,key in enumerate(['sorted','shuffled']):
+    ax.errorbar(io,tunemod_out[:,io].mean(),yerr=mod[key].std(ddof=1)/np.sqrt(nSessions),color=clrs_orders[io],marker='o',ms=3,lw=1,zorder=3)
+ax.axhline(0,color='k',ls=':',lw=0.5)
+ax.set_xticks([0,1]); ax.set_xticklabels(['Sorted by P','Shuffled']); ax.set_xlim([-0.4,1.4]); ax.set_ylabel(r'NC(0$^\circ$) - NC(90$^\circ$)')
+sns.despine(fig=fig,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'NC_crosssession_tuningmod_perpair')

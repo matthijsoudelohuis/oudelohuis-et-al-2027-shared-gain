@@ -1,152 +1,166 @@
 """
 Long-running computation for the per-stimulus noise-correlation prediction (analysis plan 6.2-6.3):
-per grating session (V1 neurons only), the per-orientation noise correlations (N x N x S), split-half
-signal correlations, and per-neuron transfer-function fits r = f(theta_k + gamma*P + b) for every TF
-family in NL_CONFIGS, with the TF derivative at each neuron's inferred input per orientation.
-Saves one .npz per session to 2_pipeline/05c_run_NC_perstim_prediction/store; analyzed in 05d.
+two-fold cross-validated transfer-function fits r = f(theta_k + gamma*P + b) for every TF family in NL_CONFIGS,
+per V1 neuron and grating session. Trials are split in two random halves within each orientation. Everything a
+prediction needs (gamma, TF derivative at each orientation, mean response, s.d., Var(P)) is estimated on one half
+(train), so that 05d can test it against the noise correlations of the other half (test), and vice versa.
+Saves one small .npz per session to 2_pipeline/05c_run_NC_perstim_prediction/store (fits and trial folds; the
+noise correlations themselves are fast and are computed in 05d).
 """
 
 #%% ###################################################
 import os
+import time
 import numpy as np
-from tqdm import tqdm
+from scipy.optimize import minimize
 from scipy.stats import zscore
 from joblib import Parallel, delayed
 
-from sharedgain.utils.tuning import mean_resp_gr
-from sharedgain.utils.nonlin_lib import NL_CONFIGS, fit_nl_models
-from sharedgain.utils.params import params
+from sharedgain.utils.nonlin_lib import NL_CONFIGS
 from sharedgain.paths import pipeline_dir
 
 resultdir = pipeline_dir('05c_run_NC_perstim_prediction','store')
 
-#%% Load dataset A (grating sessions; tuning metrics, population rate and coupling already computed):
+#%% Parameters:
 dataset_name = 'dataset_A_2_V1only'
 # dataset_name = 'dataset_A_1_exampleses'
-data        = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),dataset_name + '.npz'),allow_pickle=True)
-sessions    = data['sessions']
-nSessions   = len(sessions)
+nfolds      = 2
+seed        = 0     #seed of the trial split
+n_jobs      = 4     #parallel TF fits over neurons (half of the cores; the run is resumable)
+overwrite   = False #False: skip sessions that are already in the store (resume an interrupted run)
 
 nl_names    = [c[0] for c in NL_CONFIGS]
 max_shape   = max(c[2] for c in NL_CONFIGS) #max number of TF shape parameters
-n_jobs      = -1    #parallel TF fits over neurons (all cores)
-seed        = 0     #seed for the split-half signal correlation
 
-#%% Helper functions:
-def tf_derivative(nl_func, u, shape, h=1e-4):
-    """Numerical derivative of the fitted TF at input u. Taken from the NL_CONFIGS function itself, so
-    it matches exactly the function that was fitted (incl. e.g. the sigmoid slope factor)."""
-    return (nl_func(u + h, *shape) - nl_func(u - h, *shape)) / (2*h)
+#%% Derivatives of the NL_CONFIGS functions with respect to the input u and the shape parameter. Analytic, for a
+# fast fit; checked below against numerical derivatives of the NL_CONFIGS functions, so they cannot diverge from them.
+def sig(x):
+    return 1/(1+np.exp(-np.clip(x,-500,500)))
 
-def fit_neuron(resp_norm, stim_ids, poprate):
-    """Fit all TF families to one neuron and return the small per-neuron summary (no predictions)."""
-    nstim   = int(stim_ids.max()) + 1
-    P_k     = np.array([poprate[stim_ids==k].mean() for k in range(nstim)]) #mean pop. rate per stimulus
-    res     = fit_nl_models(resp_norm, stim_ids, poprate, configs=NL_CONFIGS)
-    out     = dict(r2=np.full(len(NL_CONFIGS),np.nan), gamma=np.full(len(NL_CONFIGS),np.nan),
-                   b=np.full(len(NL_CONFIGS),np.nan), theta=np.full((len(NL_CONFIGS),nstim),np.nan),
-                   nl_par=np.full((len(NL_CONFIGS),max_shape),np.nan),
-                   u_k=np.full((len(NL_CONFIGS),nstim),np.nan), fprime=np.full((len(NL_CONFIGS),nstim),np.nan))
-    for inl,(name,nl_func,n_shape,_,_) in enumerate(NL_CONFIGS):
-        r = res[name]
-        if r['theta'] is None:
-            continue
-        shape               = list(r['nl_par'])
-        u_k                 = r['theta'] + r['gamma']*P_k + r['b'] #inferred input per stimulus
-        out['r2'][inl]      = r['r2']
-        out['gamma'][inl]   = r['gamma']
-        out['b'][inl]       = r['b']
-        out['theta'][inl]   = r['theta']
-        out['nl_par'][inl,:n_shape] = shape
-        out['u_k'][inl]     = u_k
-        out['fprime'][inl]  = tf_derivative(nl_func, u_k, shape)
+def d_linear(u):
+    return np.ones_like(u), None
+def d_relu(u):
+    return (u>0).astype(float), None
+def d_softplus(u,beta):
+    b       = np.abs(beta)+1e-4
+    s       = sig(b*u)
+    return s, np.where(b*u>30,0,(u*s - np.logaddexp(0,b*u)/b)/b)
+def d_exp(u):
+    return np.where(u>0,np.exp(np.minimum(u,10)),0)*(u<10), None
+def d_powerlaw(u,p):
+    p       = np.abs(p)+1e-4
+    up      = np.maximum(u,1e-12)
+    r       = up**p
+    return np.where(u>0,p*r/up,0), np.where(u>0,r*np.log(up),0)
+def d_sigmoid(u,a):
+    s       = sig(5*u)
+    return 5*np.abs(a)*s*(1-s), s
+DERIVS = {'Linear':d_linear,'ReLU':d_relu,'Softplus':d_softplus,'Exp':d_exp,'Power-law (p=2)':d_powerlaw,'Sigmoid':d_sigmoid}
+
+u_test,h = np.linspace(-2.03,2.01,200),1e-6
+for name,f,n_shape,p0,_ in NL_CONFIGS:
+    for sh in ([[]] if n_shape==0 else [[p0[0]],[0.6*p0[0]]]):
+        du,ds = DERIVS[name](u_test,*sh)
+        assert np.allclose(du,(f(u_test+h,*sh)-f(u_test-h,*sh))/(2*h),atol=1e-3), 'df/du wrong: %s' % name
+        if n_shape:
+            assert np.allclose(ds,(f(u_test,sh[0]+h)-f(u_test,sh[0]-h))/(2*h),atol=1e-3), 'df/dshape wrong: %s' % name
+
+#%% Fit of one neuron:
+def fit_tf(resp,sid,P,S,name,f,p0_shape,bnds_shape,p_ls,m_k):
+    """Least-squares fit of r = f(v_k + gamma*P), v_k = theta_k + b (only the sum is identifiable).
+    Returns v_k, gamma, shape, mse. The sigmoid has local minima in its amplitude, so it is started from the
+    linear solution and from the inverse of the TF at two amplitudes; the best training fit is kept."""
+    n,dfun      = len(resp),DERIVS[name]
+    def loss(q):
+        u       = q[:S][sid] + q[S]*P
+        e       = f(u,*q[S+1:]) - resp
+        du,ds   = dfun(u,*q[S+1:])
+        g       = 2*e*du/n
+        grad    = np.concatenate([np.bincount(sid,g,minlength=S),[g@P],[] if ds is None else [2*(e@ds)/n]])
+        return e@e/n,grad
+    starts      = [np.concatenate([p_ls,p0_shape])]
+    if name=='Sigmoid':
+        gm      = p_ls[S]
+        for a in [max(1.5*m_k.max(),0.05),50.0]:
+            y   = np.clip(m_k/a,1e-5,0.95)
+            v   = np.log(y/(1-y))/5
+            dv  = np.mean(5*a*y*(1-y))
+            starts.append(np.concatenate([v,[np.clip(gm/max(dv,1e-3),-1,1)],[a]]))
+    best        = None
+    for x0 in starts:
+        opt     = minimize(loss,x0,jac=True,method='L-BFGS-B',bounds=[(None,None)]*(S+1)+bnds_shape,
+                           options={'maxiter':1000,'ftol':1e-10,'gtol':1e-7})
+        if best is None or opt.fun<best.fun:
+            best = opt
+    return best.x[:S],best.x[S],best.x[S+1:],best.fun
+
+def fit_neuron(resp,stim_ids,P,fold,S):
+    """All TF families and folds for one neuron. Fold f is the training half with index f; r2_test is on the rest."""
+    nNL         = len(NL_CONFIGS)
+    out         = dict(r2_train=np.full((nfolds,nNL),np.nan),r2_test=np.full((nfolds,nNL),np.nan),
+                       gamma=np.full((nfolds,nNL),np.nan),nlpar=np.full((nfolds,nNL,max_shape),np.nan),
+                       v=np.full((nfolds,nNL,S),np.nan),fprime=np.full((nfolds,nNL,S),np.nan))
+    for fo in range(nfolds):
+        tr,te   = fold==fo,fold!=fo
+        r,s,p   = resp[tr],stim_ids[tr],P[tr]
+        cnt     = np.bincount(s,minlength=S)
+        m_k,P_k = np.bincount(s,r,minlength=S)/cnt,np.bincount(s,p,minlength=S)/cnt
+        pc      = p-P_k[s]
+        g_ls    = (pc@r)/(pc@pc)                            #least-squares solution of the linear model
+        p_ls    = np.append(m_k-g_ls*P_k,g_ls)
+        for inl,(name,f,n_shape,p0,bnds) in enumerate(NL_CONFIGS):
+            if name=='Linear':
+                v,g,sh  = p_ls[:S],g_ls,[]
+                mse     = np.mean((r-v[s]-g*p)**2)
+            else:
+                v,g,sh,mse = fit_tf(r,s,p,S,name,f,p0,bnds,p_ls,m_k)
+            pred_te     = f(v[stim_ids[te]]+g*P[te],*sh)
+            out['r2_train'][fo,inl]     = 1-mse/r.var()
+            out['r2_test'][fo,inl]      = 1-np.mean((resp[te]-pred_te)**2)/resp[te].var()
+            out['gamma'][fo,inl]        = g
+            out['nlpar'][fo,inl,:n_shape] = sh
+            out['v'][fo,inl]            = v
+            out['fprime'][fo,inl]       = DERIVS[name](v+g*P_k,*sh)[0]  #at the mean input per orientation
     return out
 
-#%% Compute per session and save:
-for ises,ses in enumerate(sessions):
-    [N,K]                   = np.shape(ses.respmat)
-    oris                    = np.sort(ses.trialdata['Orientation'].unique())
-    trial_ori               = ses.trialdata['Orientation'].to_numpy()
-    stim_ids                = np.searchsorted(oris, trial_ori)
-    S                       = len(oris)
-    print('Session %d/%d: %s (%d neurons, %d trials)' % (ises+1,nSessions,ses.session_id,N,K))
+#%% Load dataset A (grating sessions) and fit per session:
+if __name__ == '__main__':
+    data        = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),dataset_name + '.npz'),allow_pickle=True)
+    sessions    = data['sessions']
+    for ises,ses in enumerate(sessions):
+        outfile     = os.path.join(resultdir,'TFfits_cv_%s.npz' % ses.session_id)
+        if os.path.exists(outfile) and not overwrite:
+            print('%s exists, skipped' % outfile); continue
+        t0          = time.time()
+        N,K         = ses.respmat.shape
+        oris        = np.sort(ses.trialdata['Orientation'].unique())
+        S           = len(oris)
+        stim_ids    = np.searchsorted(oris,ses.trialdata['Orientation'].to_numpy())
 
-    resp_meanori,respmat_res = mean_resp_gr(ses,trialfilter=None) #mean response per orientation, residuals
-    prefori                 = oris[np.argmax(resp_meanori,axis=1)]
-    delta_pref              = np.abs(np.mod(np.subtract.outer(prefori, prefori),180))
+        #Random split in halves within each orientation:
+        rng         = np.random.default_rng(seed)
+        fold        = np.empty(K,dtype=int)
+        for k in range(S):
+            idx         = rng.permutation(np.where(stim_ids==k)[0])
+            fold[idx]   = np.arange(len(idx)) % nfolds
 
-    #Signal correlation on separate halves of the trials:
-    rng                     = np.random.default_rng(seed)
-    trialfilter             = rng.random(K) < 0.5
-    resp_meanori1,_         = mean_resp_gr(ses,trialfilter=trialfilter)
-    resp_meanori2,_         = mean_resp_gr(ses,trialfilter=~trialfilter)
-    sig_corr                = 0.5 * (np.corrcoef(resp_meanori1, resp_meanori2)[:N, N:] +
-                                     np.corrcoef(resp_meanori2, resp_meanori1)[:N, N:])
+        #Population rate P_-i (z-scored activity of nearby neurons within 500 um, excluding neuron i; computed at
+        # dataset creation, same definition as 02a). Fall back to all other neurons if missing:
+        resp_z      = zscore(ses.respmat,axis=1)
+        poprate     = np.array(ses.popratemat,dtype=float)
+        missing     = np.any(np.isnan(poprate),axis=1)
+        if np.any(missing):
+            poprate[missing] = ((np.nansum(resp_z,axis=0)[None,:] - resp_z)/(N-1))[missing]
 
-    #Noise correlation per orientation (Pearson over the trials of that orientation):
-    NC_perstim              = np.empty((N,N,S),dtype=np.float32)
-    for iori,ori in enumerate(oris):
-        NC_perstim[:,:,iori] = np.corrcoef(respmat_res[:,trial_ori==ori])
-        np.fill_diagonal(NC_perstim[:,:,iori],np.nan)
+        #Responses min-max normalised to [0,1] per neuron before fitting:
+        rmin,rmax   = ses.respmat.min(axis=1,keepdims=True),ses.respmat.max(axis=1,keepdims=True)
+        resp_norm   = ((ses.respmat-rmin)/np.where(rmax>rmin,rmax-rmin,1)).astype(float)
 
-    #Output population coupling product (correlation with the population rate):
-    coupling_product        = np.outer(ses.celldata['pop_coupling'],ses.celldata['pop_coupling'])
-    for mat in [sig_corr,delta_pref,coupling_product]:
-        np.fill_diagonal(mat,np.nan)
+        fits        = Parallel(n_jobs=n_jobs,batch_size=8)(delayed(fit_neuron)(resp_norm[i],stim_ids,poprate[i],fold,S) for i in range(N))
+        stack       = {key:np.stack([f[key] for f in fits]) for key in fits[0]}   #neurons first, then fold x TF (x S)
 
-    #Population rate P_-i (z-scored activity of nearby neurons within 500 um, excluding neuron i;
-    # computed at dataset creation, same definition as 02a). Fall back to all other neurons if missing:
-    resp_z                  = zscore(ses.respmat,axis=1)
-    poprate                 = np.array(ses.popratemat,dtype=float)
-    missing                 = np.any(np.isnan(poprate),axis=1)
-    if np.any(missing):
-        loo                 = (np.nansum(resp_z,axis=0)[None,:] - resp_z) / (N-1)
-        poprate[missing]    = loo[missing]
-
-    #Responses min-max normalised to [0,1] per neuron before fitting (as in fit_nl_models):
-    rmin                    = ses.respmat.min(axis=1,keepdims=True)
-    rmax                    = ses.respmat.max(axis=1,keepdims=True)
-    resp_norm               = (ses.respmat - rmin) / np.where(rmax>rmin,rmax-rmin,1)
-
-    #Per-stimulus standard deviations and population-rate variance:
-    sd_norm                 = np.stack([resp_norm[:,stim_ids==k].std(axis=1) for k in range(S)],axis=1) #N x S, fit units
-    sd_z                    = np.stack([resp_z[:,stim_ids==k].std(axis=1) for k in range(S)],axis=1)    #N x S, z-scored units
-    varP                    = np.stack([poprate[:,stim_ids==k].var(axis=1) for k in range(S)],axis=1)   #N x S
-    sd_norm_total           = resp_norm.std(axis=1)
-
-    #Transfer-function fits per neuron (all TF families), in parallel over neurons:
-    fits = Parallel(n_jobs=n_jobs)(delayed(fit_neuron)(resp_norm[iN],stim_ids,poprate[iN])
-                                   for iN in tqdm(range(N),desc='TF fits %s' % ses.session_id))
-    stack = lambda key: np.stack([f[key] for f in fits],axis=0)   #neurons first
-
-    np.savez_compressed(os.path.join(resultdir,'NC_perstim_%s.npz' % ses.session_id),
-                        NC_perstim      = NC_perstim,
-                        sig_corr        = sig_corr.astype(np.float32),
-                        delta_pref      = delta_pref.astype(np.float32),
-                        coupling_product= coupling_product.astype(np.float32),
-                        resp_meanori    = resp_meanori.astype(np.float32),
-                        oris            = oris,
-                        sd_norm         = sd_norm,
-                        sd_z            = sd_z,
-                        varP            = varP,
-                        sd_norm_total   = sd_norm_total,
-                        nl_names        = np.array(nl_names),
-                        tf_r2           = stack('r2'),      #N x nNL
-                        tf_gamma        = stack('gamma'),   #N x nNL, input coupling
-                        tf_b            = stack('b'),       #N x nNL
-                        tf_theta        = stack('theta'),   #N x nNL x S, tuned input drive
-                        tf_nlpar        = stack('nl_par'),  #N x nNL x max_shape
-                        tf_u            = stack('u_k'),     #N x nNL x S, inferred input per stimulus
-                        tf_fprime       = stack('fprime'),  #N x nNL x S, TF derivative at u_k
-                        cell_id         = ses.celldata['cell_id'].to_numpy(),
-                        roi_name        = ses.celldata['roi_name'].to_numpy(),
-                        pop_coupling    = ses.celldata['pop_coupling'].to_numpy(),
-                        tuning_var      = ses.celldata['tuning_var'].to_numpy(),
-                        gOSI            = ses.celldata['gOSI'].to_numpy(),
-                        OSI             = ses.celldata['OSI'].to_numpy(),
-                        xloc            = ses.celldata['xloc'].to_numpy(),
-                        yloc            = ses.celldata['yloc'].to_numpy(),
-                        depth           = ses.celldata['depth'].to_numpy())
-
-print('Saved per-stimulus noise correlations and TF fits for %d sessions to %s' % (nSessions,resultdir))
-
+        np.savez_compressed(outfile,fold=fold,oris=oris,nl_names=np.array(nl_names),
+                            cell_id=ses.celldata['cell_id'].to_numpy().astype(str),missing_poprate=missing,
+                            **{'tf_'+key:val for key,val in stack.items()})
+        print('Session %d/%d %s: %d neurons, %d trials, %.0f s, median test R2 %s' % (ises+1,len(sessions),ses.session_id,N,K,
+              time.time()-t0,np.round(np.median(stack['r2_test'],axis=(0,1)),4)),flush=True)

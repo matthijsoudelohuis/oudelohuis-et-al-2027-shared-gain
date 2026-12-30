@@ -17,6 +17,7 @@ from scipy.stats import binned_statistic,binned_statistic_2d
 from sharedgain.utils.plot_lib import * #get all the fixed color schemes
 from sharedgain.utils.corr_lib import *
 from sharedgain.utils.params import params
+from sharedgain.figlib import save_legend_stats
 from sharedgain.paths import pipeline_dir
 
 figdir = pipeline_dir('05a_NC_tuning_dependence','out')
@@ -28,6 +29,8 @@ sessions    = data['sessions']
 nSessions   = len(sessions)
 
 oris        = np.sort(sessions[0].trialdata['Orientation'].unique())
+legend_rows = []    #(tag, key, value) for the legend of Fig 4
+np.random.seed(0)   #split-half signal correlation and jitter
 
 #%% ########################## Compute signal and noise correlations: ###################################
 # signal correlation: split-half; noise correlation: computed per orientation, then averaged
@@ -136,6 +139,33 @@ sns.despine(fig=fig, top=True, right=True,offset=3)
 fig.tight_layout()
 my_savefig(fig,figdir,'GR_Signal_Coupling_NC_V1_%dsessions' % (nSessions))
 
+#%% Fig 4c: the same map as a single panel, with the partial dependence on each factor per session
+partial     = np.full((nSessions,2),np.nan) #Spearman-like: r of ranks NC ~ joint coupling, signal correlation (multiple regression)
+npairs_map  = 0
+for ises,ses in enumerate(sessions):
+    tuned       = (ses.celldata['OSI']>tunethr).to_numpy()
+    iu          = np.triu_indices(np.sum(tuned),k=1)
+    vals        = [m[np.ix_(tuned,tuned)][iu] for m in (ses.joint_coupling,ses.sig_corr,ses.noise_corr)]
+    ok          = np.all(np.isfinite(vals),axis=0)
+    npairs_map += np.sum(ok)
+    jc,sc,nc    = [stats.zscore(stats.rankdata(v[ok])) for v in vals]
+    partial[ises] = np.linalg.lstsq(np.column_stack([jc,sc]),nc,rcond=None)[0]
+for q,key in enumerate(['jc','sc']):
+    p           = stats.wilcoxon(partial[:,q])[1]
+    print('NC (ranks) ~ %s: beta %.3f +- %.3f, p=%.2g' % (key,partial[:,q].mean(),partial[:,q].std(ddof=1)/np.sqrt(nSessions),p))
+    legend_rows += [('A2_V1','map_beta_%s_mean'%key,partial[:,q].mean()),('A2_V1','map_beta_%s_sem'%key,partial[:,q].std(ddof=1)/np.sqrt(nSessions)),('A2_V1','map_beta_%s_p'%key,p)]
+legend_rows += [('A2_V1','map_n_pairs',npairs_map),('A2_V1','map_osi_thr',tunethr)]
+
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
+pcm = ax.pcolormesh(y,x,np.nanmean(data2d,axis=0),vmin=-cmaplim,vmax=cmaplim,cmap='RdBu_r',rasterized=True)
+ax.set_facecolor('0.85')
+ax.axhline(0,c='k',lw=0.5,ls=':'); ax.axvline(0,c='k',lw=0.5,ls=':')
+ax.set_xlabel('Joint population coupling'); ax.set_ylabel('Signal correlation')
+cb = fig.colorbar(pcm,ax=ax,shrink=0.7,ticks=[-cmaplim,0,cmaplim]); cb.set_label('Noise correlation'); cb.outline.set_linewidth(0.5)
+sns.despine(ax=ax,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'NC_map_signalcorr_coupling_V1')
+
 #%% OSI distribution (analysis plan 6.4.1): skewed, with few strongly tuned neurons
 celldata_all = pd.concat([ses.celldata for ses in sessions]).reset_index(drop=True)
 fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1))
@@ -222,3 +252,21 @@ my_savefig(fig,figdir,'NC_deltaOri_tuned_coupled_groups_%dsessions' % nSessions)
 #Is tuning modulation larger for co-tuned coupled than co-tuned uncoupled pairs?
 ok = ~np.isnan(tunemod[:,0]) & ~np.isnan(tunemod[:,1])
 print('Tuned coupled vs tuned uncoupled: Wilcoxon signed-rank p=%.2g (n=%d sessions)' % (stats.wilcoxon(tunemod[ok,0],tunemod[ok,1])[1],np.sum(ok)))
+
+#%% Fig 4b: the four groups as a single panel, with legend statistics
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
+handles = [shaded_error(ax=ax,x=dori_bins,y=data_groups[:,ig,:],center='mean',error='sem',color=clrs_groups[ig],linewidth=1) for ig in range(4)]
+ax.set_xlabel(r'$\Delta$ pref. orientation (deg)'); ax.set_ylabel('Noise correlation')
+ax.set_xticks([0,45,90]); ax.set_ylim(-0.012,0.17)
+for ig,(xt,yt,ha,va) in enumerate([(90,0.066,'right','top'),(20,0.030,'left','bottom'),(90,0.137,'right','bottom'),(0,0.005,'left','top')]):
+    ax.text(xt,yt,grouplabels[ig],color=clrs_groups[ig],fontsize=5,ha=ha,va=va)
+sns.despine(fig=fig,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'NC_deltaOri_tuned_coupled_groups_panel')
+
+for ig,key in enumerate(['TC','TU','UC','UU']):
+    v = tunemod[~np.isnan(tunemod[:,ig]),ig]
+    legend_rows += [('A2_V1','tunemod_%s_mean'%key,v.mean()),('A2_V1','tunemod_%s_sem'%key,v.std(ddof=1)/np.sqrt(len(v))),
+                    ('A2_V1','tunemod_%s_p'%key,stats.wilcoxon(v)[1]),('A2_V1','tunemod_%s_n'%key,len(v))]
+legend_rows.append(('A2_V1','tunemod_TC_vs_TU_p',stats.wilcoxon(tunemod[ok,0],tunemod[ok,1])[1]))
+save_legend_stats(legend_rows,os.path.join(figdir,'legend_stats.csv'))

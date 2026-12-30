@@ -1,506 +1,473 @@
 """
-Analysis of the per-stimulus noise correlations and TF fits computed in 05c (analysis plan 6.1-6.3):
-example session (signal correlation and coupling product vs noise correlation, example pairs), and over
-all sessions: the hockey stick by response level and TF exponent, prediction of per-stimulus noise
-correlation and covariance from TF derivatives (DT) and input coupling (PC) per TF family, negative
-correlations by coupling sign, and within-pair regression of noise covariance on DT across stimuli.
+Per-stimulus noise correlations predicted from the cross-validated transfer-function (TF) fits of 05c (analysis
+plan 6.1-6.3; panels of Fig 4 and Fig S4). Model: u_i(k,t) = theta_i(k) + gamma_i*P_-i(t) + b_i, r_i = f_i(u_i) + noise,
+so Cov_ij(k) ~ gamma_i gamma_j f_i'(u_i(k)) f_j'(u_j(k)) Var(P|k).
+All predictions are cross-validated: every quantity in a prediction comes from one half of the trials (train), the
+noise correlation or covariance it is compared with from the other half (test); both directions are averaged.
+Controls: the product of the mean responses (covariance grows with the response, whatever the mechanism) and a
+purely multiplicative gain (coupling x response).
 """
 
 #%% ###################################################
 import os
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 from tqdm import tqdm
 from scipy import stats
-from scipy.stats import binned_statistic
-from sklearn.preprocessing import minmax_scale
+from scipy.stats import binned_statistic,zscore
 
 from sharedgain.utils.plot_lib import * #get all the fixed color schemes
-from sharedgain.utils.corr_lib import filter_sharednan
-from sharedgain.utils.tuning import mean_resp_gr
-from sharedgain.utils.params import params
+from sharedgain.utils.nonlin_lib import NL_CONFIGS
+from sharedgain.figlib import save_legend_stats
 from sharedgain.paths import pipeline_dir
 
 figdir      = pipeline_dir('05d_ana_NC_perstim_prediction','out')
 resultdir   = pipeline_dir('05c_run_NC_perstim_prediction','store') #output of 05c_run_NC_perstim_prediction.py
 
-#%% Load the example session (V1 neurons only, dataset A_2) and its per-stimulus noise correlations from 05c:
+#%% Parameters and data:
 example_session_id = 'LPE12223_2024_06_10'
-data        = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_A_2_V1only.npz'),allow_pickle=True)
-ses         = [s for s in data['sessions'] if s.session_id==example_session_id][0]
-
-resultfile  = os.path.join(resultdir,'NC_perstim_%s.npz' % ses.session_id)
-if not os.path.exists(resultfile):
-    raise FileNotFoundError('%s not found: run 05c_run_NC_perstim_prediction.py first' % resultfile)
-res         = np.load(resultfile,allow_pickle=True)
-assert np.array_equal(res['cell_id'],ses.celldata['cell_id'].to_numpy()), 'cells in 05c output do not match the session'
-
-oris                = res['oris']
-noris               = len(oris)
-NC_perstim          = res['NC_perstim']
-NC_avgperstim       = np.nanmean(NC_perstim,axis=2)
-sig_corr            = res['sig_corr']
-coupling_product    = res['coupling_product']
-delta_pref          = res['delta_pref']
-N                   = len(ses.celldata)
-
-#Mean response per orientation, min-max scaled per orientation across neurons, and the pairwise sum:
-resp_meanori        = res['resp_meanori']
-response_sum        = np.empty((N,N,noris))
-for iori in range(noris):
-    temp = minmax_scale(resp_meanori[:,iori])
-    response_sum[:,:,iori] = temp[:,np.newaxis] + temp[np.newaxis,:]
-    np.fill_diagonal(response_sum[:,:,iori],np.nan)
-
-#%% Distribution of the coupling product:
-fig,ax = plt.subplots(1,1,figsize=panel_figsize())
-sns.histplot(coupling_product.flatten(),bins=50,ax=ax)
-ax.set_xlabel('Product of population coupling')
-ax.set_ylabel('Count')
-sns.despine(fig=fig,top=True,right=True,offset=3)
-plt.tight_layout()
-
-#%% Stimulus-averaged noise correlation vs 1) signal correlation, 2) coupling product, 3) their product
-markersize  = 2
-markeralpha = 0.1
-idx_N       = np.random.choice(np.where(ses.celldata['gOSI']>0.4)[0],150,replace=False)
-
-def regplot_r2(ax,xdata,ydata,xlabel):
-    xdata,ydata = filter_sharednan(xdata,ydata)
-    sns.regplot(x=xdata,y=ydata,ax=ax,scatter_kws={'alpha': markeralpha, 's': markersize},line_kws={'color': 'red'})
-    ax.text(0.5, 0.95,'R2= %1.2f' % np.corrcoef(xdata,ydata)[0,1]**2,transform=ax.transAxes,
-            ha='center',va='top',fontsize=8,color='red')
-    ax.set_xlabel(xlabel)
-
-ydata       = NC_avgperstim[np.ix_(idx_N,idx_N)].flatten()
-xsig        = sig_corr[np.ix_(idx_N,idx_N)].flatten()
-xpc         = coupling_product[np.ix_(idx_N,idx_N)].flatten()
-xsigpc      = minmax_scale(minmax_scale(xsig,feature_range=(0,1))**0.5) * xpc
-
-fig,axes = plt.subplots(1,3,figsize=panel_figsize(3,1),sharey=True)
-regplot_r2(axes[0],xsig,ydata,'Signal corr')
-regplot_r2(axes[1],xpc,ydata,'PC product')
-regplot_r2(axes[2],xsigpc,ydata,'PC * signal corr')
-axes[0].set_ylabel('Noise correlation')
-sns.despine(fig=fig, top=True, right=True, offset=3,trim=False)
-plt.tight_layout()
-my_savefig(fig,figdir,'NCavg_vs_SC_PC_%s' % ses.session_id)
-
-#%% Per-stimulus noise correlation vs signal correlation, PC, PC*signal corr, response sum and PC*response sum
-markersize  = 1
-idx_N       = np.random.choice(np.where(ses.celldata['gOSI']>0.4)[0],50,replace=False)
-idx_3d      = np.ix_(idx_N,idx_N,np.arange(noris))
-
-ydata       = NC_perstim[idx_3d].flatten()
-xsig        = np.repeat(sig_corr[np.ix_(idx_N,idx_N)][:,:,np.newaxis],noris,axis=2).flatten()
-xpc         = np.repeat(coupling_product[np.ix_(idx_N,idx_N)][:,:,np.newaxis],noris,axis=2).flatten()
-xsigpc      = minmax_scale(minmax_scale(xsig,feature_range=(0,1))) * xpc
-xresp       = response_sum[idx_3d].flatten()
-temp        = response_sum[idx_3d].copy()
-temp       -= np.nanmin(temp,axis=2,keepdims=True)
-temp       /= np.nanmax(temp,axis=2,keepdims=True)
-xpcresp     = (coupling_product[np.ix_(idx_N,idx_N)][:,:,np.newaxis] * temp).flatten()
-
-fig,axes = plt.subplots(1,5,figsize=panel_figsize(5,1),sharey=True)
-regplot_r2(axes[0],xsig,ydata,'Signal corr')
-regplot_r2(axes[1],xpc,ydata,'PC product')
-regplot_r2(axes[2],xsigpc,ydata,'PC * signal corr')
-regplot_r2(axes[3],xresp,ydata,'Resp sum')
-regplot_r2(axes[4],xpcresp,ydata,'PC * resp sum')
-axes[0].set_ylabel('Noise correlation (per stim.)')
-sns.despine(fig=fig, top=True, right=True, offset=3,trim=False)
-plt.tight_layout()
-my_savefig(fig,figdir,'NCperstim_vs_SC_PC_resp_%s' % ses.session_id)
-
-#%% Example neuron pairs: tuning curves, single-trial and residual activity, per-orientation noise correlation
-ses.meanresp_orig,ses.respmat_res = mean_resp_gr(ses)
-
-def plot_noise_pair(ses,sourcecell,targetcell,noise_corr):
-    oris    = np.sort(ses.trialdata['Orientation'].unique())
-    pal     = np.tile(sns.color_palette('husl', int(len(oris)/2)),(2,1))
-
-    fig,axes = plt.subplots(1,6,figsize=panel_figsize(6,1))
-    for iN,N in enumerate([sourcecell,targetcell]):
-        ax = axes[iN]
-        ax.plot(oris,ses.meanresp_orig[N],c='k',linewidth=2)
-        for iori,ori in enumerate(oris):
-            idx_ori = np.where(ses.trialdata['Orientation']==ori)[0]
-            ax.scatter(ses.trialdata['Orientation'][idx_ori],ses.respmat[N,idx_ori],color=pal[iori],s=5,alpha=0.4)
-        ax.set_xlabel('Ori')
-        ax.set_ylabel('Deconvolved activity')
-        ax.set_ylim([0,my_ceil(np.nanpercentile(ses.respmat[N,:],99),-1)])
-        ax.set_yticks([0,ax.get_ylim()[1]])
-        ax.set_xticks(oris[::2],oris[::2].astype(int),rotation=45)
-
-    ax = axes[2]
-    for iori,ori in enumerate(oris):
-        idx_ori = np.where(ses.trialdata['Orientation']==ori)[0]
-        ax.scatter(ses.respmat[sourcecell,idx_ori],ses.respmat[targetcell,idx_ori],color=pal[iori],s=5,alpha=0.2)
-    ax_nticks(ax,3)
-    ax.set_xlabel('Neuron 1')
-    ax.set_ylabel('Neuron 2')
-    ax.set_title('Activity')
-
-    ax = axes[3]
-    for iori,ori in enumerate(oris):
-        idx_ori = np.where(ses.trialdata['Orientation']==ori)[0]
-        ax.scatter(ses.respmat_res[sourcecell,idx_ori],ses.respmat_res[targetcell,idx_ori],color=pal[iori],s=5,alpha=0.2)
-    ax_nticks(ax,3)
-    ax.set_xlabel('Residual neuron 1')
-    ax.set_ylabel('Residual neuron 2')
-    ax.set_title('Residual activity')
-    ax.text(0.5,0.6,'r= %1.2f' % noise_corr[sourcecell,targetcell],transform=ax.transAxes,ha='center',va='center',fontsize=8)
-
-    NC = np.empty(len(oris))
-    for iori,ori in enumerate(oris):
-        idx_ori = np.where(ses.trialdata['Orientation']==ori)[0]
-        NC[iori] = np.corrcoef(ses.respmat_res[sourcecell,idx_ori],ses.respmat_res[targetcell,idx_ori])[0,1]
-    ax = axes[4]
-    ax.plot(oris,NC,c='k',linewidth=2)
-    ax.set_xticks(oris[::2],oris[::2].astype(int),rotation=45)
-    ax.set_xlabel('Stimulus orientation')
-    ax.set_ylabel('Noise correlation')
-    ax.set_ylim([-0.2,1])
-    ax.axhline(0, color='k', lw=0.5, ls=':')
-
-    ax = axes[5]
-    resp_product = minmax_scale(ses.meanresp_orig[sourcecell,:]) * minmax_scale(ses.meanresp_orig[targetcell,:])
-    ax.scatter(resp_product,NC,c='k',s=8)
-    ax.set_xlabel('Tuning product')
-    ax.set_ylabel('Noise correlation')
-
-    sns.despine(fig=fig, top=True, right=True, offset=3,trim=False)
-    plt.tight_layout()
-    return fig
-
-prctile         = 75 #top quarter of tuned neurons (top 10% has no ortho-tuned pair with NC < -0.05 in V1-only data)
-idx_tuned       = ses.celldata['tuning_var'].to_numpy()>np.percentile(ses.celldata['tuning_var'],prctile)
-signal_filter   = np.outer(idx_tuned,idx_tuned)
-
-#%% Strongly tuned pair with similar preferred orientation and high noise correlation:
-sourcecells,targetcells = np.where(np.all((NC_avgperstim > 0.5,delta_pref == 0,signal_filter),axis=0))
-if len(sourcecells)>0:
-    ipair = np.random.choice(len(sourcecells))
-    fig = plot_noise_pair(ses,sourcecells[ipair],targetcells[ipair],NC_avgperstim)
-    my_savefig(fig, figdir, 'NC_example_isotuning_%s_cell%d_%d' % (ses.session_id,sourcecells[ipair],targetcells[ipair]))
-else:
-    print('No iso-tuned pair with noise correlation > 0.5')
-
-#%% Strongly tuned pair with orthogonal preferred orientation and negative noise correlation:
-sourcecells,targetcells = np.where(np.all((NC_avgperstim < -0.05,delta_pref == 90,signal_filter),axis=0))
-if len(sourcecells)>0:
-    ipair = np.random.choice(len(sourcecells))
-    fig = plot_noise_pair(ses,sourcecells[ipair],targetcells[ipair],NC_avgperstim)
-    my_savefig(fig, figdir, 'NC_example_orthotuning_%s_cell%d_%d' % (ses.session_id,sourcecells[ipair],targetcells[ipair]))
-else:
-    print('No ortho-tuned pair with noise correlation < -0.05')
-
-#%% #####################################################################################################
-# ALL SESSIONS: transfer-function based prediction of per-stimulus noise correlations
-# Model (analysis plan 0.1): u_i(k,t) = theta_i(k) + gamma_i*P_-i(t) + b_i,  r_i = f_i(u_i) + noise.
-# Linearised: Cov_ij(k) ~ gamma_i gamma_j f_i'(u_i(k)) f_j'(u_j(k)) Var(P|k), so
-#   NC_ij(k) ~ gamma_i gamma_j f_i'(k) f_j'(k) Var(P|k) / (sigma_i(k) sigma_j(k))
-# Predictors per pair and stimulus: PC = gamma_i*gamma_j (input coupling from the TF fit), DT = f_i'*f_j',
-# DT*PC, and the full normalised prediction. All fits from 05c, per TF family.
-# #######################################################################################################
-
-#%% Load all sessions from the 05c store:
-resultfiles = sorted([f for f in os.listdir(resultdir) if f.startswith('NC_perstim_') and f.endswith('.npz')])
-session_ids = [f[len('NC_perstim_'):-4] for f in resultfiles]
-nSes        = len(session_ids)
-print('%d sessions in %s' % (nSes,resultdir))
-
-res0        = np.load(os.path.join(resultdir,resultfiles[0]),allow_pickle=True)
-nl_names    = list(res0['nl_names'])
-nNL         = len(nl_names)
-clrs_nl     = sns.color_palette('tab10',nNL)
-max_pairs   = 200000    #random subsample of pairs per session for the pair x stimulus analyses
+main_tf     = 'Sigmoid'     #nonlinear TF of the main figure (all families in Fig S4)
+max_pairs   = 50000         #random subsample of pairs per session for the pair x stimulus analyses (200000 gives the same results)
+min_pairs   = 50            #minimum number of pairs per signal-correlation bin
+sc_binedges = np.arange(-1,1.01,0.1)
+sc_bins     = sc_binedges[:-1]+0.05
 rng         = np.random.default_rng(0)
+legend_rows = []            #(tag, key, value) for the figure legends
+def leg(key,value): legend_rows.append(('A2_V1',key,value))
+
+nl_names    = [c[0] for c in NL_CONFIGS]
+nl_funcs    = {c[0]:(c[1],c[2]) for c in NL_CONFIGS}
+nl_labels   = [n.replace(' (p=2)','') for n in nl_names]    #the exponent is a free parameter
+nNL         = len(nl_names)
+clrs_nl     = dict(zip(nl_names,['#0072B2','#56B4E9','#E69F00','#CC79A7','#7F7F7F','#D55E00']))
+
+data        = np.load(os.path.join(pipeline_dir('00a_create_datasets','store'),'dataset_A_2_V1only.npz'),allow_pickle=True)
+sessions    = data['sessions']
+nSes        = len(sessions)
+
+#%% Helper functions:
+def rotate_xticks(ax,fontsize=5):
+    """Rotate the x tick labels; call after sns.despine(offset=...), which resets the tick properties."""
+    plt.setp(ax.get_xticklabels(),rotation=45,ha='right',rotation_mode='anchor',fontsize=fontsize)
+
+def rowcorr(x,y):
+    xc,yc   = x-x.mean(axis=1,keepdims=True),y-y.mean(axis=1,keepdims=True)
+    with np.errstate(invalid='ignore',divide='ignore'):
+        return np.sum(xc*yc,axis=1)/np.sqrt(np.sum(xc**2,axis=1)*np.sum(yc**2,axis=1))
+
+def partialcorr(rxy,rxz,ryz):
+    """Partial correlation of x and y given z."""
+    with np.errstate(invalid='ignore',divide='ignore'):
+        return (rxy-rxz*ryz)/np.sqrt((1-rxz**2)*(1-ryz**2))
 
 def corr_finite(x,y):
-    ok = np.isfinite(x) & np.isfinite(y)
-    if np.sum(ok)<10 or np.std(x[ok])==0 or np.std(y[ok])==0:
-        return np.nan
+    ok      = np.isfinite(x) & np.isfinite(y)
     return np.corrcoef(x[ok],y[ok])[0,1]
 
-def session_pairs(res,max_pairs=max_pairs):
-    """Pair-level arrays (pairs x stimuli) for a random subsample of neuron pairs (upper triangle)."""
-    N           = len(res['cell_id'])
-    i,j         = np.triu_indices(N,k=1)
-    if len(i)>max_pairs:
-        sel     = rng.choice(len(i),max_pairs,replace=False)
-        i,j     = i[sel],j[sel]
-    nc          = res['NC_perstim'][i,j,:].astype(float)                #pairs x S
-    sd_z        = res['sd_z']
-    cov_z       = nc * sd_z[i] * sd_z[j]                                #noise covariance of z-scored responses
-    return dict(i=i,j=j,nc=nc,cov_z=cov_z,sig_corr=res['sig_corr'][i,j],
-                pc_out=res['coupling_product'][i,j])
+def prepare(ses):
+    """Responses, stimuli, population rate and the 05c fits of one session, all in the normalisation of 05c."""
+    file    = os.path.join(resultdir,'TFfits_cv_%s.npz' % ses.session_id)
+    if not os.path.exists(file):
+        raise FileNotFoundError('%s not found: run 05c_run_NC_perstim_prediction.py first' % file)
+    fit     = dict(np.load(file,allow_pickle=True))
+    assert np.array_equal(fit['cell_id'],ses.celldata['cell_id'].to_numpy().astype(str)), 'cells in 05c output do not match the session'
+    assert list(fit['nl_names'])==nl_names
+    sid     = np.searchsorted(fit['oris'],ses.trialdata['Orientation'].to_numpy())
+    P       = np.array(ses.popratemat,dtype=float)
+    miss    = fit['missing_poprate']
+    if np.any(miss):
+        rz      = zscore(ses.respmat,axis=1)
+        P[miss] = ((np.nansum(rz,axis=0)[None,:]-rz)/(len(rz)-1))[miss]
+    rmin,rmax = ses.respmat.min(axis=1,keepdims=True),ses.respmat.max(axis=1,keepdims=True)
+    R       = ((ses.respmat-rmin)/np.where(rmax>rmin,rmax-rmin,1)).astype(float)
+    return dict(R=R,P=P,sid=sid,fold=fit['fold'],oris=fit['oris'],S=len(fit['oris']),fit=fit,cd=ses.celldata)
 
-def tf_predictors(res,pairs,inl):
-    """Predictors of per-stimulus noise correlation / covariance for TF family inl (pairs x S)."""
-    i,j         = pairs['i'],pairs['j']
-    g           = res['tf_gamma'][:,inl]
-    fp          = res['tf_fprime'][:,inl,:]
-    PC          = np.repeat((g[i]*g[j])[:,None],fp.shape[1],axis=1)
-    DT          = fp[i]*fp[j]
-    sdP         = np.sqrt(res['varP'][i]*res['varP'][j])
-    cov_norm    = PC*DT*sdP                                             #predicted covariance (fit units)
-    full_corr   = cov_norm / (res['sd_norm'][i]*res['sd_norm'][j])      #predicted correlation
-    full_cov_z  = cov_norm / (res['sd_norm_total'][i]*res['sd_norm_total'][j])[:,None] #predicted covariance, z units
-    return dict(PC=PC,DT=DT,DTPC=PC*DT,Full=full_corr,Full_cov=full_cov_z)
+def stim_stats(X,sid,S):
+    """Mean and s.d. per neuron and stimulus."""
+    return (np.stack([X[:,sid==k].mean(axis=1) for k in range(S)],axis=1),
+            np.stack([X[:,sid==k].std(axis=1) for k in range(S)],axis=1))
 
-#%% Fraction of neurons best fit by each TF family (training R2):
-best_nl = []
-for f in resultfiles:
-    r2      = np.load(os.path.join(resultdir,f),allow_pickle=True)['tf_r2']
-    best_nl.append(np.nanargmax(np.where(np.isnan(r2),-np.inf,r2),axis=1))
-best_nl = np.concatenate(best_nl)
+def perstim_z(X,sid,k):
+    """Responses to stimulus k, z-scored per neuron: X @ X.T / ntrials is the noise correlation."""
+    x       = X[:,sid==k]
+    sd      = x.std(axis=1,keepdims=True)
+    return (x-x.mean(axis=1,keepdims=True))/np.where(sd>0,sd,np.nan)
+
+def train_params(d,fo):
+    """Everything a prediction needs, from the training half fo. Slopes are in z-scored response units."""
+    tr      = d['fold']==fo
+    R,P,sid,S = d['R'][:,tr],d['P'][:,tr],d['sid'][tr],d['S']
+    m,sd    = stim_stats(R,sid,S)
+    Pm,sdP  = stim_stats(P,sid,S)
+    sd_tot  = R.std(axis=1,keepdims=True)
+    #multiplicative gain per neuron: (r - rbar_k) = g * rbar_k * (P - Pbar_k)
+    x       = m[:,sid]*(P-Pm[:,sid])
+    g_mult  = np.sum(x*(R-m[:,sid]),axis=1)/np.sum(x**2,axis=1)
+    return dict(m=m,sd=sd,sdP=sdP,sd_tot=sd_tot,g_mult=g_mult,
+                gamma=d['fit']['tf_gamma'][:,fo],fprime=d['fit']['tf_fprime'][:,fo])
+
+#%% Loop over sessions: (1) noise vs signal correlation, data and TF predictions; (2) prediction of per-stimulus
+# noise covariance and correlation; (3) within-pair correlation across stimuli; (4) noise correlation by sign of gamma
+predictors  = ['PC','DT','Full']            #gamma*gamma, f'*f', and both
+controls    = ['Resp','CoupResp']           #response product, coupling x response (multiplicative gain)
+hockey      = np.full((nSes,1+nNL,len(sc_bins)),np.nan)             #data, then the prediction of each TF
+hockey_split = np.full((nSes,2,2,len(sc_bins)),np.nan)              #split by response / exponent x low, high
+r_pred      = np.full((2,nSes,nNL,len(predictors)),np.nan)          #covariance / correlation
+r_ctrl      = np.full((2,nSes,len(controls)),np.nan)
+rs_full     = np.full((nSes,nNL+len(controls)),np.nan)              #Spearman, covariance (robust to outliers)
+qbins       = 20
+binned      = np.full((nSes,nNL,qbins,2),np.nan)                    #mean predicted, observed correlation
+wp_names    = [n for n in nl_names if n!='Linear']                  #f' is constant for a linear TF
+r_wp        = np.full((nSes,len(wp_names),2),np.nan)                #median within-pair r: data, shuffled stimuli
+r_wp_resp   = np.full(nSes,np.nan)                                  #same for the response product
+r_wp_part   = np.full((nSes,2),np.nan)                              #partial r: f'f' | resp, resp | f'f' (main TF)
+wp_all      = {key:[] for key in ['tf','shuffle','resp']}
+signgroups  = ['+ +','+ –','– –']
+nc_sign     = np.full((nSes,3),np.nan)
+frac_neg    = np.full(nSes,np.nan)
+r2_test     = []
+n_wp        = 0
+ilin,imain  = nl_names.index('Linear'),nl_names.index(main_tf)
+
+for ises,ses in enumerate(tqdm(sessions,desc='Sessions')):
+    d           = prepare(ses)
+    R,P,sid,S   = d['R'],d['P'],d['sid'],d['S']
+    N           = len(R)
+    r2_test.append(np.mean(d['fit']['tf_r2_test'],axis=1))
+    iu          = np.triu_indices(N,k=1)
+    sel         = rng.choice(len(iu[0]),max_pairs,replace=False) if len(iu[0])>max_pairs else np.arange(len(iu[0]))
+    i,j         = iu[0][sel],iu[1][sel]
+
+    #--- (1) Noise correlation vs split-half signal correlation. Noise correlation of the residuals pooled over stimuli
+    # (as in 05e), i.e. stimulus-averaged covariance / pooled s.d.: a linear TF then predicts no tuning dependence. An
+    # average of per-stimulus correlations would divide by the s.d. at each stimulus, which itself depends on tuning.
+    m0,_        = stim_stats(R[:,d['fold']==0],sid[d['fold']==0],S)
+    m1,_        = stim_stats(R[:,d['fold']==1],sid[d['fold']==1],S)
+    sc          = np.corrcoef(m0,m1)[:N,N:]
+    sc          = 0.5*(sc+sc.T)
+    nc          = np.zeros((1+nNL,N,N),dtype=np.float32)
+    def pooled_corr(X,sid,sd_total=None):
+        """Correlation of the residuals pooled over stimuli. sd_total: measured s.d. of the residuals, for predictions:
+        the variance that P does not explain is private output noise."""
+        x           = X-stim_stats(X,sid,S)[0][:,sid]
+        sd          = x.std(axis=1)
+        if sd_total is not None:
+            sd          = np.maximum(sd,sd_total)
+        x           = x/np.where(sd>0,sd,np.nan)[:,None]
+        return (x@x.T/x.shape[1]).astype(np.float32)
+    nc[0]       = pooled_corr(R,sid)
+    for fo in range(2):     #fits of half fo, applied to the population rate of the other half
+        te          = d['fold']!=fo
+        ste,Pte     = sid[te],P[:,te]
+        sd_te       = (R[:,te]-stim_stats(R[:,te],ste,S)[0][:,ste]).std(axis=1)
+        for inl,name in enumerate(nl_names):
+            f,ns        = nl_funcs[name]
+            sh          = [d['fit']['tf_nlpar'][:,fo,inl,q][:,None] for q in range(ns)]
+            lam         = f(d['fit']['tf_v'][:,fo,inl][:,ste]+d['fit']['tf_gamma'][:,fo,inl][:,None]*Pte,*sh)
+            nc[1+inl]  += pooled_corr(np.clip(lam,-1,1),ste,sd_te)/2     #responses are normalised to a maximum of 1
+    x_sc        = sc[iu]
+    for im in range(1+nNL):
+        y           = nc[im][iu]
+        ok          = np.isfinite(x_sc) & np.isfinite(y)
+        c           = binned_statistic(x_sc[ok],y[ok],statistic='count',bins=sc_binedges)[0]
+        b           = binned_statistic(x_sc[ok],y[ok],statistic='mean',bins=sc_binedges)[0]
+        hockey[ises,im] = np.where(c>=min_pairs,b,np.nan)
+    p_exp       = np.mean(d['fit']['tf_nlpar'][:,:,nl_names.index('Power-law (p=2)'),0],axis=1)
+    resp_pref   = stim_stats(ses.respmat,sid,S)[0].max(axis=1)      #mean response at the preferred orientation
+    for isp,var in enumerate([resp_pref,p_exp]):
+        high        = var>=np.nanmedian(var)
+        for il,nf in enumerate([~high,high]):
+            ok          = nf[iu[0]] & nf[iu[1]] & np.isfinite(x_sc) & np.isfinite(nc[0][iu])
+            c           = binned_statistic(x_sc[ok],nc[0][iu][ok],statistic='count',bins=sc_binedges)[0]
+            b           = binned_statistic(x_sc[ok],nc[0][iu][ok],statistic='mean',bins=sc_binedges)[0]
+            hockey_split[ises,isp,il] = np.where(c>=min_pairs,b,np.nan)
+    del nc
+
+    #--- (2-4) Per pair and stimulus, both folds:
+    acc         = []
+    for fo in range(2):
+        tp          = train_params(d,fo)
+        te          = d['fold']!=fo
+        sd_te       = stim_stats(R[:,te],sid[te],S)[1]
+        sdtot_te    = R[:,te].std(axis=1,keepdims=True)
+        nc_te       = np.empty((len(i),S))
+        for k in range(S):
+            z           = perstim_z(R[:,te],sid[te],k)
+            nc_te[:,k]  = np.einsum('ij,ij->i',z[i],z[j])/z.shape[1]
+        s_te        = sd_te/sdtot_te
+        cov_te      = nc_te*s_te[i]*s_te[j]             #noise covariance of z-scored responses
+        ratio       = tp['sd_tot']/np.where(tp['sd']>0,tp['sd'],np.nan)         #z-scored units -> correlation units
+        ratio       = ratio[i]*ratio[j]
+        ncf         = lambda a: a[i]*a[j]
+        resp        = ncf(tp['m']/tp['sd_tot'])
+        cresp       = ncf(tp['g_mult'][:,None]*tp['m']*tp['sdP']/tp['sd_tot'])
+        fo_r        = dict(pred=np.full((2,nNL,3),np.nan),ctrl=np.full((2,2),np.nan),rs=np.full(nNL+2,np.nan),
+                           binned=np.full((nNL,qbins,2),np.nan),wp=np.full((len(wp_names),2),np.nan))
+        for ic,x in enumerate([resp,cresp]):
+            fo_r['ctrl'][0,ic]  = corr_finite(x.ravel(),cov_te.ravel())
+            fo_r['ctrl'][1,ic]  = corr_finite((x*ratio).ravel(),nc_te.ravel())
+            fo_r['rs'][nNL+ic]  = stats.spearmanr(x.ravel(),cov_te.ravel(),nan_policy='omit')[0]
+        r_resp      = rowcorr(resp,cov_te)
+        for inl,name in enumerate(nl_names):
+            g,fp        = tp['gamma'][:,inl][:,None],tp['fprime'][:,inl]/tp['sd_tot']
+            PC,DT,full  = ncf(g*tp['sdP']),ncf(fp),ncf(g*fp*tp['sdP'])
+            for ip,x in enumerate([PC,DT,full]):
+                fo_r['pred'][0,inl,ip] = corr_finite(x.ravel(),cov_te.ravel())
+                fo_r['pred'][1,inl,ip] = corr_finite((x*ratio if ip else x).ravel(),nc_te.ravel())
+            fo_r['rs'][inl] = stats.spearmanr(full.ravel(),cov_te.ravel(),nan_policy='omit')[0]
+            x,y         = (full*ratio).ravel(),nc_te.ravel()
+            ok          = np.isfinite(x) & np.isfinite(y)
+            q           = np.clip(np.digitize(x[ok],np.percentile(x[ok],np.linspace(0,100,qbins+1)[1:-1])),0,qbins-1)
+            for iq in range(qbins):
+                if np.any(q==iq):
+                    fo_r['binned'][inl,iq] = np.median(x[ok][q==iq]),np.mean(y[ok][q==iq])
+            if name in wp_names:    #pairs with both gamma > 0 and a TF slope that varies across stimuli
+                keep        = (g[i,0]>0) & (g[j,0]>0) & np.all(np.isfinite(DT),axis=1) & np.all(np.isfinite(cov_te),axis=1) & (np.std(DT,axis=1)>1e-9)
+                x,y         = DT[keep],cov_te[keep]
+                r           = rowcorr(x,y)
+                rsh         = rowcorr(rng.permuted(x,axis=1),y)
+                fo_r['wp'][wp_names.index(name)] = np.nanmedian(r),np.nanmedian(rsh)
+                if name==main_tf:
+                    r_re        = r_resp[keep]
+                    r_xz        = rowcorr(x,resp[keep])
+                    fo_r['wp_resp'] = np.nanmedian(r_re)
+                    fo_r['part']    = np.nanmedian(partialcorr(r,r_re,r_xz)),np.nanmedian(partialcorr(r_re,r,r_xz))
+                    n_wp           += np.sum(keep)/2
+                    for key,v in zip(['tf','shuffle','resp'],[r,rsh,r_re]):
+                        wp_all[key].append(v[np.isfinite(v)].astype(np.float32))
+        g           = tp['gamma'][:,imain]
+        fo_r['neg'] = np.mean(g<0)
+        sg          = np.sign(g[i])+np.sign(g[j])
+        ncm         = np.nanmean(nc_te,axis=1)
+        fo_r['sign'] = np.array([np.nanmean(ncm[sg==s]) if np.sum(sg==s)>=30 else np.nan for s in [2,0,-2]])
+        acc.append(fo_r)
+    av          = lambda key: np.mean([a[key] for a in acc],axis=0)
+    r_pred[:,ises],r_ctrl[:,ises],rs_full[ises],binned[ises] = av('pred'),av('ctrl'),av('rs'),av('binned')
+    r_wp[ises],r_wp_resp[ises],r_wp_part[ises],nc_sign[ises],frac_neg[ises] = av('wp'),av('wp_resp'),av('part'),av('sign'),av('neg')
+
+#%% Print and collect statistics (sessions are the unit of all tests):
+def wil(a,b=None):
+    x           = a if b is None else a-b
+    return stats.wilcoxon(x[np.isfinite(x)])[1]
+ms          = lambda x: (np.nanmean(x),np.nanstd(x,ddof=1)/np.sqrt(np.sum(np.isfinite(x))))
+def leg_ms(key,x):
+    leg(key+'_mean',ms(x)[0]); leg(key+'_sem',ms(x)[1])
+leg('n_sessions',nSes); leg('n_neurons',sum(len(s.celldata) for s in sessions)); leg('n_animals',len(set(s.session_id.split('_')[0] for s in sessions)))
+leg('n_trials_min',min(s.respmat.shape[1] for s in sessions)); leg('n_trials_max',max(s.respmat.shape[1] for s in sessions)); leg('n_stim',S)
+r2_test     = np.concatenate(r2_test)
+best        = np.argmax(np.where(np.isfinite(r2_test),r2_test,-np.inf),axis=1)
+print('Held-out R2 (median) and % of neurons for which the TF is best:')
 for inl,name in enumerate(nl_names):
-    print('Best TF %s: %.1f%% of %d neurons' % (name,100*np.mean(best_nl==inl),len(best_nl)))
-
-#%% Hockey stick in the data (analysis plan 6.1.2): stimulus-averaged noise vs signal correlation,
-# split by response level (mean response at the preferred orientation, median split per session) and by
-# fitted power-law exponent (median split), pairs where both neurons are in the same half
-sc_binedges     = np.arange(-1,1.01,0.1)
-sc_bins         = sc_binedges[:-1]+0.05
-min_pairs       = 50
-inl_pow         = nl_names.index('Power-law (p=2)')
-hockey          = np.full((2,2,nSes,len(sc_bins)),np.nan) #split type x low/high x sessions x bins
-for ises,f in enumerate(tqdm(resultfiles,desc='Hockey stick')):
-    res         = np.load(os.path.join(resultdir,f),allow_pickle=True)
-    nc_avg      = np.nanmean(res['NC_perstim'],axis=2)
-    respref     = res['resp_meanori'].max(axis=1)
-    p_exp       = res['tf_nlpar'][:,inl_pow,0]
-    for isplit,var in enumerate([respref,p_exp]):
-        high    = var >= np.nanmedian(var)  #>= : many power-law exponents sit at the fit bound (p=4)
-        for il,nfilt in enumerate([~high,high]):
-            pairfilter  = np.outer(nfilt,nfilt) & np.isfinite(nc_avg) & np.isfinite(res['sig_corr'])
-            m = binned_statistic(res['sig_corr'][pairfilter],nc_avg[pairfilter],statistic='mean',bins=sc_binedges)[0]
-            c = binned_statistic(res['sig_corr'][pairfilter],nc_avg[pairfilter],statistic='count',bins=sc_binedges)[0]
-            m[c<min_pairs] = np.nan
-            hockey[isplit,il,ises] = m
-
-fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1),sharey=True)
-for isplit,(title,labels) in enumerate([('Response at pref. ori',['Low','High']),
-                                        ('Fitted power-law exponent',['Low p','High p'])]):
-    ax = axes[isplit]
-    handles = []
-    for il,clr in enumerate(['#56B4E9','#E69F00']):
-        handles.append(shaded_error(ax=ax,x=sc_bins,y=hockey[isplit,il],center='mean',error='sem',color=clr))
-    ax.set_title(title,fontsize=7)
-    ax.set_xlabel('Signal correlation')
-    ax.legend(handles,labels,frameon=False,fontsize=6)
-axes[0].set_ylabel('Noise correlation')
-sns.despine(fig=fig,top=True,right=True,offset=3)
-plt.tight_layout()
-my_savefig(fig,figdir,'NC_vs_SC_hockeystick_data_%dsessions' % nSes)
-
-#%% Core test (analysis plan 6.2.3-6.2.5, 6.2.7): correlation between each predictor and the observed
-# per-stimulus noise correlation (or covariance of z-scored responses), pooled over pairs x stimuli, per session
-predictors      = ['PC','DT','DTPC','Full']
-pred_labels     = ['PC','DT','DT·PC','Full']
-r_pred          = np.full((2,nSes,nNL,len(predictors)),np.nan)   #NC / cov x sessions x TF x predictor
-r_base          = np.full((2,nSes,2),np.nan)                     #baselines: signal corr, output coupling product
-binned_obs      = {}                                             #observed NC binned by predicted (Full)
-pred_quantiles  = np.linspace(0,100,21)
-for name in nl_names:
-    binned_obs[name] = np.full((nSes,len(pred_quantiles)-1,2),np.nan)
-
-for ises,f in enumerate(tqdm(resultfiles,desc='TF predictions')):
-    res     = np.load(os.path.join(resultdir,f),allow_pickle=True)
-    pairs   = session_pairs(res)
-    S       = pairs['nc'].shape[1]
-    for io,obs in enumerate([pairs['nc'],pairs['cov_z']]):
-        r_base[io,ises,0] = corr_finite(np.repeat(pairs['sig_corr'][:,None],S,axis=1).ravel(),obs.ravel())
-        r_base[io,ises,1] = corr_finite(np.repeat(pairs['pc_out'][:,None],S,axis=1).ravel(),obs.ravel())
+    print('  %-16s %.4f  %.1f%%' % (name,np.nanmedian(r2_test[:,inl]),100*np.mean(best==inl)))
+    leg('best_%s' % nl_labels[inl],np.mean(best==inl))
+for io,obs in enumerate(['covariance','correlation']):
+    print('Held-out per-stimulus noise %s, r with prediction (PC, DT, both):' % obs)
     for inl,name in enumerate(nl_names):
-        pr = tf_predictors(res,pairs,inl)
-        for ip,p in enumerate(predictors):
-            r_pred[0,ises,inl,ip] = corr_finite(pr[p].ravel(),pairs['nc'].ravel())
-            r_pred[1,ises,inl,ip] = corr_finite((pr['Full_cov'] if p=='Full' else pr[p]).ravel(),pairs['cov_z'].ravel())
-        x,y     = pr['Full'].ravel(),pairs['nc'].ravel()
-        ok      = np.isfinite(x) & np.isfinite(y)
-        if np.sum(ok)>1000:
-            edges = np.percentile(x[ok],pred_quantiles)
-            idx   = np.clip(np.digitize(x[ok],edges[1:-1]),0,len(edges)-2)
-            binned_obs[name][ises,:,0] = [np.mean(x[ok][idx==b]) for b in range(len(edges)-1)]
-            binned_obs[name][ises,:,1] = [np.mean(y[ok][idx==b]) for b in range(len(edges)-1)]
+        print('  %-16s %s' % (name,np.round(r_pred[io,:,inl].mean(axis=0),3)))
+    print('  response product %.3f, coupling x response %.3f' % tuple(r_ctrl[io].mean(axis=0)))
+    for lab,x in [('PC',r_pred[io,:,imain,0]),('DT',r_pred[io,:,imain,1]),('linear',r_pred[io,:,ilin,2]),('resp',r_ctrl[io,:,0]),('coupresp',r_ctrl[io,:,1])]:
+        print('    %s full vs %s: %.3f vs %.3f, p=%.2g, higher in %d/%d' % (main_tf,lab,r_pred[io,:,imain,2].mean(),x.mean(),wil(r_pred[io,:,imain,2],x),np.sum(r_pred[io,:,imain,2]>x),nSes))
+        leg_ms('%s_%s' % (obs,lab),x); leg('%s_full_vs_%s_p' % (obs,lab),wil(r_pred[io,:,imain,2],x))
+    leg_ms('%s_full' % obs,r_pred[io,:,imain,2])
+print('Spearman, covariance:',dict(zip(nl_names+controls,np.round(rs_full.mean(axis=0),3))))
+print('Within-pair r (held-out): '+', '.join('%s %.3f (shuffled %.3f)' % (n,*r_wp[:,q].mean(axis=0)) for q,n in enumerate(wp_names)))
+qm          = wp_names.index(main_tf)
+print('  response product %.3f; TF vs resp p=%.2g (higher in %d/%d); partial r: TF|resp %.3f (p=%.2g), resp|TF %.3f (p=%.2g)' % (
+      r_wp_resp.mean(),wil(r_wp[:,qm,0],r_wp_resp),np.sum(r_wp[:,qm,0]>r_wp_resp),nSes,r_wp_part[:,0].mean(),wil(r_wp_part[:,0]),r_wp_part[:,1].mean(),wil(r_wp_part[:,1])))
+leg_ms('wp_tf',r_wp[:,qm,0]); leg_ms('wp_shuffle',r_wp[:,qm,1]); leg_ms('wp_resp',r_wp_resp); leg_ms('wp_partial_tf',r_wp_part[:,0]); leg_ms('wp_partial_resp',r_wp_part[:,1])
+leg('wp_tf_vs_shuffle_p',wil(r_wp[:,qm,0],r_wp[:,qm,1])); leg('wp_tf_vs_resp_p',wil(r_wp[:,qm,0],r_wp_resp))
+leg('wp_partial_tf_p',wil(r_wp_part[:,0])); leg('wp_partial_resp_p',wil(r_wp_part[:,1])); leg('wp_n_pairs',n_wp)
+for q,s in enumerate(['pp','pm','mm']):
+    leg_ms('sign_%s' % s,nc_sign[:,q]); leg('sign_%s_n' % s,np.sum(np.isfinite(nc_sign[:,q]))); leg('sign_%s_p' % s,wil(nc_sign[np.isfinite(nc_sign[:,q]),q])); leg('sign_%s_nneg' % s,np.sum(nc_sign[:,q]<0))
+    print('gamma signs %s: mean NC %.4f +- %.4f, p=%.2g, negative in %d/%d' % (signgroups[q],*ms(nc_sign[:,q]),wil(nc_sign[np.isfinite(nc_sign[:,q]),q]),np.sum(nc_sign[:,q]<0),nSes))
+leg('frac_neg_gamma',np.nanmean(frac_neg)); print('Neurons with gamma < 0: %.1f%%' % (100*np.nanmean(frac_neg)))
+#Hockey stick: rise of NC from uncorrelated to similarly tuned pairs, data and TF predictions
+lo,hi       = np.abs(sc_bins)<0.11,sc_bins>0.6
+rise        = np.nanmean(hockey[:,:,hi],axis=2)-np.nanmean(hockey[:,:,lo],axis=2)
+for im,name in enumerate(['Data']+nl_labels):
+    ok          = np.isfinite(hockey[:,0]) & np.isfinite(hockey[:,im])
+    err         = np.array([np.sqrt(np.mean((hockey[s,im][ok[s]]-hockey[s,0][ok[s]])**2)) for s in range(nSes)])
+    print('Hockey stick %-9s NC(SC>0.6)-NC(SC~0) = %.4f +- %.4f, p=%.2g; rmse to data %.4f' % (name,*ms(rise[:,im]),wil(rise[:,im]),err.mean()))
+    leg_ms('rise_%s' % name,rise[:,im]); leg('rise_%s_p' % name,wil(rise[:,im]))
+leg('rise_n',np.sum(np.isfinite(rise[:,0]))); leg('rise_tf_vs_linear_p',wil(rise[:,1+imain],rise[:,1+ilin]))
+save_legend_stats(legend_rows,os.path.join(figdir,'legend_stats.csv'))
 
-for io,obsname in enumerate(['noise correlation','noise covariance (z-scored)']):
-    print('Correlation with per-stimulus %s (mean over %d sessions):' % (obsname,nSes))
-    print('  baselines: signal corr %.3f, output coupling product %.3f' % tuple(np.nanmean(r_base[io],axis=0)))
-    for inl,name in enumerate(nl_names):
-        print('  %-16s' % name + '  '.join(['%s %.3f' % (pl,np.nanmean(r_pred[io,:,inl,ip])) for ip,pl in enumerate(pred_labels)]))
-#Does the product outperform each factor? (best non-linear family by Full prediction)
-inl_best = np.nanargmax(np.nanmean(r_pred[0,:,:,3],axis=0))
-for ip in [0,1]:
-    ok = np.isfinite(r_pred[0,:,inl_best,2]) & np.isfinite(r_pred[0,:,inl_best,ip])
-    print('%s: DT*PC vs %s, Wilcoxon p=%.2g (n=%d sessions)' % (nl_names[inl_best],predictors[ip],
-          stats.wilcoxon(r_pred[0,ok,inl_best,2],r_pred[0,ok,inl_best,ip])[1],np.sum(ok)))
-for name in ['Sigmoid','Power-law (p=2)','Exp']:
-    a,b = r_pred[0,:,nl_names.index(name),3],r_pred[0,:,nl_names.index('Linear'),3]
-    print('Full prediction %s vs Linear: Wilcoxon p=%.2g' % (name,stats.wilcoxon(a,b)[1]))
-a,b = r_pred[0,:,nl_names.index('Sigmoid'),3],r_pred[0,:,nl_names.index('Power-law (p=2)'),3]
-print('Full prediction Sigmoid (%.3f) vs Power law (%.3f): Wilcoxon p=%.2g' % (np.mean(a),np.mean(b),stats.wilcoxon(a,b)[1]))
-
-#%% Figure: prediction performance per TF family and predictor, and observed vs predicted
-fig,axes = plt.subplots(1,3,figsize=panel_figsize(3,1),gridspec_kw={'width_ratios':[1.3,1.3,1]})
-width = 0.8/len(predictors)
-clrs_pred = ['#0072B2','#009E73','#E69F00','#D55E00']
-for io,(ax,title) in enumerate(zip(axes[:2],['Per-stimulus noise correlation','Per-stimulus noise covariance (z)'])):
-    for ip,pl in enumerate(pred_labels):
-        x = np.arange(nNL) + (ip-(len(predictors)-1)/2)*width
-        ax.bar(x,np.nanmean(r_pred[io,:,:,ip],axis=0),width=width,color=clrs_pred[ip],label=pl)
-        ax.errorbar(x,np.nanmean(r_pred[io,:,:,ip],axis=0),yerr=np.nanstd(r_pred[io,:,:,ip],axis=0)/np.sqrt(nSes),
-                    fmt='none',color='k',lw=0.5)
-    ax.axhline(np.nanmean(r_base[io,:,0]),color='grey',ls='--',lw=0.75,label='Signal corr.')
-    ax.axhline(np.nanmean(r_base[io,:,1]),color='k',ls=':',lw=0.75,label='Output coupling')
-    ax.set_xticks(np.arange(nNL))
-    ax.set_xticklabels(nl_names,rotation=45,ha='right',fontsize=6)
-    ax.set_ylabel('Correlation with observed')
-    ax.set_title(title,fontsize=7)
-axes[0].legend(frameon=False,fontsize=5,ncol=2)
-ax = axes[2]
-for name in ['Linear','Power-law (p=2)','Exp','Sigmoid']:
-    inl = nl_names.index(name)
-    x,y = np.nanmean(binned_obs[name][:,:,0],axis=0),np.nanmean(binned_obs[name][:,:,1],axis=0)
-    ax.plot(x/np.nanmax(np.abs(x)),y,'o-',ms=2,lw=1,color=clrs_nl[inl],label=name)
-ax.set_xlabel('Predicted NC (norm., quantile bins)')
-ax.set_ylabel('Observed noise correlation')
-ax.legend(frameon=False,fontsize=6)
-sns.despine(fig=fig,top=True,right=True,offset=3)
-plt.tight_layout()
-my_savefig(fig,figdir,'NCperstim_TFprediction_%dsessions' % nSes)
-
-#%% Negative noise correlations (analysis plan 6.2.6): since f' >= 0, negative correlations should only
-# arise for pairs with gamma_i*gamma_j < 0. Fraction of significantly negative per-stimulus noise correlations
-# (r < -2/sqrt(trials per stimulus)) by sign of the input coupling product.
-inl_sign    = inl_best
-signgroups  = ['Both +','Mixed','Both -']
-frac_neg    = np.full((nSes,len(signgroups)),np.nan)
-mean_nc     = np.full((nSes,len(signgroups)),np.nan)
-frac_neg_gamma = np.full(nSes,np.nan)
-ntrials_ses = {s.session_id:s.trialdata['Orientation'].value_counts().min() for s in data['sessions']}
-for ises,f in enumerate(resultfiles):
-    res     = np.load(os.path.join(resultdir,f),allow_pickle=True)
-    pairs   = session_pairs(res)
-    ntrials = ntrials_ses[session_ids[ises]]
-    g       = res['tf_gamma'][:,inl_sign]
-    frac_neg_gamma[ises] = np.mean(g<0)
-    sgn     = np.sign(g[pairs['i']]) + np.sign(g[pairs['j']])
-    for ig,filt in enumerate([sgn==2,sgn==0,sgn==-2]):
-        x = pairs['nc'][filt].ravel()
-        x = x[np.isfinite(x)]
-        if len(x)>100:
-            frac_neg[ises,ig] = np.mean(x < -2/np.sqrt(ntrials))
-            mean_nc[ises,ig]  = np.mean(x)
-print('Neurons with negative input coupling (%s fit): %.1f%% (mean over sessions)' % (nl_names[inl_sign],100*np.nanmean(frac_neg_gamma)))
-for ig,gl in enumerate(signgroups):
-    print('%s: fraction significantly negative NC %.3f +- %.3f, mean NC %.4f (n=%d sessions)' % (gl,np.nanmean(frac_neg[:,ig]),
-          np.nanstd(frac_neg[:,ig])/np.sqrt(np.sum(~np.isnan(frac_neg[:,ig]))),np.nanmean(mean_nc[:,ig]),np.sum(~np.isnan(frac_neg[:,ig]))))
-ok = ~np.isnan(frac_neg[:,0]) & ~np.isnan(frac_neg[:,1])
-print('Mixed vs both +: Wilcoxon p=%.2g' % stats.wilcoxon(frac_neg[ok,1],frac_neg[ok,0])[1])
-
+#%% Fig 4d: noise vs signal correlation, data and the predictions of a linear and the nonlinear TF
 fig,ax = plt.subplots(1,1,figsize=panel_figsize())
-for ig in range(len(signgroups)):
-    vals = frac_neg[:,ig]
-    ax.scatter(np.full(nSes,ig)+rng.uniform(-0.1,0.1,nSes),vals,s=5,color='grey')
-    ax.errorbar(ig,np.nanmean(vals),yerr=np.nanstd(vals)/np.sqrt(np.sum(~np.isnan(vals))),color='k',marker='o',ms=3)
-ax.set_xticks(range(len(signgroups)))
-ax.set_xticklabels([r'$\gamma_i\gamma_j$: ' + s for s in signgroups],rotation=30,ha='right',fontsize=6)
-ax.set_ylabel('Fraction sign. negative NC')
+h = [shaded_error(ax=ax,x=sc_bins,y=hockey[:,0],center='mean',error='sem',color='k',linewidth=1)]
+for name in ['Linear',main_tf]:
+    h.append(shaded_error(ax=ax,x=sc_bins,y=hockey[:,1+nl_names.index(name)],center='mean',error='sem',color=clrs_nl[name],linewidth=1))
+ax.set_xlabel('Signal correlation'); ax.set_ylabel('Noise correlation'); ax.set_ylim(bottom=0)
+ax.legend(h,['Data','Linear TF','%s TF' % main_tf],loc='upper left')
 sns.despine(fig=fig,top=True,right=True,offset=3)
 plt.tight_layout()
-my_savefig(fig,figdir,'NCperstim_negative_by_couplingsign_%dsessions' % nSes)
+my_savefig(fig,figdir,'Hockeystick_data_vs_TF')
 
-#%% Within-pair regression across stimuli (analysis plan 6.3): for a fixed pair gamma_i*gamma_j is constant,
-# so only the TF-derivative term varies across stimuli. Per pair, correlation (across the 16 stimuli) between
-# the noise covariance of z-scored responses and DT_ij(k) = f_i'(k) f_j'(k); pairs with both gamma > 0 and
-# varying DT. Null: same with the stimulus labels of DT permuted within each pair.
-families_wp = ['Power-law (p=2)','Exp','Sigmoid','Softplus']
-r_within    = np.full((nSes,len(families_wp),2),np.nan)    #median within-pair r: data, shuffled
-r_within_all = {name:[] for name in families_wp}
-def rowcorr(x,y):
-    xc,yc = x-x.mean(axis=1,keepdims=True),y-y.mean(axis=1,keepdims=True)
-    return np.sum(xc*yc,axis=1)/np.sqrt(np.sum(xc**2,axis=1)*np.sum(yc**2,axis=1))
-for ises,f in enumerate(tqdm(resultfiles,desc='Within-pair regression')):
-    res     = np.load(os.path.join(resultdir,f),allow_pickle=True)
-    pairs   = session_pairs(res)
-    for ifam,name in enumerate(families_wp):
-        inl     = nl_names.index(name)
-        g       = res['tf_gamma'][:,inl]
-        DT      = tf_predictors(res,pairs,inl)['DT']
-        keep    = (g[pairs['i']]>0) & (g[pairs['j']]>0) & np.all(np.isfinite(DT),axis=1) & \
-                  np.all(np.isfinite(pairs['cov_z']),axis=1) & (np.std(DT,axis=1)>0)
-        if np.sum(keep)<100: continue
-        y,x     = pairs['cov_z'][keep],DT[keep]
-        r       = rowcorr(x,y)
-        xs      = np.take_along_axis(x,rng.permuted(np.tile(np.arange(x.shape[1]),(x.shape[0],1)),axis=1),axis=1)
-        r_within[ises,ifam] = [np.nanmedian(r),np.nanmedian(rowcorr(xs,y))]
-        r_within_all[name].append(r)
-for ifam,name in enumerate(families_wp):
-    ok = ~np.isnan(r_within[:,ifam,0])
-    print('%s: median within-pair r = %.3f (shuffled %.3f), data vs shuffled Wilcoxon p=%.2g (n=%d sessions)' % (
-          name,np.nanmean(r_within[:,ifam,0]),np.nanmean(r_within[:,ifam,1]),
-          stats.wilcoxon(r_within[ok,ifam,0],r_within[ok,ifam,1])[1],np.sum(ok)))
+#%% Fig S4c: predictions of all TF families
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
+ax.plot(sc_bins,np.nanmean(hockey[:,0],axis=0),color='k',lw=1.5,label='Data')
+for inl,name in enumerate(nl_names):
+    ax.plot(sc_bins,np.nanmean(hockey[:,1+inl],axis=0),color=clrs_nl[name],lw=0.75,label=nl_labels[inl])
+ax.set_xlabel('Signal correlation'); ax.set_ylabel('Noise correlation'); ax.set_ylim(bottom=0)
+ax.legend(loc='upper left',ncol=2,fontsize=4.5,handlelength=1,columnspacing=0.8)
+sns.despine(fig=fig,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'Hockeystick_all_TFs')
 
-fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1),gridspec_kw={'width_ratios':[1.3,1]})
-ax = axes[0]
-for ifam,name in enumerate(families_wp):
-    r = np.concatenate(r_within_all[name]) if len(r_within_all[name]) else np.array([])
-    ax.hist(r,bins=np.linspace(-1,1,41),histtype='step',density=True,color=clrs_nl[nl_names.index(name)],label=name)
-ax.axvline(0,color='k',ls=':',lw=0.5)
-ax.set_xlabel(r"Within-pair r(cov$_{ij}$(k), DT$_{ij}$(k))")
-ax.set_ylabel('Density')
-ax.legend(frameon=False,fontsize=6)
-ax = axes[1]
-for ifam,name in enumerate(families_wp):
-    for isd,mk in enumerate(['o','x']):
-        ax.scatter(np.full(nSes,ifam)+[-0.15,0.15][isd],r_within[:,ifam,isd],s=6,marker=mk,
-                   color=clrs_nl[nl_names.index(name)] if isd==0 else 'grey')
+#%% Fig S4d: data by response level and by fitted power-law exponent
+fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1),sharey=True)
+for isp,(title,labels) in enumerate([('Response at pref. ori.',['Low','High']),('Fitted power-law exponent',['Low','High'])]):
+    ax = axes[isp]
+    h = [shaded_error(ax=ax,x=sc_bins,y=hockey_split[:,isp,il],center='mean',error='sem',color=c) for il,c in enumerate(['#56B4E9','#E69F00'])]
+    ax.set_title(title,fontsize=6); ax.set_xlabel('Signal correlation'); ax.legend(h,labels,loc='upper left')
+axes[0].set_ylabel('Noise correlation'); axes[0].set_ylim(bottom=0)
+sns.despine(fig=fig,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'Hockeystick_by_response_exponent')
+
+#%% Fig 4f: prediction of held-out per-stimulus noise covariance, one dot per session
+cols = [(r"Coupling",r_pred[0,:,imain,0],'grey'),(r"TF slope",r_pred[0,:,imain,1],'grey'),
+        ('Response',r_ctrl[0,:,0],'grey'),('Linear TF',r_pred[0,:,ilin,2],clrs_nl['Linear']),
+        ('Coupling × response',r_ctrl[0,:,1],'#009E73'),('Coupling × TF slope',r_pred[0,:,imain,2],clrs_nl[main_tf])]
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
+ax.plot(range(len(cols)),np.stack([c[1] for c in cols]),color='0.8',lw=0.3,zorder=0)
+for q,(lab,x,c) in enumerate(cols):
+    ax.scatter(np.full(nSes,q),x,s=3,color=c,alpha=0.6,lw=0)
+    ax.errorbar(q,ms(x)[0],yerr=ms(x)[1],color='k',marker='_',ms=7,lw=1)
 ax.axhline(0,color='k',ls=':',lw=0.5)
-ax.set_xticks(range(len(families_wp)))
-ax.set_xticklabels(families_wp,rotation=45,ha='right',fontsize=6)
-ax.set_ylabel('Median within-pair r\n(o data, x shuffled)')
+ax.set_xticks(range(len(cols))); ax.set_xticklabels([c[0] for c in cols],fontsize=5)
+ax.set_ylabel('Held-out noise covariance,\ncorrelation with prediction')
+sns.despine(fig=fig,top=True,right=True,offset=3)
+rotate_xticks(ax)
+plt.tight_layout()
+my_savefig(fig,figdir,'NCperstim_prediction_cv')
+
+#%% Fig S4e: all TF families and predictors, covariance and correlation
+fig,axes = plt.subplots(1,2,figsize=panel_figsize(2,1))
+for io,(ax,title) in enumerate(zip(axes,['Noise covariance','Noise correlation'])):
+    for ip,(lab,c) in enumerate(zip(['Coupling','TF slope','Both'],['#56B4E9','#7F7F7F','#D55E00'])):
+        y = r_pred[io,:,:,ip]
+        ax.bar(np.arange(nNL)+(ip-1)*0.27,y.mean(axis=0),width=0.27,color=c,label=lab,yerr=y.std(axis=0,ddof=1)/np.sqrt(nSes),error_kw=dict(lw=0.5))
+    ax.axhline(r_ctrl[io,:,0].mean(),color='k',ls=':',lw=0.75,label='Response')
+    ax.axhline(r_ctrl[io,:,1].mean(),color='#009E73',ls='--',lw=0.75,label='Coupling × response')
+    ax.set_xticks(range(nNL)); ax.set_xticklabels(nl_labels,rotation=45,ha='right'); ax.set_title(title,fontsize=6)
+axes[0].set_ylabel('Correlation with\nheld-out data')
+axes[0].set_ylim(top=axes[0].get_ylim()[1]*1.6)
+axes[0].legend(ncol=2,fontsize=4.5,loc='upper left',columnspacing=0.8,handlelength=1.2)
+sns.despine(fig=fig,top=True,right=True,offset=3)
+for ax in axes: rotate_xticks(ax)
+plt.tight_layout()
+my_savefig(fig,figdir,'NCperstim_prediction_cv_allTF')
+
+#%% Fig S4f: observed vs predicted noise correlation (held-out), absolute units
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
+for name in ['Linear','Power-law (p=2)','Softplus','Sigmoid']:
+    b = np.nanmean(binned[:,nl_names.index(name)],axis=0)
+    ax.plot(b[:,0],b[:,1],'o-',ms=1.5,lw=0.75,color=clrs_nl[name],label=nl_labels[nl_names.index(name)])
+lim = [np.nanmin(np.nanmean(binned,axis=0)[...,1])-0.01,np.nanmax(np.nanmean(binned,axis=0)[...,1])+0.02]
+ax.plot(lim,lim,color='k',ls='--',lw=0.5)
+ax.set_xlim(lim[0],2*lim[1])     #the highest bins of the linear TF fall outside
+ax.set_xlabel('Predicted noise correlation'); ax.set_ylabel('Observed (held-out)'); ax.legend(loc='lower right')
 sns.despine(fig=fig,top=True,right=True,offset=3)
 plt.tight_layout()
-my_savefig(fig,figdir,'NCperstim_withinpair_DT_%dsessions' % nSes)
+my_savefig(fig,figdir,'NCperstim_observed_vs_predicted_cv')
 
-#%% Example pairs (example session): noise covariance across stimuli vs sigmoid DT, for pairs where DT peaks
-# at an orientation that is neither neuron's preferred orientation (saturation at the preferred stimulus)
-inl         = nl_names.index('Sigmoid')
-res_ex      = np.load(resultfile,allow_pickle=True)
-N_ex        = len(res_ex['cell_id'])
-g_ex        = res_ex['tf_gamma'][:,inl]
-fp_ex       = res_ex['tf_fprime'][:,inl,:]
-pref_k      = np.argmax(res_ex['resp_meanori'],axis=1)
-cand        = np.where((g_ex>0) & (res_ex['tuning_var']>np.percentile(res_ex['tuning_var'],75)))[0]
-i,j         = np.meshgrid(cand,cand,indexing='ij')
-i,j         = i[i<j],j[i<j]
-DT_ex       = fp_ex[i]*fp_ex[j]
-cov_ex      = res_ex['NC_perstim'][i,j,:]*res_ex['sd_z'][i]*res_ex['sd_z'][j]
-kpeak       = np.argmax(DT_ex,axis=1)
-r_ex        = rowcorr(DT_ex,cov_ex)
-intermediate = (kpeak!=pref_k[i]) & (kpeak!=pref_k[j]) & (pref_k[i]==pref_k[j]) & np.isfinite(r_ex)
-order       = np.argsort(-np.where(intermediate,r_ex,-np.inf))[:3]
-if np.sum(intermediate)>0:
+#%% Fig 4g: within a pair, covariance across stimuli vs the product of TF slopes, response-product control, shuffle
+fig,axes = plt.subplots(1,2,figsize=panel_figsize(),gridspec_kw={'width_ratios':[1.2,1]})
+specs = [('tf','TF slope',clrs_nl[main_tf],r_wp[:,qm,0]),('resp','Response','#009E73',r_wp_resp),('shuffle','Shuffled','grey',r_wp[:,qm,1])]
+for key,lab,c,_ in specs:
+    axes[0].hist(np.concatenate(wp_all[key]),bins=np.linspace(-1,1,41),histtype='step',density=True,color=c,lw=0.75)
+axes[0].axvline(0,color='k',ls=':',lw=0.5); axes[0].set_xlabel('Within-pair r'); axes[0].set_ylabel('Density'); axes[0].set_xticks([-1,0,1])
+axes[1].plot(range(3),np.stack([s[3] for s in specs]),color='0.8',lw=0.3,zorder=0)
+for q,(_,lab,c,x) in enumerate(specs):
+    axes[1].scatter(np.full(nSes,q),x,s=3,color=c,alpha=0.6,lw=0)
+    axes[1].errorbar(q,ms(x)[0],yerr=ms(x)[1],color='k',marker='_',ms=6,lw=1)
+axes[1].axhline(0,color='k',ls=':',lw=0.5); axes[1].set_ylabel('Median r per session')
+axes[1].set_xticks(range(3)); axes[1].set_xticklabels([s[1] for s in specs],rotation=45,ha='right',fontsize=5)
+sns.despine(fig=fig,top=True,right=True,offset=3)
+for t,s in zip(axes[1].get_xticklabels(),specs): t.set_color(s[2])
+rotate_xticks(axes[1])
+plt.tight_layout()
+my_savefig(fig,figdir,'NCperstim_withinpair_cv')
+
+#%% Fig S4g: noise correlation by the sign of the two input couplings
+fig,ax = plt.subplots(1,1,figsize=panel_figsize())
+for q in range(3):
+    ax.scatter(np.full(nSes,q)+rng.uniform(-0.1,0.1,nSes),nc_sign[:,q],s=4,color='grey',alpha=0.6,lw=0)
+    ax.errorbar(q,ms(nc_sign[:,q])[0],yerr=ms(nc_sign[:,q])[1],color='k',marker='o',ms=3,lw=1)
+ax.axhline(0,color='k',ls=':',lw=0.5)
+ax.set_xticks(range(3)); ax.set_xticklabels(signgroups); ax.set_xlabel(r'Sign of $\gamma_i$, $\gamma_j$'); ax.set_ylabel('Noise correlation (held-out)')
+sns.despine(fig=fig,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'NC_by_couplingsign_cv')
+
+#%% Example pairs (example session). Covariance from all trials, TF slopes: mean of the two half fits.
+ses         = [s for s in sessions if s.session_id==example_session_id][0]
+d           = prepare(ses)
+R,sid,S,oris = d['R'],d['sid'],d['S'],d['oris']
+m,sd        = stim_stats(R,sid,S)
+g           = d['fit']['tf_gamma'][:,:,imain]
+fp          = d['fit']['tf_fprime'][:,:,imain].mean(axis=1)
+pref        = np.argmax(m,axis=1)
+tv,pc       = ses.celldata['tuning_var'].to_numpy(),ses.celldata['pop_coupling'].to_numpy()
+cand        = np.where((tv>np.percentile(tv,75)) & (pc>np.percentile(pc,200/3)) & np.all(g>0,axis=1))[0]
+ii,jj       = np.meshgrid(cand,cand,indexing='ij'); ii,jj = ii[ii<jj],jj[ii<jj]
+dori        = np.abs(np.mod(oris[pref[ii]]-oris[pref[jj]]+90,180)-90)
+NCk         = np.empty((len(ii),S))
+for k in range(S):
+    z           = perstim_z(R,sid,k)
+    NCk[:,k]    = np.einsum('ij,ij->i',z[ii],z[jj])/z.shape[1]
+sdz         = sd/R.std(axis=1,keepdims=True)
+cov         = NCk*sdz[ii]*sdz[jj]
+DT          = fp[ii]*fp[jj]
+r_ex        = rowcorr(DT,cov)
+
+def pick(sel,q,by):
+    """Example pair at the q-th percentile of `by` among the selected pairs (not the best pair)."""
+    idx         = np.where(sel)[0]
+    return idx[np.argsort(by[idx])[int(q/100*(len(idx)-1))]]
+ncm         = NCk.mean(axis=1)
+ex_co       = pick((dori==0) & np.isfinite(r_ex),75,r_ex)
+ex_orth     = pick((dori==90) & np.isfinite(r_ex),50,ncm)
+print('Example pairs: co-tuned %d,%d (r=%.2f, NC %.2f), orthogonal %d,%d (NC %.2f); %d co-tuned candidates, r median %.2f' % (
+      ii[ex_co],jj[ex_co],r_ex[ex_co],ncm[ex_co],ii[ex_orth],jj[ex_orth],ncm[ex_orth],np.sum(dori==0),np.nanmedian(r_ex[dori==0])))
+leg('ex_r',r_ex[ex_co]); leg('ex_nc_co',ncm[ex_co]); leg('ex_nc_orth',ncm[ex_orth])
+save_legend_stats(legend_rows,os.path.join(figdir,'legend_stats.csv'))
+
+#%% Fig 4e: co-tuned pair, covariance per orientation with the product of TF slopes (top) and tuning curves (bottom)
+fig,axes = plt.subplots(2,1,figsize=panel_figsize(),sharex=True,gridspec_kw={'height_ratios':[1.6,1]})
+ax = axes[0]
+ax.plot(oris,cov[ex_co],'k-o',ms=1.5,lw=0.75,label='Noise cov. (data)')
+b = np.polyfit(DT[ex_co],cov[ex_co],1)
+ax.plot(oris,np.polyval(b,DT[ex_co]),color=clrs_nl[main_tf],lw=1,label=r"$f'_i f'_j$ (scaled)")
+ax.set_ylabel('Noise cov. (z)'); ax.set_ylim(top=ax.get_ylim()[1]*1.45); ax.legend(loc='upper center',ncol=2,fontsize=4.5,handlelength=1.2)
+for n,ls in [(ii[ex_co],'-'),(jj[ex_co],'--')]:
+    axes[1].plot(oris,m[n]/m[n].max(),color='grey',ls=ls,lw=0.75)
+axes[1].set_ylabel('Response\n(norm.)'); axes[1].set_ylim(bottom=0); axes[1].set_xlabel('Direction (deg)'); axes[1].set_xticks([0,90,180,270])
+sns.despine(fig=fig,top=True,right=True,offset=3)
+plt.tight_layout()
+my_savefig(fig,figdir,'Example_pair_cov_vs_TFslope')
+
+#%% Fig S4a,b: example pairs in detail
+pal = np.tile(sns.color_palette('husl',S//2),(2,1))
+for lab,ex in [('cotuned',ex_co),('orthogonal',ex_orth)]:
+    a,b = ii[ex],jj[ex]
     fig,axes = plt.subplots(1,3,figsize=panel_figsize(3,1))
-    for ax,ip in zip(axes,order):
-        a,b = i[ip],j[ip]
-        ax.plot(oris,cov_ex[ip],'k-o',ms=2,lw=1,label='Noise cov.')
-        ax2 = ax.twinx()
-        ax2.plot(oris,DT_ex[ip],color=clrs_nl[inl],lw=1,label="f'f' (sigmoid)")
-        for n,ls in [(a,'--'),(b,':')]:
-            tc = res_ex['resp_meanori'][n]
-            ax2.plot(oris,tc/tc.max()*DT_ex[ip].max(),color='grey',ls=ls,lw=0.75)
-        ax.set_title('cells %d,%d: r=%.2f' % (a,b,r_ex[ip]),fontsize=6)
-        ax.set_xticks(oris[::4])
-        ax.set_xlabel('Orientation (deg)')
-    axes[0].set_ylabel('Noise covariance (z)')
-    ax2.set_ylabel("f'f' / tuning (grey)",color=clrs_nl[inl])
-    sns.despine(fig=fig,top=True,right=False,offset=3)
+    for n,ls,c in [(a,'-','k'),(b,'--','grey')]:
+        axes[0].errorbar(oris,m[n]/m[n].max(),yerr=sd[n]/m[n].max()/np.sqrt(np.bincount(sid)),color=c,ls=ls,lw=0.75,elinewidth=0.5)
+    axes[0].set_xlabel('Direction (deg)'); axes[0].set_ylabel('Mean response (norm.)'); axes[0].set_xticks([0,90,180,270]); axes[0].set_ylim(bottom=0)
+    axes[0].set_ylim(top=1.5); axes[0].set_yticks([0,0.5,1]); axes[0].legend(['Neuron 1','Neuron 2'],loc='upper right',ncol=2)
+    za,zb = zscore(R[a]),zscore(R[b])
+    for k in range(S):
+        za[sid==k] -= za[sid==k].mean(); zb[sid==k] -= zb[sid==k].mean()
+    axes[1].scatter(za,zb,s=1.5,c=pal[sid],alpha=0.4,lw=0,rasterized=True)
+    axes[1].set_xlabel('Residual, neuron 1 (z)'); axes[1].set_ylabel('Residual, neuron 2 (z)')
+    axes[1].set_xlim(np.percentile(za,[0.1,99.7])); axes[1].set_ylim(np.percentile(zb,[0.1,99.7]))
+    axes[2].plot(oris,NCk[ex],'k-o',ms=1.5,lw=0.75); axes[2].axhline(0,color='k',ls=':',lw=0.5)
+    axes[2].set_xlabel('Direction (deg)'); axes[2].set_ylabel('Noise correlation'); axes[2].set_xticks([0,90,180,270])
+    axes[2].set_ylim(min(-0.2,NCk[ex].min()-0.05),max(0.8,NCk[ex].max()+0.05))
+    sns.despine(fig=fig,top=True,right=True,offset=3)
     plt.tight_layout()
-    my_savefig(fig,figdir,'NCperstim_examples_sigmoid_intermediate_%s' % example_session_id)
-else:
-    print('No sigmoid pairs with DT peak at an intermediate orientation')
+    my_savefig(fig,figdir,'Example_pair_%s' % lab)
