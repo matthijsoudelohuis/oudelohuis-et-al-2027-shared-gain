@@ -6,7 +6,7 @@ neurons carry it. Mouse V1-PM (dataset A_3; AL and RSP where recorded) and macaq
      P of the areas is least and most correlated
  (3) cross-area noise covariance that is left after removing P, behaviour or both
  (4) canonical correlations (CCA) before and after removing P; correlation of each dimension with P
- (5) first canonical correlation per quintile of population coupling, also matched for mean response, after removing P,
+ (5) canonical correlations per quintile of population coupling; the first also matched for mean response, after removing P,
      and for strongly coupled neurons with matched coupling but a more or less convex dependence on P
  (6) ring size of one area with trials sorted by P of the other area
  (7) per-stimulus noise covariance of V1-PM pairs predicted from the transfer-function (TF) fits of 05c
@@ -36,8 +36,8 @@ n_jobs      = 4
 min_area    = 40            #neurons, for AL and RSP
 blocklen    = 100           #trials per epoch
 nPbins      = 10            #P bins for the ring size, quantiles within stimulus
-n_cca       = {'A3':50,'B':50}      #neurons per area for the CCA, at most 60% of the neurons of the area
-npc         = 25            #principal components per area before the CCA
+n_cca       = {'A3':200,'B':50}     #neurons per area for the CCA, at most 60% of the neurons of the area
+npc         = 25            #principal components per area before the CCA (50 or 100 give the same result)
 ndim        = 5             #canonical dimensions
 nfold       = 5
 nsub        = {'A3':3,'B':10}       #random subsamples of neurons (more for the small macaque populations)
@@ -134,14 +134,15 @@ def ring_by_other_P(Z,P,sid,rng):
         size   += [np.sum(ring((half!=h)&(q==i))*T) for i in range(nPbins)]
     return size/size.mean(),np.array([P[q==i].mean() for i in range(nPbins)])
 
-def group_cca(E,I,groups,tr,te,Q=None,sid=None):
-    """First canonical correlation between one group of V1 and one of PM neurons."""
+def group_cca(E,I,groups,tr,te,Q=None,sid=None,k=1):
+    """Canonical correlations (k dimensions; a number if k=1) between one group of V1 and one of PM neurons."""
     X,Y     = E[groups[0]],E[groups[1]]
     if Q is not None: X,Y = regress_out(X,Q,sid,tr,True),regress_out(Y,Q,sid,tr,True)
-    return cca_cv(X,Y,tr,te,npc_group,1)[2][0]
+    cc      = cca_cv(X,Y,tr,te,npc_group,k)[2]
+    return cc if k>1 else cc[0]
 
 def coupling_groups(E,I,logr,sid,rng):
-    """CC1 per coupling quintile (all, matched for mean response, P removed), and for the top and bottom tercile split by
+    """Canonical correlations per coupling quintile, CC1 per quintile matched for mean response or with P removed, and for the top and bottom tercile split by
     convexity. Quintiles from coupling within the own area on training trials; CC1 on test trials."""
     nT      = E.shape[1]
     q_all,q_match,q_noP,conv = [],[],[],[]
@@ -154,7 +155,7 @@ def coupling_groups(E,I,logr,sid,rng):
             quint   = [(rankdata(c,method='ordinal')-1).astype(int)*ncoup//len(c) for c in C]
             sel     = [[rng.permutation(ix[qu==q])[:n_group] for ix,qu in zip(I,quint)] for q in range(ncoup)]
             if min(len(g) for s in sel for g in s)==n_group:
-                q_all.append([group_cca(E,I,s,tr,te) for s in sel])
+                q_all.append([group_cca(E,I,s,tr,te,k=ndim) for s in sel])
                 row     = []
                 for s in sel:
                     rest    = [np.setdiff1d(ix,g) for ix,g in zip(I,s)]     #P without the neurons of the CCA
@@ -188,8 +189,8 @@ def coupling_groups(E,I,logr,sid,rng):
             if n>=min_group:
                 conv.append([group_cca(E,I,[rng.permutation(grp[top,hi,j])[:n] for j in range(2)],tr,te) for top in (1,0) for hi in (1,0)])
     mean    = lambda x,n: np.mean(x,axis=0) if len(x) else np.full(n,np.nan)
-    return dict(q_all=mean(q_all,ncoup),q_match=mean(q_match,ncoup),q_noP=mean(q_noP,ncoup),conv=mean(conv,4),
-                n_match=np.mean(n_match) if n_match else np.nan)
+    return dict(q_all=mean(q_all,(ncoup,ndim)),q_match=mean(q_match,ncoup),q_noP=mean(q_noP,ncoup),conv=mean(conv,4),
+                n_group=n_group,n_match=np.mean(n_match) if n_match else np.nan)
 
 def tf_prediction(d,E,sid,rng):
     """Correlation of the measured per-stimulus noise covariance (test half) with its prediction from the training half:

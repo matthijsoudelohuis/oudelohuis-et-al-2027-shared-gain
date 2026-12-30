@@ -1,10 +1,11 @@
 """
 Shared variability between areas is mostly population rate P (panels of Fig 6 and S6; computed in 07i). Example session:
 P of V1, PM and AL (6a), coupling to the own vs the other area (6c), cones per area (6f). All sessions: correlation of P
-between areas (6b), prediction of the per-stimulus covariance (6e, S6d), ring size vs P of the other area (6g), canonical
-correlations with and without P (6h), per coupling quintile (6i, S6e), covariance left after removing P or behaviour (S6a),
-correlation of the canonical dimensions with P (S6b), convexity at matched coupling (S6f), coupling in epochs with low and
-high correlation of P (S6g), and macaque V1-V2 (S6h, i). The session is the unit of all statistics.
+between areas (6b), covariance left after removing P or behaviour (6d), ring size vs P of the other area (6g), correlation of
+the canonical dimensions with P (6h), canonical correlations per coupling quintile (6i), the first one also without P (6j),
+canonical correlations of all neurons with and without P (S6a), prediction of the per-stimulus covariance (S6b), convexity at
+matched coupling (S6d), coupling in epochs with low and high correlation of P (S6e), and macaque V1-V2 (S6f, g). The session
+is the unit of all statistics.
 """
 
 #%% ###################################################
@@ -15,6 +16,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from scipy.stats import wilcoxon,zscore
 from sklearn.decomposition import PCA
+from mpl_toolkits.mplot3d import proj3d
 
 from sharedgain.utils.plot_lib import * #get all the fixed color schemes
 from sharedgain.figlib import save_legend_stats
@@ -121,10 +123,9 @@ my_savefig(fig,figdir,'Poprate_corr_V1PM')
 for k in ('P_raw','P_corr','P_beh','P_diff'): leg_dist('A3',k,get('A3',k)); leg_test('A3',k,get('A3',k))
 for k in ('P_V1_AL','P_PM_AL','P_V1_RSP','P_PM_RSP'): leg_dist('A3',k,get('A3',k))
 
-#%% Fig 6c: coupling to P of the own and of the other area; example session and all sessions
+#%% Fig 6c: coupling to P of the own and of the other area, example session (all sessions in the legend)
 x           = [x for x in A if str(x['session_id'])==example][0]
-fig,axes    = plt.subplots(1,2,figsize=panel_figsize(2,1),width_ratios=[1.1,1])
-ax          = axes[0]
+fig,ax      = plt.subplots(figsize=panel_figsize())
 for j,(a,o) in enumerate((('V1','PM'),('PM','V1'))):
     ax.scatter(x['coup_own%d' % (j+1)],x['coup_other%d' % (j+1)],s=2,color=clr[a],alpha=0.5,lw=0,rasterized=True)
     ax.text(0.05,0.97-0.09*j,'%s neurons, r = %.2f' % (a,x['c_own_other'][j]),color=clr[a],transform=ax.transAxes,fontsize=5,va='top')
@@ -132,38 +133,17 @@ lim         = [min(x[k].min() for k in ('coup_own1','coup_own2','coup_other1','c
 ax.plot(lim,lim,color='grey',lw=0.75,ls='--',zorder=0)
 ax.set_xlabel('Coupling to own area'); ax.set_ylabel('Coupling to other area')
 sns.despine(ax=ax,top=True,right=True,offset=3)
-ax          = axes[1]
-co,cr       = get('A3','c_own_other'),get('A3','c_own_own')
-strip(ax,[co[:,0],cr[:,0],co[:,1],cr[:,1]],[clr['V1'],'0.5',clr['PM'],'0.5'],['V1: own–other','V1: own–own','PM: own–other','PM: own–own'],lines=False)
-for i in (0,1): ax.plot([2*i,2*i+1],np.stack([co[:,i],cr[:,i]]),color='0.8',lw=0.5,zorder=1)
-ax.set_ylim(0,1); ax.set_ylabel('Correlation across neurons')
 my_savefig(fig,figdir,'Coupling_own_vs_other')
+co,cr       = get('A3','c_own_other'),get('A3','c_own_own')
 leg('A3_example','n_V1',int(x['n1'])); leg('A3_example','n_PM',int(x['n2']))
 for j,a in enumerate(('V1','PM')):
     leg('A3_example','c_own_other_'+a,x['c_own_other'][j])
     leg_dist('A3','c_own_other_'+a,co[:,j]); leg_dist('A3','c_own_own_'+a,cr[:,j])
 
-#%% Fig 6e and S6d: prediction of the per-stimulus noise covariance. A fitted TF can exceed the free slope on held-out
+#%% Fig S6b: prediction of the per-stimulus noise covariance. A fitted TF can exceed the free slope on held-out
 # trials, because the free slope has more parameters.
 tfp         = get('A3','tf_pred')               #sessions x area pairs x predictions x (all, within pairs)
 main_tf     = 'Sigmoid'                         #as in 05d
-ip          = areapairs.index('V1-PM')
-ms          = ['Linear',main_tf,'Free slope','Ceiling']
-fig,ax      = plt.subplots(figsize=panel_figsize())
-offs,mk     = (-0.17,0.17),('#0072B2','#D55E00')
-for im,m in enumerate(ms):
-    for iw in range(2):
-        v       = tfp[:,ip,pred_names.index(m),iw]
-        ax.scatter(np.full(nSes,im+offs[iw]),v,s=5,color=mk[iw],lw=0,alpha=0.7)
-        ax.plot([im+offs[iw]-0.13,im+offs[iw]+0.13],[np.median(v)]*2,color='k',lw=1.2)
-ax.axhline(0,color='grey',ls=':',lw=0.75)
-for iw,t in enumerate(('All pairs × stimuli','Within pairs')): ax.text(0.02,1.02-0.09*iw,t,color=mk[iw],transform=ax.transAxes,fontsize=5,va='top')
-sns.despine(ax=ax,top=True,right=True,offset=3)
-ax.set_xticks(range(len(ms)),['Coupling',"Coupling × f'",'Free slope\non P','Ceiling'])
-plt.setp(ax.get_xticklabels(),rotation=45,ha='right',rotation_mode='anchor',fontsize=5)
-ax.set_ylabel('Prediction of V1–PM\ncovariance (r, held-out)'); ax.set_ylim(None,1)
-my_savefig(fig,figdir,'Covariance_prediction_V1PM')
-
 clrs_nl     = ['#0072B2','#56B4E9','#E69F00','#CC79A7','#7F7F7F','#D55E00']     #as in 05d
 fams        = pred_names[:-2]
 fig,axes    = plt.subplots(1,2,figsize=panel_figsize(2,1),sharey=True)
@@ -192,11 +172,13 @@ for q,pair in enumerate(areapairs):
 
 #%% Fig 6f: cones of V1, PM and AL, example session. First 3 PCs, rotated so that the population-rate axis is vertical (as in 06b)
 def cone_projection(Z,P):
+    """Projection of the trials, and the directions of PC1-3 (rows) in the rotated space."""
     X       = PCA(n_components=3,random_state=0).fit_transform(Z.T)
     g       = X.T@(P-P.mean()); g = g/np.linalg.norm(g)
     e       = np.eye(3)[np.argmin(np.abs(g))]
     a       = np.cross(g,e); a = a/np.linalg.norm(a)
-    return X@np.stack([a,np.cross(g,a),g],axis=1)
+    rot     = np.stack([a,np.cross(g,a),g],axis=1)
+    return X@rot,rot
 ori180      = np.mod(ori,180); uoris = np.unique(ori180)
 pal         = np.array(sns.color_palette('husl',len(uoris)))
 tuned       = ses.celldata['tuning_var'].to_numpy()>0.025
@@ -204,14 +186,30 @@ fig         = plt.figure(figsize=panel_figsize(2,1))
 fig.set_layout_engine('none')
 for i,a in enumerate(areas):
     sel     = (roi==a) & tuned
-    X       = cone_projection(Z[sel],Pex[i])
-    ax      = fig.add_axes([0.3*i,0.02,0.3,0.86],projection='3d',proj_type='ortho')
-    ax.scatter(*X.T,c=pal[np.searchsorted(uoris,ori180)],s=1.5,alpha=0.75,lw=0,rasterized=True)
+    X,pcdir = cone_projection(Z[sel],Pex[i])
+    ax      = fig.add_axes([0.3*i,0.17,0.3,0.76],projection='3d',proj_type='ortho')
+    ax.scatter(*X.T,c=pal[np.searchsorted(uoris,ori180)],s=1.5,alpha=0.75,lw=0,rasterized=True,clip_on=False)
     lim     = np.percentile(X,[0.5,99.5],axis=0)
     half    = np.max(np.ptp(lim,axis=0))/2; mid = lim.mean(axis=0)     #equal scaling of the three axes
     for setlim,m in zip((ax.set_xlim,ax.set_ylim,ax.set_zlim),mid): setlim(m-half,m+half)
     ax.set_box_aspect((1,1,1),zoom=1.45)
     ax.view_init(elev=15,azim=35); ax.set_axis_off()
+    #Scale bars of the three PCs below the cloud, equal length, with their direction as in the cone (orthographic, as in 06a):
+    fig.canvas.draw()
+    def to_fig(p): return fig.transFigure.inverted().transform(ax.transData.transform(proj3d.proj_transform(*p,ax.get_proj())[:2]))
+    barlen  = float('%.1g' % (0.35*half))
+    vecs    = np.array([to_fig(mid+barlen*v)-to_fig(mid) for v in pcdir])
+    #The sign of a PC is arbitrary: take the signs with the largest angles between the bars, so that the labels do not overlap
+    ang     = lambda w: np.sort(np.angle((w*[2,1])@[1,1j]))         #the figure is twice as wide as high
+    gap     = lambda w: np.min(np.diff(np.append(ang(w),ang(w)[0]+2*np.pi)))
+    vecs    = max((vecs*np.array(s)[:,None] for s in ((1,1,1),(1,1,-1),(1,-1,1),(-1,1,1))),key=gap)
+    ends    = np.vstack((np.zeros(2),vecs))
+    origin  = np.array([0.3*i+0.12,0.13])-(ends.min(axis=0)+ends.max(axis=0))/2
+    for j,v in enumerate(vecs):
+        fig.add_artist(plt.Line2D(*np.column_stack((origin,origin+v)),color='k',lw=0.75))
+        u       = v*np.array([2,1]); u = u/np.linalg.norm(u)*0.04
+        fig.text(*(origin+v+u*np.array([0.6,1])),'PC%d' % (j+1),fontsize=5,ha='left' if u[0]>0.01 else 'right' if u[0]<-0.01 else 'center',va='center')
+    fig.text(0.3*i+0.25,0.13,'%g a.u.' % barlen,fontsize=5,ha='center',va='center')
     fig.text(0.3*i+0.15,0.97,a,color=clr[a],ha='center',va='top',fontsize=6)
     leg('A3_example','n_tuned_'+a,sel.sum())
 for i,o in enumerate(uoris): fig.text(0.99,0.85-0.07*i,('%.1f°' % o).replace('.0',''),color=pal[i],fontsize=5,ha='right',va='top')
@@ -233,41 +231,56 @@ ax.legend(frameon=False,loc='upper left',fontsize=5,handlelength=1.2)
 sns.despine(fig=fig,top=True,right=True,offset=3)
 my_savefig(fig,figdir,'RingSize_vs_other_poprate')
 
-#%% Fig 6h and S6i: canonical correlations with and without P
+#%% Fig S6a and S6g: canonical correlations with and without P
 def plot_cca(tag,ylabel,filename):
     fig,ax  = plt.subplots(figsize=panel_figsize())
     dims    = np.arange(1,get(tag,'cca').shape[1]+1)
     for key,c,l in (('cca',clr_data,'Data'),('cca_noP',clr_noP,'P removed'),('cca_shuf',clr_shuf,'Trials shuffled')):
         lines_sem(ax,dims,get(tag,key),c,l,single=key!='cca_shuf')
     ax.set_xticks(dims); ax.set_ylim(-0.05,1); ax.set_xlabel('Canonical dimension'); ax.set_ylabel(ylabel)
-    ax.legend(frameon=False,loc='upper right',fontsize=5,handlelength=1.2)
+    ax.legend(frameon=False,loc='lower left',bbox_to_anchor=(0,0.05),fontsize=5,handlelength=1.2,labelspacing=0.2)
     sns.despine(fig=fig,top=True,right=True,offset=3)
     my_savefig(fig,figdir,filename)
     for d in dims:
         for key in ('cca','cca_noP','cca_shuf','cca_rP'): leg_dist(tag,'%s_%d' % (key,d),get(tag,key)[:,d-1])
         if tag=='A3': leg_test(tag,'cca_drop_%d' % d,get(tag,'cca')[:,d-1],get(tag,'cca_noP')[:,d-1])
-    leg(tag,'n_cca1_max',get(tag,'n_cca')[:,0].max()); leg(tag,'n_cca2_max',get(tag,'n_cca')[:,1].max()); leg(tag,'n_cca2_min',get(tag,'n_cca')[:,1].min())
+    leg(tag,'n_cca_min',get(tag,'n_cca').min()); leg(tag,'n_cca1_max',get(tag,'n_cca')[:,0].max()); leg(tag,'n_cca2_max',get(tag,'n_cca')[:,1].max()); leg(tag,'n_cca2_min',get(tag,'n_cca')[:,1].min())
 plot_cca('A3','Canonical corr. V1–PM','CCA_dims_V1PM')
 plot_cca('B','Canonical corr. V1–V2','CCA_dims_macaque')
 
-#%% Fig 6i and S6e: first canonical correlation per coupling quintile
-def plot_quintiles(series,filename):
-    fig,ax  = plt.subplots(figsize=panel_figsize())
-    for key,c,l in series: lines_sem(ax,range(5),get('A3',key),c,l)
-    ax.set_xticks(range(5),['Low','','Mid','','High']); ax.set_ylim(-0.05,1)
-    ax.set_xlabel('Population coupling (quintile)'); ax.set_ylabel('First canonical corr. V1–PM')
-    ax.legend(frameon=False,loc='upper left',fontsize=5,handlelength=1.2)
-    sns.despine(fig=fig,top=True,right=True,offset=3)
-    my_savefig(fig,figdir,filename)
-plot_quintiles((('q_all','k','All'),('q_match','#0072B2','Rate-matched')),'CCA1_vs_coupling')
-plot_quintiles((('q_all','k','Data'),('q_noP',clr_noP,'P removed')),'CCA1_vs_coupling_noP')
-for key in ('q_all','q_match','q_noP'):
-    q       = get('A3',key)
+#%% Fig 6i: canonical correlations per coupling quintile
+qd          = get('A3','q_all')                 #sessions x quintiles x dimensions
+qd          = qd[np.all(np.isfinite(qd),axis=(1,2))]
+dims        = np.arange(1,qd.shape[2]+1)
+clrs_q      = plt.get_cmap('viridis_r')(np.linspace(0.08,1,5))
+fig,ax      = plt.subplots(figsize=panel_figsize())
+for q in range(5):
+    ax.errorbar(dims,qd[:,q].mean(axis=0),qd[:,q].std(axis=0,ddof=1)/np.sqrt(len(qd)),color=clrs_q[q],lw=1,marker='o',ms=2.5,elinewidth=0.75)
+    ax.text(0.98,0.70+0.065*q,('Q%d' % (q+1))+{0:' (low)',4:' (high)'}.get(q,''),color=clrs_q[q],transform=ax.transAxes,fontsize=5,ha='right',va='bottom')
+ax.text(0.98,1.03,'Coupling quintile',transform=ax.transAxes,fontsize=5,ha='right',va='bottom')
+ax.axhline(0,color='grey',ls=':',lw=0.5)
+ax.set_xticks(dims); ax.set_ylim(-0.05,1); ax.set_xlabel('Canonical dimension'); ax.set_ylabel('Canonical corr. V1–PM\n(held-out trials)')
+sns.despine(fig=fig,top=True,right=True,offset=3)
+my_savefig(fig,figdir,'CCA_dims_vs_coupling')
+for d in dims:
+    for q in range(5): leg_dist('A3','qdim_%d_%d' % (d,q+1),qd[:,q,d-1])
+    leg_test('A3','qdim_%d' % d,qd[:,4,d-1],qd[:,0,d-1])
+
+#%% Fig 6j: first canonical correlation per coupling quintile, with and without P (rate-matched quintiles: in the legend)
+fig,ax      = plt.subplots(figsize=panel_figsize())
+qs          = {'q_all':get('A3','q_all')[:,:,0],'q_noP':get('A3','q_noP'),'q_match':get('A3','q_match')}
+for key,c,l in (('q_all','k','Data'),('q_noP',clr_noP,'P removed')): lines_sem(ax,range(5),qs[key],c,l)
+ax.set_xticks(range(5),['Low','','Mid','','High']); ax.set_ylim(-0.05,1)
+ax.set_xlabel('Population coupling (quintile)'); ax.set_ylabel('First canonical corr. V1–PM')
+ax.legend(frameon=False,loc='upper left',fontsize=5,handlelength=1.2)
+sns.despine(fig=fig,top=True,right=True,offset=3)
+my_savefig(fig,figdir,'CCA1_vs_coupling_noP')
+for key,q in qs.items():
     for i in range(5): leg_dist('A3','%s_%d' % (key,i+1),q[:,i])
     leg_test('A3',key,q[:,-1],q[:,0])
-leg_dist('A3','n_match',get('A3','n_match'))
+leg('A3','n_group',get('A3','n_group')[0]); leg_dist('A3','n_match',get('A3','n_match'))
 
-#%% Fig S6a: cross-area covariance left after removing P or behaviour
+#%% Fig 6d: cross-area covariance left after removing P or behaviour
 cl          = get('A3','cov_left')
 fig,ax      = plt.subplots(figsize=panel_figsize())
 strip(ax,cl.T,['#D55E00','#CC79A7','#E69F00','#0072B2','0.6'],['P','P, per stimulus','Behaviour','Behaviour & P','Shuffled P'],lines=False)
@@ -279,13 +292,13 @@ for i,n in enumerate(cov_names):
     if i<4: leg_test('A3',key,1-cl[:,i])
 leg_test('A3','left_P_vs_Behaviour',cl[:,2],cl[:,0]); leg_test('A3','left_Both_vs_Behaviour',cl[:,2],cl[:,3])
 
-#%% Fig S6b: correlation of the canonical dimensions with P
+#%% Fig 6h: correlation of the canonical dimensions with P
 fig,ax      = plt.subplots(figsize=panel_figsize())
 strip(ax,get('A3','cca_rP').T,['k']*5,range(1,6),rotate=False)
 ax.set_ylim(0,1); ax.set_xlabel('Canonical dimension'); ax.set_ylabel('|Correlation with P|')
 my_savefig(fig,figdir,'CCA_dims_corr_P')
 
-#%% Fig S6f: neurons with matched coupling but a more or less convex dependence on P
+#%% Fig S6d: neurons with matched coupling but a more or less convex dependence on P
 cv          = get('A3','conv')                  #(high coupling, convex), (high, concave), (low, convex), (low, concave)
 fig,ax      = plt.subplots(figsize=panel_figsize())
 strip(ax,cv.T,['#D55E00','#0072B2']*2,['High c., convex','High c., less convex','Low c., convex','Low c., less convex'],lines=False)
@@ -295,7 +308,7 @@ my_savefig(fig,figdir,'CCA1_convexity')
 for i,n in enumerate(('high_convex','high_concave','low_convex','low_concave')): leg_dist('A3','conv_'+n,cv[:,i])
 leg_test('A3','conv_high',cv[:,0],cv[:,1]); leg_test('A3','conv_low',cv[:,2],cv[:,3])
 
-#%% Fig S6g: own- vs other-area coupling in epochs with the lowest and highest correlation of P
+#%% Fig S6e: own- vs other-area coupling in epochs with the lowest and highest correlation of P
 pe,ce       = get('A3','P_epoch'),get('A3','c_epoch')
 fig,ax      = plt.subplots(figsize=panel_figsize())
 for i in range(nSes): ax.plot(pe[i],ce[i],color='0.8',lw=0.5,zorder=1)
@@ -308,7 +321,7 @@ my_savefig(fig,figdir,'Coupling_own_other_epochs')
 for q,n in enumerate(('low','high')): leg_dist('A3','P_epoch_'+n,pe[:,q]); leg_dist('A3','c_epoch_'+n,ce[:,q])
 leg_test('A3','c_epoch',ce[:,1],ce[:,0])
 
-#%% Fig S6h: macaque V1-V2, correlation of P and covariance left after removing P
+#%% Fig S6f: macaque V1-V2, correlation of P and covariance left after removing P
 clB         = get('B','cov_left')
 fig,ax      = plt.subplots(figsize=panel_figsize())
 strip(ax,[get('B','P_corr'),clB[:,0],clB[:,-1]],['k','#D55E00','0.6'],['Correlation of P','Covariance left:\nP','Covariance left:\nshuffled P'],lines=False)

@@ -166,7 +166,7 @@ choristers (06b).
 
 Claim (Matthijs, 2026-12-30): choristers carry inter-area covariance because they are strongly coupled to a population rate
 that is shared across areas; the slope of each neuron's TF sets how this covariance changes with the stimulus. Not claimed:
-that a supralinear regime of the choristers amplifies it (S6f shows no such effect), or that nothing but P is shared (S6a, 6h).
+that a supralinear regime of the choristers amplifies it (S6d shows no such effect), or that nothing but P is shared (6d, 6j, S6a).
 Mouse V1–PM (A_3), stimulus means removed; slopes, CCA weights, coupling and TFs from training trials, evaluated on held-out
 trials; the P that is removed comes from other neurons. Runtimes: 05c PM fits ~10 min (once), 07i ~1.5 min, 07j < 1 min.
 
@@ -174,20 +174,21 @@ trials; the P that is removed comes from other neurons. Runtimes: 05c PM fits ~1
 |---|---|---|---|---|
 | a | P of V1, PM and AL, 100 trials, example session | 9.1 | 07j `Poprate_excerpt_V1PMAL` | composed (PDF) |
 | b | Correlation of P between V1 and PM: all, minus stimulus, minus behaviour | 9.1 | 07i → 07j `Poprate_corr_V1PM` | composed (PDF) |
-| c | Coupling to own vs other area: example session, all sessions vs reliability | 9.1 | 07i → 07j `Coupling_own_vs_other` | composed (PDF) |
-| d | V1–PM noise correlation: signal correlation × joint coupling | 9.2 | 07a → 07b `NC_map_V1PM` | composed (PDF) |
-| e | Per-stimulus V1–PM covariance predicted from coupling, coupling × f′, free slope, ceiling | 9.2 | 05c, 07i → 07j `Covariance_prediction_V1PM` | composed (PDF) |
+| c | Coupling to own vs other area, example session | 9.1 | 07i → 07j `Coupling_own_vs_other` | composed (PDF) |
+| d | V1–PM covariance left after removing P / behaviour | 9.2 | 07i → 07j `Covariance_left_V1PM` | composed (PDF) |
+| e | Noise correlation vs Δ preferred orientation (0–90°) per area pair | 9.2 | 07k `NC_deltaOri_tuned_areapairs` (residuals pooled over stimuli) | composed (PDF) |
 | f | Cones in V1, PM and AL, example session | 7.5 | 07j `Cones_V1PMAL` | composed (PDF) |
 | g | Ring size vs P of the other area | 7.5 | 07i → 07j `RingSize_vs_other_poprate` | composed (PDF) |
-| h | Canonical correlations V1–PM: data, P removed, shuffled | 9.2 | 07i → 07j `CCA_dims_V1PM` | composed (PDF) |
-| i | First canonical correlation per coupling quintile, also rate-matched | 9.2 | 07i → 07j `CCA1_vs_coupling` | composed (PDF) |
+| h | Correlation of each canonical dimension with P | 9.2 | 07i → 07j `CCA_dims_corr_P` | composed (PDF) |
+| i | Canonical correlations (dimensions 1–5) per coupling quintile; rate-matched control in the legend | 9.2 | 07i → 07j `CCA_dims_vs_coupling` | composed (PDF) |
+| j | First canonical correlation per coupling quintile, with P removed | 9.2 | 07i → 07j `CCA1_vs_coupling_noP` | composed (PDF) |
 
-**Fig S6:** a covariance left after removing P / behaviour, b correlation of canonical dimensions with P (07j); c noise
-correlation vs Δ preferred direction per area pair (07b); d covariance prediction for all TFs and area pairs, e coupling quintiles
-with P removed, f convexity at matched coupling, g own vs other coupling in low- and high-correlation epochs, h macaque V1–V2
-correlation of P, i macaque CCA (07j). All composed.
+**Fig S6:** a canonical correlations V1–PM with and without P, b per-stimulus covariance predicted by each TF for all area pairs
+(05c, 07i), c noise correlation vs Δ preferred orientation for V1 and PM neurons of different sessions, trials matched by P
+(07k `NC_deltaOri_crosssession_V1PM`), d convexity at matched coupling, e own vs other coupling in low- and high-correlation
+epochs, f macaque V1–V2 correlation of P and covariance left, g macaque CCA (others 07j). All composed.
 
-Not in Fig 6 / S6: noise correlation vs ΔRF (Matthijs, 2026-12-30; 07b); FF vs FB neurons (fig-02); MCCA alignment of the areas
+Not in Fig 6 / S6: noise correlation map of signal correlation × joint coupling (07b `GR_Signal_Coupling_NC_*`); noise correlation vs ΔRF (Matthijs, 2026-12-30; 07b); FF vs FB neurons (fig-02); MCCA alignment of the areas
 (07d); 07e (one stimulus only, n = sessions × stimuli × resamples; replaced by 07i/07j).
 
 ## Figure 7: generalization across species

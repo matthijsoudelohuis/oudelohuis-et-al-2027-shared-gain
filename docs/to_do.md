@@ -117,13 +117,14 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
 
 ## 07 Inter-area (Fig 6, S6; *exploring*: 07c–07f)
 - **07-01** Part of the variability shared by V1 and PM is not P (07j): 20–30% of the covariance is left after removing P,
-  23% after also removing behaviour, and the canonical dimensions 2–5 hardly correlate with P (|r| ≈ 0.1) but remain
-  above zero. Find out what it is (stimulus-related input, retinotopy, further behaviour, second population mode) before
-  the Discussion calls it communication or not. Choristers also share more than soloists after P is removed (S6e).
+  23% after also removing behaviour, and with 200 neurons per area the canonical correlations stay high without P
+  (dimension 1: 0.90 → 0.75; dimension 2: 0.79 → 0.63) and dimensions 2–5 hardly correlate with P (|r| ≈ 0.1). So P
+  dominates the amount of shared variance, but there are several reliable shared dimensions besides it. Find out what it is (stimulus-related input, retinotopy, further behaviour, second population mode) before
+  the Discussion calls it communication or not. Choristers also share more than soloists after P is removed (6j).
 - **07-02** The coupling × f′ prediction reaches the free slope on P (r = 0.39 for both) but not the reliability ceiling
   (0.63). Separate the two reasons: noise in the fitted slopes (100 trials per stimulus and half; the ceiling only
   corrects for noise in the measured covariance) and covariance that is not a function of P (cf. 05-06, 07-01). Softplus
-  predicts slightly better than sigmoid for all area pairs (S6d), as in 05d: decide on the main TF for Figs 4 and 6 together.
+  predicts slightly better than sigmoid for all area pairs (S6b), as in 05d: decide on the main TF for Figs 4 and 6 together.
 - 07e (PCA/CCA vs coupling; one stimulus only, sessions not the unit) is replaced by 07i/07j: keep or remove.
 - Global vs local components: γ to each PC of the population activity *(plan 9.2)*.
 - Hierarchy: cross-correlation of P between areas with lags; timescales across areas (03g partly) *(plan 9.3)*;
@@ -179,7 +180,7 @@ Steps marked *exploring* have scripts that were not yet reviewed against the pla
 - Inter-area text (Fig 6): title "…dominated by population rate and *carried* by choristers" (not "mediated"). Replace "their
   supralinear regime amplifies shared fluctuations" with "choristers carry inter-area covariance because they are strongly
   coupled to a population rate shared across areas; the slope of each neuron's transfer function sets how this covariance
-  changes with the stimulus" (Matthijs, 2026-12-30). At matched coupling, more convex neurons do not share more (S6f). Write
+  changes with the stimulus" (Matthijs, 2026-12-30). At matched coupling, more convex neurons do not share more (S6d). Write
   "P, largely tracking behavioural state" (behaviour alone removes as much covariance as P) and mention the part that P
   does not explain (07-01). Remove the sentence on aligned RFs during spontaneous activity from the S6 outline.
 - Rewrite the overdispersion text in the ms (still says FF → 1). New claims: the FF is strongly reduced by holding the
