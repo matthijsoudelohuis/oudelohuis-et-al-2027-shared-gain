@@ -3,7 +3,7 @@ Supplementary Figure S3, supports Figure 3: the same overdispersion panels in ma
 (dataset D, Smith & Kohn), with the Fano factor and the Poisson reference.
 Composes the panel PDFs made by 03h_schematic_TF_variability (a), 03a_overdispersion_meanvar (b-d) and
 03d_ana_overdispersion_conditional (e-g) and
-03k_ana_TF_FF_prediction (h, i) at native print size; to update a panel, re-run that script, then this
+03k_ana_TF_FF_prediction (h, i) and 03m_ana_private_shared_model (j) at native print size; to update a panel, re-run that script, then this
 one. Same panels as Fig 3 (mouse V1, dataset A_2).
 """
 
@@ -18,6 +18,7 @@ dir_03h = pipeline_dir('03h_schematic_TF_variability', 'out')
 dir_03a = pipeline_dir('03a_overdispersion_meanvar', 'out')
 dir_03d = pipeline_dir('03d_ana_overdispersion_conditional', 'out')
 dir_03k = pipeline_dir('03k_ana_TF_FF_prediction', 'out')
+dir_03m = pipeline_dir('03m_ana_private_shared_model', 'out')
 
 rows = [
     [('a', os.path.join(dir_03h, 'Schematic_sigmoid_TF_variability.pdf')),
@@ -29,6 +30,7 @@ rows = [
     [('g', os.path.join(dir_03d, 'GLMdispersion_steps_D.pdf')),
      ('h', os.path.join(dir_03k, 'FFpred_example_unit_D.pdf')),
      ('i', os.path.join(dir_03k, 'FFpred_withinunit_rho_D.pdf'))],
+    [('j', os.path.join(dir_03m, 'PrivateShared_excess_by_coupling_D.pdf'))],
 ]
 
 #%% Check that all panels exist, then compose and save the figure:
@@ -43,6 +45,7 @@ print('Saved %s (%.0f x %.0f mm)' % (outpath, w, h))
 st  = load_legend_stats(os.path.join(dir_03a, 'legend_stats.csv'), os.path.join(dir_03d, 'legend_stats.csv'))['D']
 pct = fmt_pct
 sk  = load_legend_stats(os.path.join(dir_03k, 'legend_stats.csv'))['D']   #TF fits (03j/03k), subset of units
+sm  = load_legend_stats(os.path.join(dir_03m, 'legend_stats.csv'))['D']   #shared + private noise model (03l/03m)
 legend = f"""
 **Supplementary Figure 3 | Overdispersion and its reduction by holding the population rate fixed in macaque V1
 spiking data.** Same analyses as Fig. 3, with the Fano factor (FF) of spike counts and the Poisson reference
@@ -97,6 +100,20 @@ units from {sk['n_sessions']:.0f} sessions). Box, median and IQR; whiskers, 1.5 
 units, {fmt_p(sk['within_p_Sigmoid'])}, Wilcoxon signed-rank test against 0). The stimulus dependence of the shared
 variability is set by the transfer function alone, and is captured by expansive or saturating functions but not
 by a linear (additive) or an exponential (multiplicative) one.
+**j**, Shared and private parts of the overdispersion. Per unit, a model with both a shared and a private input
+fluctuation, r ~ Poisson(f(θ_k + γP + σz)) with z ~ N(0, 1) independent across units and trials and f a
+soft-rectified power law (f(u) = c·log(1 + e^u)^p), fitted by maximum likelihood (marginal over z), splits the excess
+variance into a shared part (Var_t of the rate across P, / mean) and a private part (mean over trials of Var_z, /
+mean): FF = 1 + private + shared. Median per coupling tercile (within session), all n = {fmt_n(sm['n_units'])} units.
+The full model beats a shared-only (σ = 0) and a private-only (γ = 0) model on held-out trials (2-fold cross-validation)
+for {pct(sm['pow_full_vs_shared_frac'])} and {pct(sm['pow_full_vs_private_frac'])} of units, and reproduces the measured
+FF (median {sm['pow_ffmodel_median']:.2f} vs {sm['ff_median']:.2f}; Spearman ρ = {sm['pow_ffmodel_rho']:.2f}) and FF | P
+(1 + private part, {sm['pow_ffPmodel_median']:.2f} vs {sm['ffP_median']:.2f} measured in P-decile bins; ρ =
+{sm['pow_ffPmodel_rho']:.2f}). The shared part of the excess rises with coupling ({pct(sm['pow_sharedfrac_low'])},
+{pct(sm['pow_sharedfrac_mid'])} and {pct(sm['pow_sharedfrac_high'])} in the low, mid and high tercile; ρ with coupling
+{sm['pow_shared_rho_pc']:.2f}), the private part much less (ρ = {sm['pow_private_rho_pc']:.2f}). Fitted exponents:
+median p = {sm['p_median']:.2f} (IQR {sm['p_q25']:.2f}–{sm['p_q75']:.2f}); the power law fits better than an exponential
+f for {pct(sm['pow_better_frac'])} of units.
 
 Data: anaesthetized macaque V1, Utah array recordings (Smith & Kohn, 2008; CRCNS pvc-11), spike counts 0–1 s after
 stimulus onset, {st['n_stim']:.0f} drifting-grating orientations, {fmt_n(st['n_trials_min'])} trials per session;

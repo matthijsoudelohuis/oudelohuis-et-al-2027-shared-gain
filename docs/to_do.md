@@ -49,7 +49,7 @@ Scripts marked *(?)* are a best guess from script names and still need to be che
 | 3.1–3.4 | Additive vs multiplicative | 04a, 04b, 04c, 04e | exploring | |
 | 4.1–4.3 | Input vs output coupling | 01a, 01b, 01d, 02e *(?)* | exploring | |
 | 5.1 | FF and mean–variance | 03a (39 s), 03b (82 s) | done | median FF 2.0–2.9 spiking; ρ(FF,PC) 0.24–0.50; [03-01](#03-01) |
-| 5.2 | Conditioning on P | 03c (160 s) → 03d (8 s) | in figure (Fig 3d–f, S3d–f) | FF −17 % (D), −40 % top coupling decile; CV −1.5 % (A); claim rephrased, [03-02](#03-02) |
+| 5.2 | Conditioning on P | 03c (160 s) → 03d (8 s); 03i (2 min); 03l (33 min) → 03m (3 s) | in figure (Fig 3e–g, S3e–g) | FF −17 % (D), −40 % top coupling decile; CV −1.5 % (A); claim rephrased, [03-02](#03-02); 03m: shared part of the excess 20 / 37 / 59 % per coupling tercile |
 | 5.3 | Gain timescale | 03g (69 s) | done | τ ≈ 8–10 s; PM > V1 (p = 0.0005) |
 | 5.4 | Poisson TF fits | 03e (423 s) → 03f (10 s) | done | Poisson ML > LS held-out; Sigmoid/Softplus best |
 | 6.1 | Hockey stick | 05a, 05b | done | [05-04](#05-04) |
@@ -260,6 +260,17 @@ residuals around a fitted TF f(θ_k + γP + b), 2-fold cross-validated. Reproduc
 16 % (bins) vs 20 % (Softplus/Sigmoid, Poisson ML; 30 → 34 % in the top coupling tercile), linear-additive only
 11 %, free P slope per stimulus 22 %. A: CV reductions ≤ 4 % (top tercile) for all models. Same conclusion as
 binning, so not in the figures and not run on all data.
+
+**Result (2026-12-30, 03l 33 min → 03m 3 s; D, all 306 units):** shared + private noise model
+(Charles et al. 2018 with a shared term), r ~ Poisson(f(θ_k + γP + σz)), z private per trial, Gauss–Hermite
+marginal likelihood, f = exp or soft-rectified power law. The full model beats shared-only and private-only on
+held-out trials for 98–99 % of units. With the power law, the model reproduces the measured FF (median 2.09 vs
+2.09, ρ = 0.98) and FF | P (1 + private: 1.65 vs 1.62 binned, ρ = 0.96). The shared fraction of the excess variance
+is 41 % (median) and rises with coupling: 20 / 37 / 59 % per coupling tercile. The shared excess tracks coupling
+(ρ = 0.77), the private excess barely does (ρ = 0.17). Power law beats exp for 91 % of units; exponent median 1.53
+(IQR 0.87–2.31, > 1 for 70 %). So the residual FF | P ≈ 1.6 is private input passed through the same TF. Panels
+(03m `PrivateShared_excess_by_coupling_D`, `PrivateShared_FFcondP_model_vs_binned_D`) not in a figure yet; B and E
+not run.
 
 #### 03-02
 **Residual conditional FF ≈ 1.5 after conditioning on P** · done (2026-12-30) · Fig 3 · plan 5.2 · `03c → 03d`
